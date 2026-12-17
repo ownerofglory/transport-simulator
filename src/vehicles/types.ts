@@ -4,12 +4,10 @@ import type { TransportModeDefinition } from '../domain/transport';
 import type { DemoRoute } from '../route';
 import type { VehicleDefinition } from './VehicleDefinition';
 
-export type VehicleDoorLeaf = {
-  group: THREE.Group;
-  closedZ: number;
-  direction: -1 | 1;
-  slideOutM?: number;
-};
+export type VehicleDoorLeaf = { group: THREE.Object3D } & (
+  | { closedZ: number; direction: -1 | 1; slideOutM?: number }
+  | { closedYaw: number; swingRadians: number }
+);
 
 export type VehicleTexturePaths = {
   exterior?: string[];

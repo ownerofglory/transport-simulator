@@ -14,9 +14,10 @@ export class CabCameraRig implements CameraRig {
       !best || car.userData.centerOffsetM > best.userData.centerOffsetM ? car : best, undefined);
     const anchor = lead?.userData.cabCameraLocal as [number, number, number] | undefined;
     if (lead && anchor) {
+      const lookAt = lead.userData.cabLookAtLocal as [number, number, number] | undefined;
       return {
         position: lead.localToWorld(new THREE.Vector3(...anchor)),
-        target: lead.localToWorld(new THREE.Vector3(anchor[0], 1.6, anchor[2] + 65)),
+        target: lead.localToWorld(new THREE.Vector3(...(lookAt ?? [anchor[0], 1.6, anchor[2] + 65]))),
         up: new THREE.Vector3(0, 1, 0)
       };
     }

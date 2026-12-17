@@ -128,8 +128,12 @@ export class VehicleVisualController {
     );
     const eased = this.doorOpenAmount * this.doorOpenAmount * (3 - 2 * this.doorOpenAmount);
     for (const leaf of this.instance.doors) {
-      leaf.group.position.z = leaf.closedZ + leaf.direction * 0.72 * eased;
-      if (leaf.slideOutM) leaf.group.position.x = leaf.slideOutM * eased;
+      if ('swingRadians' in leaf) {
+        leaf.group.rotation.y = leaf.closedYaw + leaf.swingRadians * eased;
+      } else {
+        leaf.group.position.z = leaf.closedZ + leaf.direction * 0.72 * eased;
+        if (leaf.slideOutM) leaf.group.position.x = leaf.slideOutM * eased;
+      }
     }
   }
 

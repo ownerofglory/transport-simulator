@@ -7,6 +7,9 @@ import { VehicleInteriorDisplay } from './VehicleInteriorDisplay';
 import { VehicleVisualController } from './VehicleVisualController';
 import { dt812Asset } from './dt812Model';
 import { br430Asset } from './br430Model';
+import { ecitaroAsset } from './ecitaroModel';
+
+const detailedModels = [dt812Asset, br430Asset, ecitaroAsset];
 
 // Legacy route/city/mode still forwarded to the builders during migration (e.g. a
 // funicular reads route.controlPoints for its uphill orientation). Live callers
@@ -39,7 +42,7 @@ export class VehicleVisualFactory {
     });
     controller.updateInteriorDisplay(definition.destination, false); // initial board, not blank
     if (typeof WebGL2RenderingContext !== 'undefined') {
-      const model = [dt812Asset, br430Asset].find(asset => asset.matches(definition));
+      const model = detailedModels.find(asset => asset.matches(definition));
       if (model) void controller.loadModel(model, definition);
     }
     return controller;

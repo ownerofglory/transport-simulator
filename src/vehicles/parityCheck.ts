@@ -129,7 +129,9 @@ function fingerprintVehicle(target: ParityTarget): Fingerprint {
   const vehicle = buildTransitVehicle(makeContext(target));
   const record: Fingerprint = {
     scene: fingerprintObject(vehicle.root),
-    doors: vehicle.doors.map((door) => ({ closedZ: round(door.closedZ), direction: door.direction, leaves: door.group.children.length })),
+    doors: vehicle.doors.map((door) => 'swingRadians' in door
+      ? { closedYaw: round(door.closedYaw), swingRadians: round(door.swingRadians), leaves: door.group.children.length }
+      : { closedZ: round(door.closedZ), direction: door.direction, leaves: door.group.children.length }),
     windowBands: vehicle.windowBands.length,
     cabShells: vehicle.cabShells.length,
     passengerShells: vehicle.passengerShells.length,
