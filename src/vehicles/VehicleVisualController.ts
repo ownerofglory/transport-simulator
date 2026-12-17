@@ -33,6 +33,7 @@ export type VehiclePresentationConfig = {
   destination: string;
   lineAccentColor: string;
   interiorCameraProfile: InteriorCameraProfile;
+  sceneLights?: boolean;
 };
 
 export class VehicleVisualController {
@@ -59,6 +60,7 @@ export class VehicleVisualController {
         return;
       }
       this.retiredParts = previousParts;
+      this.removeDisabledSceneLights();
       if (this.instance.exteriorPaintMaterials !== originalPaint) {
         this.capturePaintFinish();
         this.setWeather(this.weatherKind);
@@ -101,6 +103,17 @@ export class VehicleVisualController {
     this.exteriorGlassDepthWrite = instance.glassMaterial?.depthWrite ?? true;
     this.exteriorGlassRoughness = instance.glassMaterial?.roughness ?? 0;
     this.capturePaintFinish();
+    this.removeDisabledSceneLights();
+  }
+
+  private removeDisabledSceneLights(): void {
+    if (this.config.sceneLights !== false) return;
+    const lights: THREE.Object3D[] = [];
+    this.root.traverse(object => {
+      if (object instanceof THREE.Light || object.name === 'Exterior lamp headlight target') lights.push(object);
+    });
+    for (const light of lights) light.removeFromParent();
+    disposeVehicleParts(lights);
   }
 
   private capturePaintFinish(): void {
@@ -223,7 +236,6 @@ export class VehicleVisualController {
   dispose(): void {
     this.disposed = true;
     this.instance.dispose?.();
-    // Opposing traffic may still use the original shared meshes.
     disposeVehicleParts(this.retiredParts, [
       ...(this.display ? [this.display.material] : []),
       ...(this.instance.glassMaterial ? [this.instance.glassMaterial] : []),

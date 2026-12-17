@@ -181,11 +181,14 @@ export class TransitWorld {
         this.updateArticulatedVehicle(root, cars, distanceM, direction, trackOffsetM)
     });
     this.activeVehicle.setPresentation(this.cameraSystem.currentMode(), this.photoSystem.isActive());
-    this.vehicleLightsOn = null; // new vehicle instance: force the lamp state to be pushed.
-    this.updateVehicleLighting();
-    this.opposingLayer = new OpposingTrafficLayer(layerContext);
-    this.opposingLayer.build(this.activeVehicle.root);
+    this.opposingLayer = new OpposingTrafficLayer(layerContext, {
+      city: this.city,
+      modeDefinition: this.modeDefinition
+    });
+    this.opposingLayer.build();
     this.scene.add(this.opposingLayer.root);
+    this.vehicleLightsOn = null; // new vehicle instances: force their lamp state to be pushed.
+    this.updateVehicleLighting();
     this.environment.buildScenery(layerContext, ground, this.geoPointAt(startT), routeLayer.terrain);
     this.scene.add(this.seasonalObjects);
 
@@ -393,6 +396,7 @@ export class TransitWorld {
     this.photoSystem.dispose();
     this.environment.dispose();
     this.activeVehicle.dispose();
+    this.opposingLayer?.dispose();
     this.roadTraffic?.dispose();
     this.roadTraffic = null;
     this.pedestrians?.dispose();
@@ -424,6 +428,7 @@ export class TransitWorld {
     this.weatherEffects.setWeather(weather);
     this.stationLayer.setWeather(weather.kind);
     this.activeVehicle.setWeather(weather.kind);
+    this.opposingLayer?.setWeather(weather.kind);
     this.roadTraffic?.setWeather(weather.kind);
     this.pedestrians?.setWeather(weather.kind);
     this.transitPassengers?.setWeather(weather.kind);
@@ -495,7 +500,9 @@ export class TransitWorld {
     const lightsOn = this.lightingSystem.effectiveDaylightFactor() < 0.45;
     if (lightsOn === this.vehicleLightsOn) return;
     this.vehicleLightsOn = lightsOn;
-    this.activeVehicle.updateExteriorLights(lightsOn ? 0 : 1);
+    const daylight = lightsOn ? 0 : 1;
+    this.activeVehicle.updateExteriorLights(daylight);
+    this.opposingLayer?.updateExteriorLights(daylight);
     this.roadTraffic?.setLampsOn(lightsOn);
   }
 

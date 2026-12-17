@@ -25,7 +25,8 @@ export type VehicleBuildCompat = {
 // them. The simulator and the live follow both go through this one factory so a
 // given definition always yields the same interactive model.
 export class VehicleVisualFactory {
-  create(definition: VehicleDefinition, compat: VehicleBuildCompat = {}): VehicleVisualController {
+  create(definition: VehicleDefinition, compat: VehicleBuildCompat = {},
+    presentation: { sceneLights?: boolean } = {}): VehicleVisualController {
     const display = new VehicleInteriorDisplay();
     const instance = buildTransitVehicle({
       definition,
@@ -38,7 +39,8 @@ export class VehicleVisualFactory {
       line: definition.line,
       destination: definition.destination,
       lineAccentColor: definition.lineAccentColor,
-      interiorCameraProfile: definition.interiorCameraProfile
+      interiorCameraProfile: definition.interiorCameraProfile,
+      sceneLights: presentation.sceneLights
     });
     controller.updateInteriorDisplay(definition.destination, false); // initial board, not blank
     if (typeof WebGL2RenderingContext !== 'undefined') {

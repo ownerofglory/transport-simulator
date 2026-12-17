@@ -1063,7 +1063,7 @@ class ProceduralTransitVehicleFactory {
   // The stepped shell lives in an inner group so its tall end can be pointed at the
   // uphill end of the route regardless of travel direction (the player runs forward,
   // the counterbalancing opposing car runs in reverse). See OpposingTrafficLayer,
-  // which flips the cloned shell by a further 180°.
+  // which flips the opposing shell by a further 180°.
   createSeilbahnVehicle(): VehicleInstance {
     const detailedStuttgart = (this.context.definition.cityId ?? this.context.city?.id) === 'stuttgart';
     const car = new THREE.Group();
