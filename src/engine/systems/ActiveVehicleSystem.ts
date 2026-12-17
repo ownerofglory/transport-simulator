@@ -72,6 +72,7 @@ export class ActiveVehicleSystem implements EngineSystem {
   /** Places the articulated sections at the given route distance (forward). */
   place(distanceM: number): void {
     this.ctx.placeArticulated(this.visual.root, this.visual.cars, distanceM, 1, this.ctx.activeLaneOffsetM);
+    this.visual.updateConnections();
   }
 
   updateDoors(open: boolean, deltaSeconds: number): void {

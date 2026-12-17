@@ -69,6 +69,7 @@ export function buildVvsCenterPlatform(
     surfaceFinish === 'db' ? materials.dbPavers : surfaceFinish === 'ssb' ? materials.surfacePavers : finish.platform
   );
   deck.receiveShadow = true;
+  layer.streetSurface?.addPlatform(deck.geometry, station.distanceM);
   deck.name = `Island platform ${station.name}`;
   root.add(deck);
 

@@ -1,3 +1,5 @@
+import type { CorridorSurvey } from '../scenery/CorridorSurvey';
+import type { StreetSurface } from '../scenery/StreetSurface';
 import type * as THREE from 'three';
 import type { DemoRoute } from '../../route';
 import type { GuidewayKind } from '../../domain/transport';
@@ -10,6 +12,8 @@ import type { GeoPoint } from '../../landmarks';
  */
 export type WorldLayerContext = {
   // The raw scene is intentionally not exposed; each layer owns a root group.
+  survey?: CorridorSurvey;
+  streetSurface?: StreetSurface;
   curve: THREE.CatmullRomCurve3;
   route: DemoRoute;
   guidewayKind: GuidewayKind;

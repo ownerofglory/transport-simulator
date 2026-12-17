@@ -8,6 +8,7 @@ export type VehicleDoorLeaf = {
   group: THREE.Group;
   closedZ: number;
   direction: -1 | 1;
+  slideOutM?: number;
 };
 
 export type VehicleTexturePaths = {
@@ -40,6 +41,7 @@ export type VehicleInstance = {
   /** Brightens head/tail lamps at night and dawn; dims them in daylight. */
   setExteriorLightsOn?: (on: boolean) => void;
   updateInteriorDisplay?: (nextStation: string, doorsOpen: boolean) => void;
+  updateConnections?: () => void;
   dispose?: () => void;
 };
 

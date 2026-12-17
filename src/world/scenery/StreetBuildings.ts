@@ -1,0 +1,90 @@
+import * as THREE from 'three';
+const plaster = [0xe8d6b8, 0xe9e0ca, 0xd5a58b, 0xc3c7b9, 0xf0dfbb, 0xd6c4ac];
+const tiles = [0x904d39, 0x624945, 0x505054, 0x995742];
+
+// One coloured triangle batch per streamed tile, including the window reveals,
+// stone courses and roof planes. Coordinates are in the projected XZ plane.
+export class StreetBuildings {
+  private positions: number[] = [];
+  private colors: number[] = [];
+
+  add(ring: THREE.Vector3[], base: number, height: number, seed: number, bottom = base - 0.4) {
+    // Positive XZ winding puts the right-hand edge normal outside.
+    if (ring.reduce((sum, p, i) => sum + p.x * ring[(i+1) % ring.length].z - p.z * ring[(i+1) % ring.length].x, 0) < 0) ring.reverse();
+    const wall = plaster[seed % plaster.length];
+    const roof = tiles[seed % tiles.length];
+    const floors = Math.max(1, Math.round(height / 3.25));
+    const storey = height / floors;
+    const top = base + height;
+    const center = new THREE.Box3().setFromPoints(ring).getCenter(new THREE.Vector3());
+    const pitched = ring.length === 5 && height < 20;
+    if (!pitched) {
+      const outline = ring.slice(0, -1).map(p => new THREE.Vector2(p.x, p.z));
+      for (const face of THREE.ShapeUtils.triangulateShape(outline, [])) {
+        const color = new THREE.Color(roof);
+        for (const index of face) {
+          this.positions.push(ring[index].x, top, ring[index].z);
+          this.colors.push(color.r, color.g, color.b);
+        }
+      }
+    }
+    for (let i = 1; i < ring.length; i++) {
+      const a = ring[i - 1], b = ring[i];
+      const width = a.distanceTo(b);
+      if (width < 0.01) continue;
+      const dx = (b.x - a.x) / width, dz = (b.z - a.z) / width;
+      const panel = (x: number, y: number, w: number, h: number, offset: number, color: number) => {
+        const ax = a.x + dx * x + dz * offset, az = a.z + dz * x - dx * offset;
+        const bx = ax + dx * w, bz = az + dz * w;
+        this.quad([ax,y,az, bx,y,bz, bx,y+h,bz, ax,y+h,az], color);
+      };
+      panel(0, bottom, width, top - bottom, 0, wall);
+      panel(0, bottom, width, base - bottom + 0.52, 0.025, 0x897e70);
+      panel(0, top - 0.29, width, 0.29, 0.04, 0x695c53);
+      if (pitched) {
+        const rise = Math.min(3, height * 0.24);
+        const u = b.clone().lerp(center, 0.68), v = a.clone().lerp(center, 0.68);
+        this.quad([a.x,top,a.z, b.x,top,b.z, u.x,top+rise,u.z, v.x,top+rise,v.z], roof);
+        this.quad([v.x,top+rise,v.z, u.x,top+rise,u.z, center.x,top+rise,center.z, v.x,top+rise,v.z], roof);
+      }
+      const bays = Math.floor(width / 2.8);
+      for (let floor = 0; floor < floors; floor++) {
+        const y = base + floor * storey;
+        if (floor) panel(0, y, width, 0.095, 0.03, 0xc0ad96);
+        for (let col = 0; col < bays; col++) {
+          const x = width * (col + 0.5) / bays;
+          const door = floor === 0 && col === Math.floor(bays / 2);
+          const sill = y + (door ? 0 : storey * 0.25);
+          const h = storey * (door ? 0.76 : 0.52);
+          const w = door ? 1.65 : 1.38;
+          const glass = [0x344653, 0x596a70, 0x394550, 0x748189, 0x41586b][(seed + col * 3 + floor) % 5];
+          panel(x-w/2-0.09, sill-0.09, w+0.18, h+0.18, 0.055, door ? 0x604231 : 0xf7efdf);
+          panel(x-w/2, sill, w, h, 0.08, door ? 0x42322b : glass);
+          panel(x-0.035, sill, 0.07, h, 0.105, 0xe1dacc);
+          panel(x-w/2, sill+h*0.68, w, 0.06, 0.115, 0xe1dacc);
+          panel(x-w/2-0.15, sill-0.16, w+0.3, 0.12, 0.13, 0x948b7d);
+        }
+      }
+    }
+  }
+
+  mount(target: THREE.Group) {
+    if (!this.positions.length) return;
+    const geometry = new THREE.BufferGeometry();
+    geometry.setAttribute('position', new THREE.Float32BufferAttribute(this.positions, 3));
+    geometry.setAttribute('color', new THREE.Float32BufferAttribute(this.colors, 3));
+    geometry.computeVertexNormals();
+    const mesh = new THREE.Mesh(geometry, new THREE.MeshStandardMaterial({ vertexColors: true, side: THREE.DoubleSide }));
+    mesh.name = 'Street façades and roofs';
+    mesh.castShadow = mesh.receiveShadow = true;
+    target.add(mesh);
+  }
+
+  private quad(vertices: number[], hex: number) {
+    const color = new THREE.Color(hex);
+    for (const i of [0, 3, 6, 0, 6, 9]) {
+      this.positions.push(vertices[i], vertices[i+1], vertices[i+2]);
+      this.colors.push(color.r, color.g, color.b);
+    }
+  }
+}

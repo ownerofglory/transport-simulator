@@ -1,3 +1,8 @@
+import { buildSurveyModels } from './world/scenery/SurveyModels';
+import { buildSurveyBuildings, buildSurveyRoads } from './world/scenery/SurveyMeshes';
+import type { CorridorSurvey } from './world/scenery/CorridorSurvey';
+import { StreetSurface } from './world/scenery/StreetSurface';
+import { detailWeight, type DetailSection } from './world/scenery/detailSection';
 import * as THREE from 'three';
 import { makeLabelTexture } from './labels';
 import type { DemoRoute } from './route';
@@ -53,6 +58,7 @@ export class TransitWorld {
   private activeVehicle!: ActiveVehicleSystem;
   // Terrain sampling, curated landmarks, OSM streaming, and scenery visibility.
   private environment!: EnvironmentSystem;
+  private readonly detailSection?: DetailSection;
   private readonly routeGeo: GeoPoint[];
   private readonly routeGeoDistancesM: number[];
   // Sun/ambient/hemisphere lighting, time-of-day, season lighting, sky + fog.
@@ -88,9 +94,12 @@ export class TransitWorld {
     private readonly route: DemoRoute,
     private readonly networkRoutes: DemoRoute[] = [route],
     private readonly city?: CityDefinition,
-    private readonly modeDefinition?: TransportModeDefinition
+    private readonly modeDefinition?: TransportModeDefinition,
+    startStationIndex = 0,
+    survey?: CorridorSurvey
   ) {
     this.curve = curve;
+    this.detailSection = city?.detailSection?.(route);
     this.routeGeo = (route.geoPoints ?? []).map(([lat, lon]) => ({ lat, lon }));
     this.routeGeoDistancesM = this.routeGeo.reduce<number[]>((distances, point, index) => {
       if (index === 0) return [0];
@@ -124,8 +133,9 @@ export class TransitWorld {
     // Place the camera near the route start so cities that use a regional
     // coordinate origin (e.g. Bodensee) don't produce a long fly-in over
     // empty terrain before the first frame.
-    const startPoint = this.curve.getPointAt(0);
-    const startTangent = this.curve.getTangentAt(0).normalize();
+    const startT = (route.stations[startStationIndex]?.distanceM ?? 0) / route.routeLengthM;
+    const startPoint = this.curve.getPointAt(startT);
+    const startTangent = this.curve.getTangentAt(startT).normalize();
     this.cameraSystem.placeAtStart(startPoint, startTangent);
     this.lightingSystem.initialize();
     void this.loadCurrentWeather();
@@ -144,12 +154,22 @@ export class TransitWorld {
     // Scene layers build their meshes from shared route geometry; TransitWorld
     // coordinates them and owns the vehicle, scenery streaming, and frame loop.
     const layerContext = this.createLayerContext();
-    const routeLayer = new RouteLayer(layerContext);
+    const routeLayer = new RouteLayer(layerContext, this.detailSection, survey);
     const ground = routeLayer.build();
-    const guidewayLayer = new GuidewayLayer(layerContext);
+    const streetSurface = routeLayer.terrain && new StreetSurface(routeLayer.terrain, this.detailSection!);
+    layerContext.streetSurface = streetSurface;
+    layerContext.survey = survey;
+    if (survey && routeLayer.terrain && streetSurface) {
+      buildSurveyRoads(ground, survey, routeLayer.terrain, streetSurface);
+    }
+    const guidewayLayer = new GuidewayLayer(layerContext, this.detailSection?.streetRunning === false ? undefined : this.detailSection);
     guidewayLayer.build();
     this.stationLayer = new StationLayer(layerContext);
     this.stationLayer.build();
+    if (survey && routeLayer.terrain && streetSurface) {
+      const replaced = buildSurveyModels(ground, survey, routeLayer.terrain, streetSurface);
+      buildSurveyBuildings(ground, survey, routeLayer.terrain, replaced);
+    }
     this.scene.add(routeLayer.root, guidewayLayer.root, this.stationLayer.root);
     this.activeVehicle = new ActiveVehicleSystem({
       scene: this.scene,
@@ -166,13 +186,14 @@ export class TransitWorld {
     this.opposingLayer = new OpposingTrafficLayer(layerContext);
     this.opposingLayer.build(this.activeVehicle.root);
     this.scene.add(this.opposingLayer.root);
-    this.environment.buildScenery(layerContext, ground, this.geoPointAt(0));
+    this.environment.buildScenery(layerContext, ground, this.geoPointAt(startT), routeLayer.terrain);
     this.scene.add(this.seasonalObjects);
 
     // Ferries have no roads; every other mode has real streets nearby, but
     // only when the route carries geo points to project traffic against.
     if (this.guidewayKind !== 'ferry' && this.routeGeo.length >= 2) {
       this.roadTraffic = new RoadTrafficSystem({
+        streetHeightAt: streetSurface?.heightAt,
         projectGeo: (lat, lon) => this.projectGeo(lat, lon),
         terrainHeightAt: (lat, lon) => this.environment.terrainHeightAt(lat, lon)
       });
@@ -184,6 +205,7 @@ export class TransitWorld {
       this.roadTraffic.setLampsOn(this.vehicleLightsOn ?? false);
       this.roadTraffic.setWeather(this.weatherOverride ?? this.liveWeather?.kind ?? 'clear');
       this.pedestrians = new PedestrianSystem({
+        streetHeightAt: streetSurface?.heightAt,
         projectGeo: (lat, lon) => this.projectGeo(lat, lon),
         terrainHeightAt: (lat, lon) => this.environment.terrainHeightAt(lat, lon),
         stationGeoAt: (index) => {
@@ -317,16 +339,20 @@ export class TransitWorld {
     this.pedestrians?.update(distanceM, this.route.stations, position, deltaSeconds);
     this.pedestrians?.setVisible(!underground);
     this.transitPassengers?.update(distanceM, this.route.stations, doorsOpen, underground, deltaSeconds);
-    this.lightingSystem.updateUnderground(underground, position, tangent, deltaSeconds);
+    const weight = detailWeight(this.detailSection, distanceM);
+    this.lightingSystem.updateUnderground(underground, position, tangent, deltaSeconds, weight);
     this.updateVehicleLighting();
     this.activeVehicle.updateDoors(doorsOpen, deltaSeconds);
     this.activeVehicle.updateInteriorDisplay(nextStation, doorsOpen);
     this.activeVehicle.place(distanceM);
     this.opposingLayer?.update(distanceM);
     this.cameraSystem.follow({
+      detailWeight: weight,
       position,
       tangent,
       underground,
+      chaseInTunnel: this.detailSection?.streetRunning === false && weight > 0
+        && this.stationIsUnderground((distanceM - this.activeVehicle.trainHalfLengthM - 23) / this.route.routeLengthM),
       interiorCameraProfile: this.modeDefinition?.interiorCameraProfile ?? 'rail',
       passengerOffsetM: this.modeDefinition?.passengerOffsetM ?? 0,
       trainHalfLengthM: this.activeVehicle.trainHalfLengthM,
@@ -422,6 +448,7 @@ export class TransitWorld {
   private disposeSceneGraph(): void {
     this.scene.traverse((object) => {
       const mesh = object as Partial<THREE.Mesh> & { material?: THREE.Material | THREE.Material[] };
+      if (object instanceof THREE.InstancedMesh) object.dispose();
       mesh.geometry?.dispose?.();
       const material = mesh.material;
       if (Array.isArray(material)) for (const entry of material) this.disposeMaterial(entry);

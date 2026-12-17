@@ -1,3 +1,4 @@
+import type { DetailSection } from '../world/scenery/detailSection';
 import * as THREE from 'three';
 import type { DemoRoute, RouteFeedManifest } from '../route';
 import type { LandmarkZone } from '../landmarks';
@@ -60,5 +61,7 @@ export type CityDefinition = CityCatalogEntry & {
   defaultLineByMode: Partial<Record<TransportMode, string>>;
 
   // Optional procedural landmark layer and OSM-building exclusion zones.
+  corridorAsset?: (route: DemoRoute) => { url: string; attribution: string };
+  detailSection?: (route: DemoRoute) => DetailSection | undefined;
   landmarkFactory?: CityLandmarkFactory;
 };

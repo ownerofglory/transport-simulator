@@ -68,6 +68,7 @@ export class TransitPassengerSystem {
   private readonly controllers = new Set<AbortController>();
   // Seats taken per car (by uuid), so two riders never share a cushion.
   private readonly occupiedSeats = new Map<string, Set<number>>();
+  private readonly seatingLayout = new Map<THREE.Group, ReturnType<typeof readSeatAnchors>>();
   private disposed = false;
   private clockS = 0;
   private densityScale = 1;
@@ -87,6 +88,16 @@ export class TransitPassengerSystem {
   update(vehicleDistanceM: number, stations: StationConfig[], doorsOpen: boolean, underground: boolean, dtSec: number): void {
     this.clockS += dtSec;
     this.root.visible = !underground;
+
+    for (const [car, previous] of this.seatingLayout) {
+      const current = readSeatAnchors(car);
+      if (current === previous) continue;
+      this.seatingLayout.set(car, current);
+      this.occupiedSeats.delete(car.uuid);
+      for (const passenger of this.passengers) {
+        if (passenger.phase === 'riding' && passenger.car === car) this.placeRider(passenger, car);
+      }
+    }
 
     for (let index = 0; index < stations.length - 1; index++) {
       const aheadM = stations[index].distanceM - vehicleDistanceM;
@@ -145,6 +156,7 @@ export class TransitPassengerSystem {
     for (const passenger of this.passengers) passenger.rig.root.removeFromParent();
     this.passengers.length = 0;
     this.occupiedSeats.clear();
+    this.seatingLayout.clear();
     this.stations.clear();
     this.root.clear();
   }
@@ -264,7 +276,11 @@ export class TransitPassengerSystem {
     car.attach(passenger.rig.root);
     passenger.phase = 'riding';
     passenger.car = car;
+    this.seatingLayout.set(car, readSeatAnchors(car));
+    this.placeRider(passenger, car);
+  }
 
+  private placeRider(passenger: Passenger, car: THREE.Group): void {
     const seatIndex = this.claimSeat(car);
     const anchors = readSeatAnchors(car);
     const interiorFloorY = readInteriorFloorY(car);

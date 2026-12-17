@@ -4,6 +4,8 @@ import type { CameraMode } from '../world/CameraController';
 import type { VehicleInstance } from './types';
 import type { VehicleInteriorDisplay } from './VehicleInteriorDisplay';
 import type { WeatherKind } from '../world/weather';
+import { collectVehicleParts, disposeVehicleParts, installDt812Asset, loadDt812Asset } from './dt812Model';
+import type { VehicleDefinition } from './VehicleDefinition';
 
 // Everything that "presents" a built vehicle, independent of how it is placed:
 // animated doors, the next-stop interior display, per-view window transparency and
@@ -40,6 +42,33 @@ export class VehicleVisualController {
   readonly cameraProfile: InteriorCameraProfile;
 
   private doorOpenAmount = 0;
+  private disposed = false;
+  private retiredParts: THREE.Object3D[] = [];
+  private lightsOn = false;
+  private cameraMode: CameraMode = 'chase';
+  private cinematicActive = false;
+
+  async loadDt812(definition: VehicleDefinition): Promise<void> {
+    if (!this.display) return;
+    const previousParts = collectVehicleParts(this.instance);
+    try {
+      const asset = await loadDt812Asset();
+      if (this.disposed || !installDt812Asset(this.instance, asset, definition, this.display.material, previousParts)) {
+        disposeVehicleParts([asset]);
+        return;
+      }
+      this.retiredParts = previousParts;
+      this.updateDoors(false, 0);
+      this.setPresentation(this.cameraMode, this.cinematicActive);
+      this.instance.setExteriorLightsOn?.(this.lightsOn);
+    } catch (error) {
+      if (!this.disposed) console.warn('Using procedural Stuttgart Stadtbahn scenery', error);
+    }
+  }
+
+  updateConnections(): void {
+    this.instance.updateConnections?.();
+  }
 
   // Lit-saloon state: the emissive material is created on first use and the
   // bands' own materials are kept so the swap can be undone in daylight.
@@ -90,6 +119,7 @@ export class VehicleVisualController {
     const eased = this.doorOpenAmount * this.doorOpenAmount * (3 - 2 * this.doorOpenAmount);
     for (const leaf of this.instance.doors) {
       leaf.group.position.z = leaf.closedZ + leaf.direction * 0.72 * eased;
+      if (leaf.slideOutM) leaf.group.position.x = leaf.slideOutM * eased;
     }
   }
 
@@ -106,6 +136,8 @@ export class VehicleVisualController {
   // In passenger/cab views the opaque body shells hide so the outside shows through
   // the glass; in cab view the cab shell/display hide so the line ahead is visible.
   setPresentation(mode: CameraMode, cinematicActive: boolean): void {
+    this.cameraMode = mode;
+    this.cinematicActive = cinematicActive;
     const interiorView = !cinematicActive && (mode === 'passenger' || mode === 'cab');
     const cabView = mode === 'cab';
     const glass = this.instance.glassMaterial;
@@ -122,7 +154,7 @@ export class VehicleVisualController {
 
   /** Head/tail lamps and lit windows come on in low light (night, dawn, dusk, tunnels). */
   updateExteriorLights(daylightFactor: number): void {
-    const lightsOn = daylightFactor < 0.45;
+    const lightsOn = this.lightsOn = daylightFactor < 0.45;
     this.instance.setExteriorLightsOn?.(lightsOn);
     this.setWindowsLit(lightsOn);
   }
@@ -174,7 +206,15 @@ export class VehicleVisualController {
   }
 
   dispose(): void {
+    this.disposed = true;
     this.instance.dispose?.();
+    // Opposing traffic may still use the original shared meshes.
+    disposeVehicleParts(this.retiredParts, [
+      ...(this.display ? [this.display.material] : []),
+      ...(this.instance.glassMaterial ? [this.instance.glassMaterial] : []),
+      ...(this.instance.exteriorPaintMaterials ?? [])
+    ]);
+    this.retiredParts = [];
     this.display?.dispose();
     this.litWindowMaterial?.dispose();
     this.litWindowMaterial = null;

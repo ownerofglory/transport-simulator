@@ -8,9 +8,11 @@ import { CabCameraRig } from '../engine/cameras/CabCameraRig';
 export type CameraMode = 'passenger' | 'cab' | 'chase';
 
 export type CameraUpdateInput = {
+  detailWeight?: number;
   position: THREE.Vector3;
   tangent: THREE.Vector3;
   underground: boolean;
+  chaseInTunnel?: boolean;
   interiorCameraProfile: InteriorCameraProfile;
   passengerOffsetM: number;
   trainHalfLengthM: number;
@@ -107,7 +109,8 @@ export class CameraController {
       }
     }
 
-    this.camera.position.lerp(camPos, rig.positionSmoothing);
+    const lock = this.mode === 'cab' ? input.detailWeight ?? 0 : 0;
+    this.camera.position.lerp(camPos, THREE.MathUtils.lerp(rig.positionSmoothing, 1, lock));
     this.camera.up.lerp(cameraUp, 0.32).normalize(); // blend up-vector to avoid abrupt banking changes.
     this.camera.lookAt(lookAt);
   }

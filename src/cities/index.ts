@@ -137,6 +137,7 @@ function mergeCityEntry(entry: CityCatalogEntry): CityDefinition {
       noticeNetworkName: entry.name,
       freeRideNotice: 'Free non-commercial simulator.',
       transportModes: stuttgartCity.transportModes,
+      detailSection: undefined,
       landmarkFactory: undefined // avoid Stuttgart landmarks for unknown cities.
     };
   }

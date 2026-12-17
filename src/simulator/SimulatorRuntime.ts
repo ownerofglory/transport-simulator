@@ -1,3 +1,4 @@
+import { CorridorSurvey, type SurveyData } from '../world/scenery/CorridorSurvey';
 import { createRouteCurve, routeMode, type DemoRoute } from '../route';
 import type { CityDefinition } from '../cities';
 import { resolveTransportModeDefinition } from '../domain/transport';
@@ -19,6 +20,7 @@ import type { EngineInputEvent } from '../engine/workspace/EngineInputEvent';
 
 /** Everything needed to (re)build the world and initialize the simulator. */
 export type RouteSession = {
+  survey?: SurveyData;
   route: DemoRoute;
   networkRoutes: DemoRoute[];
   city: CityDefinition;
@@ -144,7 +146,7 @@ export class SimulatorRuntime implements SimulatorCommands {
   loadRoute(session: RouteSession): void {
     this.journeyLegs = [session.route, ...(session.route.journeyLegs ?? [])];
     this.journeyLegIndex = 0;
-    this.buildWorld({ ...session, route: this.journeyLegs[0], startStationIndex: 0 });
+    this.buildWorld(this.journeyLegs.length > 1 ? { ...session, startStationIndex: 0 } : session);
     if (this.machine.engineReady) this.initializeSimulation(this.session!);
   }
 
@@ -154,12 +156,25 @@ export class SimulatorRuntime implements SimulatorCommands {
     // Disposing the engine disposes the previous world (via LegacyWorldSystem).
     this.engine?.dispose();
     this.container.replaceChildren();
+    const section = session.city.detailSection?.(session.route);
+    const survey = session.survey && new CorridorSurvey(session.survey, session.route);
+    const base = createRouteCurve(session.route);
+    const curve = survey && section ? survey.align(base, session.route, section) : base;
+    const route = session.route;
+    // Keep visual tunnel transitions and station halls aligned with the mapped bore.
+    const visualRoute = survey?.tunnels.length ? {
+      ...route,
+      tunnelRanges: route.tunnelRanges?.map(range => survey.tunnels.find(
+        t => t.startM < range.endM && t.endM > range.startM) ?? range)
+    } : route;
     this.world = new TransitWorld(
-      createRouteCurve(session.route),
-      session.route,
+      curve,
+      visualRoute,
       session.networkRoutes,
       session.city,
-      resolveTransportModeDefinition(routeMode(session.route), session.city.transportModes)
+      resolveTransportModeDefinition(routeMode(session.route), session.city.transportModes),
+      session.startStationIndex,
+      curve !== base ? survey : undefined
     );
     this.world.mount(this.container);
     this.engine = new TransitEngine(this.world.scene, this.world.camera, this.world.renderer);

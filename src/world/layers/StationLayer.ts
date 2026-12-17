@@ -6,6 +6,7 @@ import { createStationStyleRegistry, orientAlongRoute, resolveStationPlacement }
 import type { StationStyleProvider } from '../stations';
 import type { WorldLayerContext } from './WorldLayerContext';
 import type { WeatherKind } from '../weather';
+import { unpack } from '../scenery/SurveyModels';
 
 /** Builds platforms, canopies, signage, and stops for every guideway type. */
 export class StationLayer {
@@ -59,6 +60,30 @@ export class StationLayer {
       const placement = resolveStationPlacement(station, index, this.ctx);
       const definition = style.resolve(station, { layer: this.ctx, placement });
       style.build(definition, placement, buildContext);
+      const model = this.ctx.survey?.data.stations?.[station.name];
+      if (model && !placement.underground) {
+        const group = new THREE.Group();
+        group.name = `Blender station ${station.name}`;
+        group.position.copy(placement.center);
+        const direction = placement.tangent.clone();
+        if (direction.z < 0) direction.negate();
+        orientAlongRoute(group, direction);
+        const mesh = new THREE.Mesh(unpack(model), new THREE.MeshStandardMaterial({
+          vertexColors: true, roughness: 0.75, side: THREE.DoubleSide
+        }));
+        mesh.castShadow = mesh.receiveShadow = true;
+        group.add(mesh);
+        const signMaterial = new THREE.MeshBasicMaterial({
+          map: makeLabelTexture(station.name, { width: 768, height: 128, bg: '#174a73', fg: '#fff' }),
+          side: THREE.DoubleSide
+        });
+        const sign = new THREE.Mesh(new THREE.PlaneGeometry(3.2, 0.6), signMaterial);
+        sign.position.set(0, 3.2, -13);
+        sign.rotation.y = Math.PI / 2;
+        group.add(sign);
+        this.ctx.stationMarkers.push(sign);
+        this.root.add(group);
+      }
     });
   }
 

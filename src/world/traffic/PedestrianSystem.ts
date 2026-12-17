@@ -10,7 +10,8 @@ import type { WeatherKind } from '../weather';
 export type PedestrianContext = {
   /** Same projection TransitWorld builds every other layer against. */
   projectGeo(lat: number, lon: number): { x: number; z: number };
-  /** Raw terrain height (world y) at a lat/lon; resolves to 0 where no elevation datum exists. */
+  /** Detailed world-space surface, falling back to route height anchors elsewhere. */
+  streetHeightAt?(x: number, z: number): number | undefined;
   terrainHeightAt(lat: number, lon: number): Promise<number>;
   /** A station's geo point, derived from where it sits along the route. */
   stationGeoAt(stationIndex: number): LatLon | undefined;
@@ -301,8 +302,10 @@ export class PedestrianSystem {
     const forwardZ = Math.cos(pose.headingRad);
     const rightX = forwardZ;
     const rightZ = -forwardX;
-    const y = lerpAt(ped.route.heightAnchorAtM, ped.route.heightAnchorM, ped.distanceM);
-    ped.rig.root.position.set(pose.x + rightX * ped.lateralOffsetM, y, pose.z + rightZ * ped.lateralOffsetM);
+    const x = pose.x + rightX * ped.lateralOffsetM;
+    const z = pose.z + rightZ * ped.lateralOffsetM;
+    const y = this.ctx.streetHeightAt?.(x, z) ?? lerpAt(ped.route.heightAnchorAtM, ped.route.heightAnchorM, ped.distanceM);
+    ped.rig.root.position.set(x, y, z);
     ped.rig.root.rotation.y = ped.headingRad;
     if (animate) animatePedestrian(ped.rig, ped.distanceM);
   }

@@ -100,6 +100,19 @@ canvas {
   line-height: 1;
 }
 
+.hud.scenic ~ .right-rail,
+.hud.scenic ~ .minimap { display: none; }
+.hud.scenic ~ .notice {
+  width: auto;
+  max-width: calc(100vw - 56px);
+  bottom: 8px;
+  padding: 5px 9px;
+  font-size: 10px;
+  background: rgba(8, 12, 18, 0.6);
+}
+.scenic-next { font-size: 13px; color: #e4e9ec; }
+@media (max-width: 550px) { .scenic-next { display: none; } }
+
 .hud.collapsed {
   width: auto;
   max-width: calc(100vw - 32px);

@@ -13,7 +13,14 @@ export class LightingController {
 
   // 0 on the surface … 1 fully inside a tunnel. Blended by the caller so
   // portal transitions fade instead of popping.
+  private detailWeight = 0;
   private undergroundFactor = 0;
+
+  setDetailWeight(weight: number): void {
+    if (this.detailWeight === weight) return;
+    this.detailWeight = weight;
+    this.apply();
+  }
   private weather: VisualWeather = DEFAULT_WEATHER;
 
   constructor(
@@ -159,8 +166,8 @@ export class LightingController {
     // to fade in over several hundred metres, or fog stands up as a flat wall a
     // couple of blocks ahead rather than veiling the distance.
     const fogNear = Math.min(fogFar * 0.4, Math.max(90, fogFar - 800));
-    const near = THREE.MathUtils.lerp(fogNear, 12, below);
-    const far = THREE.MathUtils.lerp(fogFar, 155, below);
+    const near = THREE.MathUtils.lerp(THREE.MathUtils.lerp(fogNear, 55, this.detailWeight), 12, below);
+    const far = THREE.MathUtils.lerp(THREE.MathUtils.lerp(fogFar, 780, this.detailWeight), 155, below);
 
     // Mutate the existing fog rather than replacing it; underground blending
     // re-applies this on every step of a portal transition.

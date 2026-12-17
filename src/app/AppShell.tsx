@@ -1,3 +1,4 @@
+import { useCorridorSurvey } from './useCorridorSurvey';
 import { lazy, Suspense, useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import { routeMode, type DemoRoute } from '../route';
 import { transportModeLabel } from '../domain/transport';
@@ -75,6 +76,9 @@ export function AppShell() {
   const catalogRoute = catalog.routes.find((entry) => entry.id === state.selectedRouteId);
   // Realtime routes are Stuttgart-referenced, so simulate them against the Stuttgart city context.
   const realtimeCity = state.realtimeRoute ? catalog.cities.find((c) => c.id === 'stuttgart') ?? catalog.currentCity : null;
+  const asset = !state.realtimeRoute && catalogRoute?.geoPoints?.length && catalogRoute.elevationDatumM != null
+    && catalog.currentCity?.detailSection?.(catalogRoute) ? catalog.currentCity.corridorAsset?.(catalogRoute) : undefined;
+  const survey = useCorridorSurvey(asset?.url);
   const session = useMemo<RouteSession | null>(() => {
     if (state.realtimeRoute && realtimeCity) {
       return {
@@ -90,9 +94,10 @@ export function AppShell() {
         debugWeather: state.debugWeather
       };
     }
-    return catalogRoute && catalog.currentCity
+    return catalogRoute && catalog.currentCity && survey !== null
       ? {
           route: catalogRoute,
+          survey,
           networkRoutes: catalog.routes,
           city: catalog.currentCity,
           mode: state.selectedMode,
@@ -104,11 +109,18 @@ export function AppShell() {
           debugWeather: state.debugWeather
         }
       : null;
-  }, [state.realtimeRoute, realtimeCity, catalogRoute, catalog.routes, catalog.currentCity, state.selectedMode, state.selectedStartStation, state.selectedSeason, state.selectedTime, state.selectedTrafficDensity, state.selectedCameraMode, state.debugWeather]);
+  }, [survey, state.realtimeRoute, realtimeCity, catalogRoute, catalog.routes, catalog.currentCity, state.selectedMode, state.selectedStartStation, state.selectedSeason, state.selectedTime, state.selectedTrafficDensity, state.selectedCameraMode, state.debugWeather]);
 
   // Realtime transfers change the world imperatively, so keep presentation
   // panels aligned with the currently active journey leg.
   const route = state.realtimeRoute ? activeRealtimeRoute ?? state.realtimeRoute : session?.route ?? catalogRoute;
+  const section = useMemo(() => route && catalog.currentCity?.detailSection?.(route), [route, catalog.currentCity]);
+  const inSection = !!section && snapshot.distanceM >= section.startM - 1 && snapshot.distanceM <= section.endM + 1;
+  const [showControls, setShowControls] = useState(false);
+  const scenic = inSection && !showControls && state.selectedMode === 'ride';
+  const folded = collapsed || scenic;
+  const nextStopM = route?.stations[snapshot.stationIndex + 1]?.distanceM ?? snapshot.distanceM;
+  const remainingM = Math.max(0, Math.round(nextStopM - snapshot.distanceM));
   const realtimeLegs = useMemo(
     () => state.realtimeRoute ? [state.realtimeRoute, ...(state.realtimeRoute.journeyLegs ?? [])] : [],
     [state.realtimeRoute]
@@ -165,15 +177,15 @@ export function AppShell() {
   }, [runtime]);
 
   const notice = route && catalog.currentCity
-    ? `${catalog.currentCity.shortLabel} · ${transportModeLabel(routeMode(route), catalog.currentCity.transportModes)} · ${route.agency ?? catalog.currentCity.noticeNetworkName} · ${route.description} ${catalog.currentCity.freeRideNotice} Source: ${route.source ?? 'demo route'}. ${catalog.attribution} Vector 3D scenery: OpenFreeMap, © OpenMapTiles, © OpenStreetMap contributors. Relief: Mapzen Terrain Tiles on AWS Open Data. Current weather: Open-Meteo.`
+    ? `${catalog.currentCity.shortLabel} · ${transportModeLabel(routeMode(route), catalog.currentCity.transportModes)} · ${route.agency ?? catalog.currentCity.noticeNetworkName} · ${route.description} ${catalog.currentCity.freeRideNotice} Source: ${route.source ?? 'demo route'}. ${catalog.attribution} Vector 3D scenery: OpenFreeMap, © OpenMapTiles, © OpenStreetMap contributors. Relief: Mapzen Terrain Tiles on AWS Open Data. Current weather: Open-Meteo. ${survey ? asset?.attribution : ''}`
     : '';
 
   return (
     <SimulatorCommandsContext.Provider value={runtime}>
       <SimulatorViewport store={store} onRuntime={onRuntime} />
       <RuntimeBridge runtime={runtime} desired={desired} />
-      <LoadingOverlay message={catalog.loadingMessage} error={catalog.error} />
-      <div className={`hud ${collapsed ? 'collapsed' : ''} ${state.selectedMode === 'driver' ? 'driver-mode' : ''}`}>
+      <LoadingOverlay message={survey === null ? 'Loading route scenery…' : catalog.loadingMessage} error={catalog.error} />
+      <div className={`hud ${scenic ? 'scenic' : ''} ${folded ? 'collapsed' : ''} ${state.selectedMode === 'driver' ? 'driver-mode' : ''}`}>
         <div className="hud-header">
           <div>
             <h1 className="hud-title" onClick={onTitleTap}>
@@ -183,14 +195,18 @@ export function AppShell() {
             </h1>
             <div className="label">{catalog.currentCity?.freeRideNotice ?? 'Free, non-commercial simulator'}</div>
           </div>
-          {collapsed && route && <span className="hud-speed">{snapshot.speedKph} km/h</span>}
+          {scenic && <span className="scenic-next">{snapshot.nextStation} · {snapshot.doorsOpen ? 'Doors open' : `${remainingM} m`}</span>}
+          {folded && route && <span className="hud-speed">{snapshot.speedKph} km/h</span>}
           <button
             className="menu-toggle"
-            aria-expanded={!collapsed}
-            aria-label={collapsed ? 'Expand menu' : 'Collapse menu'}
-            onClick={() => setCollapsed((value) => !value)}
+            aria-expanded={!folded}
+            aria-label={folded ? 'Expand menu' : 'Collapse menu'}
+            onClick={() => {
+              if (inSection) setShowControls(folded);
+              setCollapsed(!folded);
+            }}
           >
-            {collapsed ? '⌄' : '⌃'}
+            {folded ? '⌄' : '⌃'}
           </button>
         </div>
         {/*<div className="hud-tabs">*/}

@@ -1,3 +1,5 @@
+import type { CorridorTerrain } from './world/scenery/CorridorTerrain';
+import { StreetBuildings } from './world/scenery/StreetBuildings';
 import { VectorTile } from '@mapbox/vector-tile';
 import { PbfReader } from 'pbf';
 import * as THREE from 'three';
@@ -40,7 +42,8 @@ export class OsmSceneStreamer {
     scene: THREE.Scene,
     private readonly projectGeo: (lat: number, lon: number) => THREE.Vector3,
     private readonly surfaceHeight: (lat: number, lon: number) => Promise<number>,
-    private readonly buildingExclusions: LandmarkZone[] = []
+    private readonly buildingExclusions: LandmarkZone[] = [],
+    private readonly corridor?: CorridorTerrain
   ) {
     this.group.name = 'OpenStreetMap streamed scenery';
     scene.add(this.group);
@@ -275,17 +278,17 @@ export class OsmSceneStreamer {
         const lift = brunnel === 'bridge' ? 2.4 : 0;
         const points = await this.projectLine(line, lift);
         if (railway) {
-          ballast.push(this.polylineStrip(points, 3.15, 0.09));
-          rails.push(this.polylineStrip(this.offsetPolyline(points, -0.72), 0.11, 0.2));
-          rails.push(this.polylineStrip(this.offsetPolyline(points, 0.72), 0.11, 0.2));
+          ballast.push(this.polylineStrip(points, 3.15, 0.09, !lift));
+          rails.push(this.polylineStrip(this.offsetPolyline(points, -0.72), 0.11, 0.2, !lift));
+          rails.push(this.polylineStrip(this.offsetPolyline(points, 0.72), 0.11, 0.2, !lift));
         } else if (pedestrian) {
           const collection = subclass === 'cycleway' ? cycleways : subclass === 'platform' ? platforms : footways;
           const width = subclass === 'platform' ? 4.4 : subclass === 'pedestrian' ? 3.2 : subclass === 'cycleway' ? 2.3 : 1.75;
-          collection.push(this.polylineStrip(points, width, 0.12));
+          collection.push(this.polylineStrip(points, width, 0.12, !lift));
         }
         if (brunnel === 'bridge') {
           const width = railway ? 4.2 : Math.max(3, this.roadWidth(featureClass, subclass) + 1.5);
-          bridges.push(this.polylineStrip(points, width, -0.18));
+          bridges.push(this.polylineStrip(points, width, -0.18, false));
         }
       }
     }
@@ -329,12 +332,13 @@ export class OsmSceneStreamer {
           point.y = await this.surfaceHeight(lat, lon) + (brunnel === 'bridge' ? 2.4 : 0);
           return point;
         }));
-        roadGeometries.push(this.polylineStrip(points, width, 0.11));
-        if (width >= 5.5) sidewalkGeometries.push(this.polylineStrip(points, width + 3.2, 0.045));
+        roadGeometries.push(this.polylineStrip(points, width, 0.11, brunnel !== 'bridge'));
+        if (width >= 5.5) sidewalkGeometries.push(this.polylineStrip(points, width + 3.2, 0.045, brunnel !== 'bridge'));
         if (width >= 7) {
           for (let pointIndex = 1; pointIndex < points.length; pointIndex++) {
             const a = points[pointIndex - 1];
             const b = points[pointIndex];
+            if (this.corridor?.sample(a.x, a.z) || this.corridor?.sample(b.x, b.z)) continue;
             markingVertices.push(a.x, a.y + 0.17, a.z, b.x, b.y + 0.17, b.z);
           }
         }
@@ -408,7 +412,7 @@ export class OsmSceneStreamer {
             point.y = await this.surfaceHeight(lat, lon);
             return point;
           }));
-          geometries.push(this.polylineStrip(points, width, 0.14));
+          geometries.push(this.polylineStrip(points, width, 0.14, true, false));
         }
       }
     }
@@ -459,9 +463,21 @@ export class OsmSceneStreamer {
     return widths[roadClass] ?? 0;
   }
 
-  private polylineStrip(points: THREE.Vector3[], width: number, heightOffset: number): THREE.BufferGeometry {
+  private polylineStrip(points: THREE.Vector3[], width: number, heightOffset: number, drape = true, transport = true): THREE.BufferGeometry {
     const vertices: number[] = [];
     const indices: number[] = [];
+    const corridor = this.corridor;
+    const fit = drape && corridor && points.some(p => corridor.sample(p.x, p.z));
+    if (fit) {
+      const sampled = [points[0]];
+      for (let i = 1; i < points.length; i++) {
+        const a = points[i - 1], b = points[i];
+        const steps = Math.ceil(a.distanceTo(b) / 4);
+        for (let j = 1; j < steps; j++) sampled.push(a.clone().lerp(b, j / steps));
+        sampled.push(b);
+      }
+      points = sampled;
+    }
     for (let index = 0; index < points.length; index++) {
       const previous = points[Math.max(0, index - 1)];
       const next = points[Math.min(points.length - 1, index + 1)];
@@ -470,9 +486,16 @@ export class OsmSceneStreamer {
       const center = points[index].clone().add(new THREE.Vector3(0, heightOffset, 0));
       const left = center.clone().sub(normal);
       const right = center.clone().add(normal);
+      if (fit) {
+        for (const edge of [left, right]) {
+          const sample = corridor.sample(edge.x, edge.z);
+          if (sample) edge.y = sample.height + heightOffset;
+        }
+      }
       vertices.push(left.x, left.y, left.z, right.x, right.y, right.z);
       if (index < points.length - 1) {
         const base = index * 2;
+        if (transport && fit && corridor.survey && (corridor.sample(center.x, center.z)?.distance ?? Infinity) < 137) continue;
         indices.push(base, base + 2, base + 1, base + 1, base + 2, base + 3);
       }
     }
@@ -484,6 +507,7 @@ export class OsmSceneStreamer {
   }
 
   private async addBuildings(tile: VectorTile, tileX: number, tileY: number, target: THREE.Group): Promise<void> {
+    const details = new StreetBuildings();
     const layer = tile.layers.building;
     if (!layer) return;
     const geometries: THREE.BufferGeometry[] = [];
@@ -506,13 +530,31 @@ export class OsmSceneStreamer {
         if (anchor && this.buildingIsExcluded(anchor[1], anchor[0])) continue;
         const shape = this.polygonShape(polygon);
         if (!shape) continue;
-        const baseHeight = anchor ? await this.surfaceHeight(anchor[1], anchor[0]) : 0;
+        if (this.corridor?.survey && anchor) {
+          const p = this.projectGeo(anchor[1], anchor[0]);
+          if ((this.corridor.sample(p.x, p.z)?.distance ?? Infinity) < 150) continue;
+        }
+        let baseHeight = anchor ? await this.surfaceHeight(anchor[1], anchor[0]) : 0;
+        let foundation = 0;
+        if (this.corridor && !minHeight) {
+          const ring = polygon[0].map(([lon, lat]) => this.projectGeo(lat, lon));
+          const profile = this.corridor.footprint(ring);
+          if (profile) {
+            if (profile.distance < 14) continue;
+            baseHeight = profile.base;
+            foundation = baseHeight - profile.bottom;
+            if (profile.distance < 135 && height >= 3 && polygon.length === 1) {
+              details.add(ring, baseHeight, height, index, profile.bottom);
+              continue;
+            }
+          }
+        }
         const building = new THREE.ExtrudeGeometry(shape, {
-          depth: Math.max(0.5, height - minHeight),
+          depth: Math.max(0.5, height - minHeight + foundation),
           bevelEnabled: false,
           curveSegments: 1
         });
-        building.translate(0, 0, minHeight + baseHeight);
+        building.translate(0, 0, minHeight + baseHeight - foundation);
         building.rotateX(-Math.PI / 2);
         const color = this.buildingColor(feature.properties.colour);
         const colors = new Float32Array(building.attributes.position.count * 3);
@@ -522,6 +564,9 @@ export class OsmSceneStreamer {
       }
     }
 
+    if (this.disposed || !target.parent) return;
+    details.mount(target);
+    if (!geometries.length) return;
     const merged = mergeGeometries(geometries, false);
     for (const geometry of geometries) geometry.dispose();
     if (!merged) return;
@@ -679,6 +724,8 @@ export class OsmSceneStreamer {
       for (const [lon, lat] of coordinates) {
         if (bucket.length >= limits[kind]) break;
         const point = this.projectGeo(lat, lon);
+        const mappedSignal = kind === 'traffic_signal' && this.corridor?.survey?.data.models?.signal;
+        if ((this.corridor?.sample(point.x, point.z)?.distance ?? Infinity) < (mappedSignal ? 125 : 14)) continue;
         point.y = await this.surfaceHeight(lat, lon);
         bucket.push(point);
         buckets.set(kind, bucket);
@@ -781,7 +828,16 @@ export class OsmSceneStreamer {
     projected.forEach((point, index) => positions.push(point.x, heights[index] + heightOffset, point.z));
     const geometry = new THREE.BufferGeometry();
     geometry.setAttribute('position', new THREE.Float32BufferAttribute(positions, 3));
-    geometry.setIndex(faces.flat());
+    // Large land-use triangles can span a valley and cover the street.
+    // The fitted mesh already supplies ground cover in the detailed corridor.
+    const corridor = this.corridor;
+    const visible = corridor ? faces.filter(face => {
+      const [a, b, c] = face.map(i => projected[i]);
+      const center = corridor.sample((a.x + b.x + c.x) / 3, (a.z + b.z + c.z) / 3);
+      if (center && center.distance < 15) return false;
+      return !center || Math.abs(center.height - (heights[face[0]] + heights[face[1]] + heights[face[2]]) / 3) < 0.25;
+    }) : faces;
+    geometry.setIndex(visible.flat());
     geometry.computeVertexNormals();
     return geometry;
   }
@@ -869,6 +925,7 @@ export class OsmSceneStreamer {
       const lon = THREE.MathUtils.lerp(minLon, maxLon, seeded(seed * 31 + attempt * 2));
       const lat = THREE.MathUtils.lerp(minLat, maxLat, seeded(seed * 47 + attempt * 2 + 1));
       const point = this.projectGeo(lat, lon);
+      if ((this.corridor?.sample(point.x, point.z)?.distance ?? Infinity) < (this.corridor?.survey?.data.models?.pine ? 120 : 13)) continue;
       if (pointInPolygon(point.x, point.z, points)) {
         point.y = await this.surfaceHeight(lat, lon);
         output.push(point);
@@ -894,7 +951,9 @@ export class OsmSceneStreamer {
         const lon = THREE.MathUtils.lerp(line[i - 1][0], line[i][0], fraction);
         const lat = THREE.MathUtils.lerp(line[i - 1][1], line[i][1], fraction);
         const point = start.clone().add(direction.clone().multiplyScalar(distance)).add(normal.clone().multiplyScalar(4.5));
-        point.y = await this.surfaceHeight(lat, lon);
+        const fitted = this.corridor?.sample(point.x, point.z);
+        if (fitted && fitted.distance < (this.corridor?.survey?.data.models?.lamp ? 125 : 13)) continue;
+        point.y = fitted?.height ?? await this.surfaceHeight(lat, lon);
         output.push(point);
       }
       carried = (carried + length) % 55;

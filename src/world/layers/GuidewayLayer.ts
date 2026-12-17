@@ -1,3 +1,5 @@
+import { buildStreetSection } from '../scenery/StreetSection';
+import { APPROACH_M, type DetailSection } from '../scenery/detailSection';
 import * as THREE from 'three';
 import type { GuidewayKind } from '../../domain/transport';
 import { BuilderRegistry } from '../../engine/builders/BuilderRegistry';
@@ -23,11 +25,12 @@ export class GuidewayLayer {
   // Lazily built arc-length parameter per control point.
   private controlPointArcT: number[] | null = null;
 
-  constructor(private readonly ctx: WorldLayerContext) {}
+  constructor(private readonly ctx: WorldLayerContext, private readonly section?: DetailSection) {}
 
   build(): void {
     this.buildTrack();
     this.buildTunnels();
+    if (this.section) buildStreetSection(this.ctx, this.section, this.root);
   }
 
   private buildTrack(): void {
@@ -65,8 +68,11 @@ export class GuidewayLayer {
       const sleepers = new THREE.InstancedMesh(sleeperGeo, sleeperMaterial, sleeperCount);
       const matrix = new THREE.Matrix4();
       const rotation = new THREE.Quaternion();
+      let count = 0;
       for (let i = 0; i < sleeperCount; i++) {
         const t = i / Math.max(1, sleeperCount - 1);
+        const distanceM = t * this.ctx.route.routeLengthM;
+        if (this.section && distanceM >= this.section.startM - APPROACH_M && distanceM <= this.section.endM + APPROACH_M) continue;
         const p = this.ctx.curve
           .getPointAt(t)
           .add(this.ctx.normalAt(t).multiplyScalar(this.ctx.laneOffsetAtT(t, trackOffset)));
@@ -74,8 +80,9 @@ export class GuidewayLayer {
         const yaw = Math.atan2(tangent.x, tangent.z);
         rotation.setFromAxisAngle(new THREE.Vector3(0, 1, 0), yaw + Math.PI / 2);
         matrix.compose(p.add(new THREE.Vector3(0, 0.08, 0)), rotation, new THREE.Vector3(1, 1, 1));
-        sleepers.setMatrixAt(i, matrix);
+        sleepers.setMatrixAt(count++, matrix);
       }
+      sleepers.count = count;
       sleepers.instanceMatrix.needsUpdate = true;
       sleepers.receiveShadow = true;
       sleepers.name = 'Curve-aligned sleepers';
@@ -290,8 +297,11 @@ export class GuidewayLayer {
       // Mask indices address control points, so they must be converted to the
       // curve's arc-length parameter before they can be compared with station
       // distances or sampled with getPointAt.
-      const rangeStartT = this.arcTAtControlIndex(start - 1);
-      const rangeEndT = this.arcTAtControlIndex(end + 1);
+      const length = this.ctx.route.routeLengthM;
+      const from = this.arcTAtControlIndex(start - 1), to = this.arcTAtControlIndex(end + 1);
+      const mapped = this.ctx.survey?.tunnels.find(t => t.startM < to * length && t.endM > from * length);
+      const rangeStartT = mapped ? mapped.startM / length : from;
+      const rangeEndT = mapped ? mapped.endM / length : to;
 
       // The bore runs between station boxes, not through them: an underground
       // station has its own hall, and a bore driven across it would wall the

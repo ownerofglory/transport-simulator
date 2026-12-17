@@ -1,3 +1,6 @@
+import type { CorridorSurvey } from '../scenery/CorridorSurvey';
+import { CorridorTerrain } from '../scenery/CorridorTerrain';
+import type { DetailSection } from '../scenery/detailSection';
 import * as THREE from 'three';
 import type { WorldLayerContext } from './WorldLayerContext';
 
@@ -5,7 +8,8 @@ import type { WorldLayerContext } from './WorldLayerContext';
 export class RouteLayer {
   /** All meshes go under this group; the world adds it to the scene. */
   readonly root = new THREE.Group();
-  constructor(private readonly ctx: WorldLayerContext) {}
+  terrain?: CorridorTerrain;
+  constructor(private readonly ctx: Pick<WorldLayerContext, 'curve' | 'route' | 'routeBounds' | 'surfaceHeightAt' | 'routeGeoPoints'>, private readonly section?: DetailSection, private readonly survey?: CorridorSurvey) {}
 
   /** Adds the ground plane to the scene and returns it (for visibility toggling). */
   build(): THREE.Mesh {
@@ -30,6 +34,7 @@ export class RouteLayer {
     ground.receiveShadow = true;
     ground.renderOrder = -100;
     ground.name = 'Untextured terrain relief';
+    if (this.section) this.terrain = new CorridorTerrain(ground, groundGeometry, this.ctx.curve, this.ctx.route, this.section, this.survey);
     this.root.add(ground);
 
     if (this.ctx.routeGeoPoints().length >= 2) return ground;

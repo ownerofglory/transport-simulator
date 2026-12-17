@@ -80,6 +80,8 @@ export class LiveFollowVehicle {
       car.quaternion.setFromAxisAngle(this._up, -pose.bearing * DEG).premultiply(invRoot);
     });
 
+    this.visual.updateConnections();
+
     // ---- Shared presentation ----
     this.visual.update({
       doorsOpen: p.doorsOpen,

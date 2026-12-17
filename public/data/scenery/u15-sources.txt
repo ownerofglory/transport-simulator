@@ -1,0 +1,36 @@
+Stuttgart U15, Olgaeck – Stelle
+Generated 2026-12-16 with tools/import-stuttgart-u15.py.
+
+Datenquelle: LGL, www.lgl-bw.de, dl-de/by-2-0
+https://opengeodata.lgl-bw.de/
+https://www.govdata.de/dl-de/by-2-0
+DGM1 and LoD2, ETRS89 / UTM zone 32N, NHN heights.
+Tiles 32_513_5400, 32_513_5402, 32_515_5400.
+Changes include clipping, reprojection, resampling, smoothing, triangulation
+and centimetre quantization. Window patterns are illustrative.
+
+Track, road and footway data © OpenStreetMap contributors.
+https://www.openstreetmap.org/copyright
+The derived transport database is available under the Open Database License 1.0.
+https://opendatacommons.org/licenses/odbl/1-0/
+Source extract https://api.openstreetmap.org/api/0.6/map?bbox=9.183,48.759,9.204,48.781
+The gzip JSON contains separate rail, roads, footways, terrain and buildings
+arrays. Horizontal coordinates are centimetres east and north of the included
+latitude/longitude origin. Terrain block origins are metres, followed by
+51 x 51 heights in centimetres, west to east, then south to north at 2 m.
+Rail and building heights are centimetres above NHN. Street widths are metres.
+
+2026-12-17 scenery update
+The models dictionary uses meshes exported from the project owner's Stuttgart.blend
+with tools/export-stuttgart-models.py. Positions are local millimetres, triangles
+are vertex indices followed by linear RGB8, and instance transforms are stored
+separately. Building studies are fitted to compatible LoD2 envelopes. The
+original LoD2 data is retained. Trees combine mapped points with inferred
+planting along the avenue and in mapped woods. Signal masts are offset from
+OSM signal nodes to the curb. Signals are visual props.
+
+2026-12-17 architectural details
+The facades dictionary contains 14 reusable mesh assemblies from Stuttgart.blend
+(batches 03, 04, 13, 18, 26 and 27). The renderer fits them to the LoD2
+walls and roof planes. Openings, colours and architectural details are
+illustrative. No source Blender scene edits are required.

@@ -17,7 +17,8 @@ import type { WeatherKind } from '../weather';
 export type RoadTrafficContext = {
   /** Same projection TransitWorld builds every other layer against. */
   projectGeo(lat: number, lon: number): { x: number; z: number };
-  /** Raw terrain height (world y) at a lat/lon; resolves to 0 where no elevation datum exists. */
+  /** Detailed world-space surface, falling back to route height anchors elsewhere. */
+  streetHeightAt?(x: number, z: number): number | undefined;
   terrainHeightAt(lat: number, lon: number): Promise<number>;
 };
 
@@ -125,7 +126,7 @@ export class RoadTrafficSystem {
       vehicle.speedMps += (targetSpeedMps - vehicle.speedMps) * (1 - Math.exp(-2.4 * stepSec));
       vehicle.headingRad = pose.headingRad;
 
-      const y = lerpAt(vehicle.trip.heightAnchorAtM, vehicle.trip.heightAnchorM, vehicle.distanceM);
+      const y = this.ctx.streetHeightAt?.(pose.x, pose.z) ?? lerpAt(vehicle.trip.heightAnchorAtM, vehicle.trip.heightAnchorM, vehicle.distanceM);
       vehicle.rig.root.position.set(pose.x, y, pose.z);
       vehicle.rig.root.rotation.y = vehicle.headingRad;
       if (visible && (distanceSq <= FULL_ANIMATION_RADIUS_M * FULL_ANIMATION_RADIUS_M || this.frameIndex % FAR_ANIMATION_INTERVAL === 0)) {

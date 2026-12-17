@@ -20,6 +20,8 @@ const FRAGMENT_SHADER = /* glsl */`
   uniform float cloudCover;
   uniform float daylight;
   uniform float twilight;
+  uniform vec3 hazeColor;
+  uniform float detailWeight;
   uniform float cloudTime;
   varying vec3 vDirection;
 
@@ -49,7 +51,12 @@ const FRAGMENT_SHADER = /* glsl */`
     // Latitude/longitude-like noise on the dome makes broad cumulus banks
     // rather than a flat screen-space overlay. Wind only moves the pattern.
     vec2 cloudUv = vec2(atan(dir.z, dir.x) * 0.82, dir.y * 2.65) + vec2(cloudTime * 0.008, cloudTime * 0.002);
+    vec2 plane = dir.xz / max(0.12, dir.y + 0.09) * 1.45 + vec2(cloudTime * 0.006, 0.0);
     float field = cloudField(cloudUv);
+    if (detailWeight > 0.0) {
+      float overhead = cloudField(plane) + (fbm(plane * 6.0) - 0.5) * 0.19;
+      field = mix(field, overhead, detailWeight);
+    }
     float threshold = mix(0.92, 0.24, cloudCover);
     float softness = mix(0.075, 0.19, cloudCover);
     float cloudShape = smoothstep(threshold - softness, threshold + softness, field);
@@ -67,6 +74,7 @@ const FRAGMENT_SHADER = /* glsl */`
     float sunHalo = pow(sunDot, 22.0) * daylight * (1.0 - cloudCover * 0.56);
     float horizonGlow = pow(sunDot, 4.0) * twilight * (1.0 - cloudCover * 0.48);
     gl_FragColor = vec4(sky + sunColor * (sunDisc * 3.5 + sunHalo * 0.21 + horizonGlow * 0.13), 1.0);
+    gl_FragColor.rgb = mix(gl_FragColor.rgb, hazeColor, detailWeight * (1.0 - smoothstep(0.0, 0.28, dir.y)));
   }
 `;
 
@@ -88,12 +96,15 @@ export class WeatherSky {
       cloudCover: { value: 0 },
       daylight: { value: 1 },
       twilight: { value: 0 },
+      hazeColor: { value: new THREE.Color() },
+      detailWeight: { value: 0 },
       cloudTime: { value: 0 }
     }
   });
   // Must remain inside CameraSystem's 5 km far plane. The dome follows the
   // vehicle, so this radius covers every camera rig without clipping the sky.
   private readonly mesh = new THREE.Mesh(new THREE.SphereGeometry(4_500, 32, 16), this.material);
+  private cloudOpacity = 0.55;
   private readonly cloudRoot = new THREE.Group();
   // Smooth segments avoid the faceted "cracks" visible on close low-poly puffs.
   private readonly cloudGeometry = new THREE.SphereGeometry(1, 24, 16);
@@ -107,7 +118,7 @@ export class WeatherSky {
     fog: false
   });
 
-  constructor(scene: THREE.Scene) {
+  constructor(private readonly scene: THREE.Scene) {
     this.mesh.name = 'Forecast-driven procedural sky';
     this.mesh.frustumCulled = false;
     this.mesh.renderOrder = -1_000;
@@ -157,11 +168,16 @@ export class WeatherSky {
     this.mesh.visible = !underground;
     this.cloudRoot.visible = !underground && cloudiness >= 0.28;
     this.cloudMaterial.color.setHex(weather.kind === 'thunder' ? 0x58606d : weather.kind === 'rain' ? 0x98a4ac : weather.kind === 'snow' ? 0xe4eaed : 0xd8e0e4).lerp(warmth, sunlitTwilight * 0.2);
-    this.cloudMaterial.opacity = THREE.MathUtils.lerp(0.3, weather.kind === 'thunder' ? 0.74 : 0.66, cloudiness);
+    this.cloudOpacity = THREE.MathUtils.lerp(0.3, weather.kind === 'thunder' ? 0.74 : 0.66, cloudiness);
   }
 
   /** Wind-driven cloud drift is the only per-frame sky update. */
-  advance(deltaSeconds: number, weather: VisualWeather = DEFAULT_WEATHER, center?: THREE.Vector3): void {
+  advance(deltaSeconds: number, weather: VisualWeather = DEFAULT_WEATHER, center?: THREE.Vector3, detailWeight = 0): void {
+    if (detailWeight && this.scene.fog) {
+      this.material.uniforms.hazeColor.value.copy(this.scene.fog.color).convertLinearToSRGB();
+    }
+    this.material.uniforms.detailWeight.value = detailWeight;
+    this.cloudMaterial.opacity = this.cloudOpacity * (1 - detailWeight);
     this.material.uniforms.cloudTime.value += Math.max(0, deltaSeconds) * THREE.MathUtils.clamp(weather.windSpeedKmh / 12, 0.15, 2.4);
     if (center) {
       this.mesh.position.copy(center);

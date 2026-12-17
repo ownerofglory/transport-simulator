@@ -119,6 +119,7 @@ export function buildVvsSidePlatforms(
       platformMaterial ?? (surfaceFinish === 'db' ? materials.dbPavers : surfaceFinish === 'ssb' ? materials.surfacePavers : finish.platform)
     );
     deck.receiveShadow = true;
+    layer.streetSurface?.addPlatform(deck.geometry, station.distanceM);
     deck.name = `Curved platform ${station.name}`;
     root.add(deck);
 

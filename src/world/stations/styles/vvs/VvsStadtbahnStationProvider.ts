@@ -478,6 +478,7 @@ export class VvsStadtbahnStationProvider implements StationStyleProvider {
       }
     }
 
+    const customStation = !!context.layer.survey?.data.stations?.[station.name];
     if (!underground) {
       // A trough island is walled close in on both sides, not set back behind a
       // platform, so the wall follows the deck rather than the default lateral.
@@ -501,7 +502,7 @@ export class VvsStadtbahnStationProvider implements StationStyleProvider {
       }
     }
 
-    buildVvsIslandFittings(deck, context.layer, materials, station, {
+    if (!customStation) buildVvsIslandFittings(deck, context.layer, materials, station, {
       widthM: definition.platform?.widthM,
       lengthM: definition.platform?.lengthM,
       underground,
@@ -519,7 +520,7 @@ export class VvsStadtbahnStationProvider implements StationStyleProvider {
 
     // A surface island is still marked from the street by its totem; the rest of
     // the street kit (back railing, parapet) belongs to a platform with a back.
-    if (!underground && this.style.ssbStreetFurniture && definition.signage?.totem !== false) {
+    if (!underground && !customStation && this.style.ssbStreetFurniture && definition.signage?.totem !== false) {
       buildVvsTotem(
         deck,
         materials,

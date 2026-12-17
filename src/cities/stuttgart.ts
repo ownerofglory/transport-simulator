@@ -1,3 +1,4 @@
+import { betweenStops } from '../world/scenery/detailSection';
 import { createStuttgartLandmarks } from '../landmarks';
 import { routePackages, type RouteFeedManifest } from '../route';
 import type { TransportModeDefinition } from '../domain/transport';
@@ -98,6 +99,17 @@ export const stuttgartCity: CityDefinition = {
     's-bahn': 'S1',
     zacke: '10',
     seilbahn: '20'
+  },
+  corridorAsset: route => ({
+    url: route.line === 'U7' ? '/data/scenery/u7.json.gz' : '/data/scenery/u15.json.gz',
+    attribution: 'DGM1 / LoD2 bearbeitet. Datenquelle: LGL, www.lgl-bw.de, dl-de/by-2-0. Gleise und Straßen © OpenStreetMap contributors (ODbL).'
+  }),
+  detailSection: route => {
+    if (route.line === 'U15') return betweenStops(route, 'Olgaeck', 'Stelle');
+    if (route.line === 'U7') {
+      const section = betweenStops(route, 'Heumaden', 'Ruhbank (Fernsehturm)');
+      return section && { ...section, streetRunning: false };
+    }
   },
   landmarkFactory: createStuttgartLandmarks
 };

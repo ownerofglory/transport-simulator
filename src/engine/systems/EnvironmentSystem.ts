@@ -1,3 +1,4 @@
+import type { CorridorTerrain } from '../../world/scenery/CorridorTerrain';
 import * as THREE from 'three';
 import type { DemoRoute } from '../../route';
 import type { CityDefinition } from '../../cities';
@@ -35,6 +36,7 @@ export class EnvironmentSystem implements EngineSystem {
   private readonly landmarkGroup: THREE.Group;
   private readonly landmarkExclusions: LandmarkZone[];
   private osmScene: OsmSceneStreamer | null = null;
+  private corridor?: CorridorTerrain;
   private ground: THREE.Mesh | null = null;
 
   constructor(private readonly ctx: EnvironmentContext) {
@@ -56,7 +58,8 @@ export class EnvironmentSystem implements EngineSystem {
    * Ferry routes are on open water — streaming land buildings from surrounding
    * hills at their real elevation produces floating boxes, so they are skipped.
    */
-  buildScenery(layerContext: WorldLayerContext, ground: THREE.Mesh | null, initialGeoPoint: GeoPoint | undefined): void {
+  buildScenery(layerContext: WorldLayerContext, ground: THREE.Mesh | null, initialGeoPoint: GeoPoint | undefined, corridor?: CorridorTerrain): void {
+    this.corridor = corridor;
     this.ground = ground;
     const osmEnabled = this.ctx.guidewayKind !== 'ferry' && this.ctx.routeGeo.length >= 2;
     if (osmEnabled) {
@@ -64,7 +67,8 @@ export class EnvironmentSystem implements EngineSystem {
         this.ctx.scene,
         (lat, lon) => this.ctx.projectGeo(lat, lon),
         (lat, lon) => this.scenerySurfaceHeight(lat, lon),
-        this.landmarkExclusions
+        this.landmarkExclusions,
+        corridor
       );
       this.osmScene.update(initialGeoPoint);
     } else if (this.ctx.guidewayKind !== 'ferry') {
@@ -79,9 +83,15 @@ export class EnvironmentSystem implements EngineSystem {
     this.osmScene?.update(geoPoint);
   }
 
-  /** Raw terrain height (world y) at a lat/lon; 0 where the route has no elevation datum. */
-  terrainHeightAt(lat: number, lon: number): Promise<number> {
-    return this.terrain?.sample(lat, lon) ?? Promise.resolve(0);
+  private fittedHeight(lat: number, lon: number) {
+    if (!this.corridor) return;
+    const p = this.ctx.projectGeo(lat, lon);
+    return this.corridor.sample(p.x, p.z)?.height;
+  }
+
+  /** Traffic and streamed scenery follow the same triangles as the visible ground. */
+  async terrainHeightAt(lat: number, lon: number): Promise<number> {
+    return this.fittedHeight(lat, lon) ?? this.terrain?.sample(lat, lon) ?? 0;
   }
 
   /** Hides ground/scenery/landmarks while the route is in a tunnel. */
@@ -96,6 +106,8 @@ export class EnvironmentSystem implements EngineSystem {
    * corridor so streamed buildings meet the track instead of floating/sinking.
    */
   private async scenerySurfaceHeight(lat: number, lon: number): Promise<number> {
+    const fitted = this.fittedHeight(lat, lon);
+    if (fitted !== undefined) return fitted;
     const sampledHeight = await (this.terrain?.sample(lat, lon) ?? Promise.resolve(0));
     if (this.ctx.routeGeo.length < 2) return sampledHeight;
     const nearest = this.ctx.nearestSelectedGeoPoint(lat, lon, this.ctx.routeGeo);
@@ -111,5 +123,6 @@ export class EnvironmentSystem implements EngineSystem {
     this.osmScene?.dispose();
     this.osmScene = null;
     this.ground = null;
+    this.corridor = undefined;
   }
 }

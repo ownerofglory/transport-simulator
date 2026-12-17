@@ -46,8 +46,10 @@ export function registerInteriorFloor(car: THREE.Object3D, floorY: number): void
   seating(car).interiorFloorY = floorY;
 }
 
+const noSeats: readonly InteriorSeatAnchor[] = [];
+
 export function readSeatAnchors(car: THREE.Object3D): readonly InteriorSeatAnchor[] {
-  return (car.userData.interiorSeating as InteriorSeatingUserData | undefined)?.seatAnchors ?? [];
+  return (car.userData.interiorSeating as InteriorSeatingUserData | undefined)?.seatAnchors ?? noSeats;
 }
 
 export function readInteriorFloorY(car: THREE.Object3D): number | undefined {

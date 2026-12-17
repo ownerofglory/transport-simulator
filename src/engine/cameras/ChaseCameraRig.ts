@@ -15,7 +15,7 @@ export class ChaseCameraRig implements CameraRig {
 
   pose(input: CameraRigContext): CameraPose {
     const up = new THREE.Vector3(0, 1, 0);
-    if (input.underground) {
+    if (input.underground || input.chaseInTunnel) {
       // Follow the alignment rather than the tangent: a straight line back from
       // the train leaves the curve on bends and puts the camera through the
       // tunnel wall. Sampling the route keeps it in the middle of the bore.
@@ -28,10 +28,16 @@ export class ChaseCameraRig implements CameraRig {
         up
       };
     }
+    const weight = input.detailWeight ?? 0;
+    const position = input.position.clone().addScaledVector(input.tangent, -(input.trainHalfLengthM + 14));
+    if (weight) {
+      const behind = input.routeDistanceM - input.trainHalfLengthM - 20;
+      // Keep the contact wire clear of the train's destination display.
+      position.lerp(input.routePointAtDistance(behind, 0), weight);
+    }
+    position.y += 16 - weight * 7.5;
     return {
-      position: input.position.clone()
-        .add(input.tangent.clone().multiplyScalar(-(input.trainHalfLengthM + 14))) // exterior chase distance behind train.
-        .add(new THREE.Vector3(0, 16, 0)), // elevated outdoor chase height.
+      position,
       target: input.position.clone().add(new THREE.Vector3(0, 2, 0)), // target near vehicle center mass.
       up
     };

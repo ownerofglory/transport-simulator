@@ -1,0 +1,22 @@
+Stuttgart U7, Heumaden – Ruhbank (Fernsehturm)
+Generated 2026-12-17 with tools/import-stuttgart-u15.py using the u7 option.
+
+Datenquelle: LGL, www.lgl-bw.de, dl-de/by-2-0
+https://opengeodata.lgl-bw.de/
+https://www.govdata.de/dl-de/by-2-0
+DGM1 and LoD2, ETRS89 / UTM zone 32N, NHN heights.
+Tiles 32_513_5398, 32_515_5398, 32_517_5398 and 32_513_5400.
+Changes include clipping, reprojection, resampling, smoothing, triangulation
+and centimetre quantization. Tunnel depth is estimated.
+
+Tracks, streets, footways, woodland and street objects © OpenStreetMap contributors.
+https://www.openstreetmap.org/copyright
+The derived transport database is available under the Open Database License 1.0.
+https://opendatacommons.org/licenses/odbl/1-0/
+Source extract https://api.openstreetmap.org/api/0.6/map?bbox=9.191,48.735,9.238,48.756
+
+The gzip JSON uses the U15 survey format described in u15-sources.txt.
+Tunnel portals are rail sample indices. Shopfronts are illustrative building
+indices within the retail areas in docs/u7-building-survey.md. The project
+owner's Stuttgart.blend and u7-building-kit-route.blend supply the meshes.
+Building styles and planted trees are illustrative. No survey images are embedded.
