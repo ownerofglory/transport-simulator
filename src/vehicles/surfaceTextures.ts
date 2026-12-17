@@ -59,3 +59,43 @@ export function makeTeakSurfaceTexture(): THREE.DataTexture {
   texture.needsUpdate = true;
   return texture;
 }
+
+export function projectFabricUvs(geometry: THREE.BufferGeometry): void {
+  if (geometry.hasAttribute('uv')) return;
+  const position = geometry.getAttribute('position');
+  const normal = geometry.getAttribute('normal');
+  const uv = new Float32Array(position.count * 2);
+  for (let i = 0; i < position.count; i++) {
+    uv[2 * i] = position.getX(i) * 4;
+    uv[2 * i + 1] = (Math.abs(normal.getY(i)) > Math.abs(normal.getZ(i))
+      ? position.getZ(i) : position.getY(i)) * 4;
+  }
+  geometry.setAttribute('uv', new THREE.BufferAttribute(uv, 2));
+}
+
+export function makeSBahnSeatFabricTexture(): THREE.DataTexture {
+  const size = 24;
+  const pixels = new Uint8Array(size * size * 4);
+  for (let y = 0; y < size; y++) {
+    for (let x = 0; x < size; x++) {
+      const index = (y * size + x) * 4;
+      const brightDot = (x === 4 || x === 16) && (y === 4 || y === 16);
+      const smallDot = (x === 10 || x === 22) && (y === 10 || y === 22);
+      const weave = (x + y) % 5 === 0;
+      pixels[index] = brightDot ? 150 : smallDot ? 110 : weave ? 76 : 255;
+      pixels[index + 1] = brightDot ? 232 : smallDot ? 186 : weave ? 100 : 255;
+      pixels[index + 2] = brightDot ? 255 : smallDot ? 246 : weave ? 128 : 255;
+      pixels[index + 3] = 255;
+    }
+  }
+  const texture = new THREE.DataTexture(pixels, size, size, THREE.RGBAFormat);
+  texture.colorSpace = THREE.SRGBColorSpace;
+  texture.wrapS = THREE.RepeatWrapping;
+  texture.wrapT = THREE.RepeatWrapping;
+  texture.repeat.set(5, 7);
+  texture.magFilter = THREE.LinearFilter;
+  texture.minFilter = THREE.LinearMipmapLinearFilter;
+  texture.generateMipmaps = true;
+  texture.needsUpdate = true;
+  return texture;
+}

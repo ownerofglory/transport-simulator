@@ -4,7 +4,7 @@ import type { CameraMode } from '../world/CameraController';
 import type { VehicleInstance } from './types';
 import type { VehicleInteriorDisplay } from './VehicleInteriorDisplay';
 import type { WeatherKind } from '../world/weather';
-import { collectVehicleParts, disposeVehicleParts, installDt812Asset, loadDt812Asset } from './dt812Model';
+import { collectVehicleParts, disposeVehicleParts, loadVehicleModel, type VehicleModelAsset } from './vehicleModelAsset';
 import type { VehicleDefinition } from './VehicleDefinition';
 
 // Everything that "presents" a built vehicle, independent of how it is placed:
@@ -48,21 +48,26 @@ export class VehicleVisualController {
   private cameraMode: CameraMode = 'chase';
   private cinematicActive = false;
 
-  async loadDt812(definition: VehicleDefinition): Promise<void> {
+  async loadModel(model: VehicleModelAsset, definition: VehicleDefinition): Promise<void> {
     if (!this.display) return;
     const previousParts = collectVehicleParts(this.instance);
+    const originalPaint = this.instance.exteriorPaintMaterials;
     try {
-      const asset = await loadDt812Asset();
-      if (this.disposed || !installDt812Asset(this.instance, asset, definition, this.display.material, previousParts)) {
+      const asset = await loadVehicleModel(model.path);
+      if (this.disposed || !model.install(this.instance, asset, definition, this.display.material, previousParts)) {
         disposeVehicleParts([asset]);
         return;
       }
       this.retiredParts = previousParts;
+      if (this.instance.exteriorPaintMaterials !== originalPaint) {
+        this.capturePaintFinish();
+        this.setWeather(this.weatherKind);
+      }
       this.updateDoors(false, 0);
       this.setPresentation(this.cameraMode, this.cinematicActive);
       this.instance.setExteriorLightsOn?.(this.lightsOn);
     } catch (error) {
-      if (!this.disposed) console.warn('Using procedural Stuttgart Stadtbahn scenery', error);
+      if (!this.disposed) console.warn(`Using the procedural vehicle after failing to load ${model.path}`, error);
     }
   }
 
@@ -78,7 +83,8 @@ export class VehicleVisualController {
   private readonly exteriorGlassColor: THREE.Color | null;
   private readonly exteriorGlassOpacity: number;
   private readonly exteriorGlassDepthWrite: boolean;
-  private readonly exteriorPaintFinish: Array<{ material: THREE.MeshStandardMaterial; roughness: number; clearcoat: number }>;
+  private exteriorPaintFinish: Array<{ material: THREE.MeshStandardMaterial; roughness: number; clearcoat: number }> = [];
+  private weatherKind: WeatherKind = 'clear';
   private readonly exteriorGlassRoughness: number;
 
   constructor(
@@ -94,7 +100,11 @@ export class VehicleVisualController {
     this.exteriorGlassOpacity = instance.glassMaterial?.opacity ?? 1;
     this.exteriorGlassDepthWrite = instance.glassMaterial?.depthWrite ?? true;
     this.exteriorGlassRoughness = instance.glassMaterial?.roughness ?? 0;
-    this.exteriorPaintFinish = [...new Set(instance.exteriorPaintMaterials ?? [])].map((material) => ({
+    this.capturePaintFinish();
+  }
+
+  private capturePaintFinish(): void {
+    this.exteriorPaintFinish = [...new Set(this.instance.exteriorPaintMaterials ?? [])].map((material) => ({
       material,
       roughness: material.roughness,
       clearcoat: material instanceof THREE.MeshPhysicalMaterial ? material.clearcoat : 0
@@ -161,6 +171,7 @@ export class VehicleVisualController {
 
   /** Rain darkens reflections and sharpens the clearcoat without changing the paint color. */
   setWeather(kind: WeatherKind): void {
+    this.weatherKind = kind;
     const wetness = kind === 'rain' || kind === 'thunder' ? 1 : kind === 'fog' ? 0.25 : 0;
     for (const finish of this.exteriorPaintFinish) {
       finish.material.roughness = THREE.MathUtils.lerp(finish.roughness, 0.17, wetness);

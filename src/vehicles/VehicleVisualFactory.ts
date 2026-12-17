@@ -5,7 +5,8 @@ import { buildTransitVehicle } from './buildTransitVehicle';
 import type { VehicleDefinition } from './VehicleDefinition';
 import { VehicleInteriorDisplay } from './VehicleInteriorDisplay';
 import { VehicleVisualController } from './VehicleVisualController';
-import { usesDt812Asset } from './dt812Model';
+import { dt812Asset } from './dt812Model';
+import { br430Asset } from './br430Model';
 
 // Legacy route/city/mode still forwarded to the builders during migration (e.g. a
 // funicular reads route.controlPoints for its uphill orientation). Live callers
@@ -37,8 +38,9 @@ export class VehicleVisualFactory {
       interiorCameraProfile: definition.interiorCameraProfile
     });
     controller.updateInteriorDisplay(definition.destination, false); // initial board, not blank
-    if (typeof WebGL2RenderingContext !== 'undefined' && usesDt812Asset(definition)) {
-      void controller.loadDt812(definition);
+    if (typeof WebGL2RenderingContext !== 'undefined') {
+      const model = [dt812Asset, br430Asset].find(asset => asset.matches(definition));
+      if (model) void controller.loadModel(model, definition);
     }
     return controller;
   }

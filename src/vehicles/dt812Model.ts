@@ -1,83 +1,34 @@
 import * as THREE from 'three';
 import { addCabinLight, addExteriorLightThrow, makeExteriorLightRig, makeSetExteriorLightsOn } from './parts';
 import { makeLabelTexture } from '../labels';
-import { makeSsbSurfaceTexture } from './surfaceTextures';
+import { makeSsbSurfaceTexture, projectFabricUvs } from './surfaceTextures';
 import type { VehicleDefinition } from './VehicleDefinition';
 import type { VehicleInstance } from './types';
 import { registerInteriorFloor, registerSeatAnchors, type InteriorSeatAnchor } from './interiorSeating';
 
-const ASSET = '/data/vehicles/dt812.glb.gz';
+import { collectVehicleParts, type VehicleModelAsset } from './vehicleModelAsset';
+
+export { collectVehicleParts, disposeVehicleParts } from './vehicleModelAsset';
+
 // Match the existing vehicle positions and braking/platform clearances.
 const LENGTH_SCALE = 19.9 / 19.532;
-let download: Promise<ArrayBuffer> | undefined;
 
 export function usesDt812Asset(definition: VehicleDefinition): boolean {
   return definition.cityId === 'stuttgart' && definition.vehicleKind === 'stadtbahn' &&
     (!definition.vehicleDesignId || definition.vehicleDesignId === 'stuttgart-dt8-tango');
 }
 
-export async function loadDt812Asset(): Promise<THREE.Group> {
-  download ??= (async () => {
-    const response = await fetch(ASSET);
-    if (!response.ok || !response.body) throw new Error('DT8.12 vehicle asset unavailable');
-    const decoded = response.headers.get('content-encoding') === 'gzip'
-      ? response.body : response.body.pipeThrough(new DecompressionStream('gzip'));
-    return new Response(decoded).arrayBuffer();
-  })().catch((error: unknown) => {
-    download = undefined;
-    throw error;
-  });
-  const [{ GLTFLoader }, bytes] = await Promise.all([import('three/addons/loaders/GLTFLoader.js'), download]);
-  const { scene } = await new GLTFLoader().parseAsync(bytes, '');
-  return scene;
-}
-
-export function disposeVehicleParts(objects: readonly THREE.Object3D[], retain: readonly THREE.Material[] = []): void {
-  const geometries = new Set<THREE.BufferGeometry>();
-  const materials = new Set<THREE.Material>();
-  const textures = new Set<THREE.Texture>();
-  const retainedTextures = new Set(retain.flatMap(material => Object.values(material).filter(value => value instanceof THREE.Texture)));
-  for (const object of objects) object.traverse(child => {
-    if (child instanceof THREE.InstancedMesh) child.dispose();
-    if (child instanceof THREE.Light) child.dispose();
-    if (!(child instanceof THREE.Mesh)) return;
-    geometries.add(child.geometry);
-    for (const material of Array.isArray(child.material) ? child.material : [child.material]) {
-      if (retain.includes(material)) continue;
-      materials.add(material);
-      for (const value of Object.values(material)) {
-        if (value instanceof THREE.Texture && !retainedTextures.has(value)) textures.add(value);
-      }
-    }
-  });
-  for (const resource of [...geometries, ...materials, ...textures]) resource.dispose();
-}
+export const dt812Asset: VehicleModelAsset = {
+  path: '/data/vehicles/dt812.glb.gz',
+  matches: usesDt812Asset,
+  install: installDt812Asset,
+};
 
 function applySeatFabric(material: THREE.MeshStandardMaterial, texture: THREE.Texture): void {
   if (material.map) return;
   material.map = texture;
   material.color.set(0xffffff);
   material.needsUpdate = true;
-}
-
-function projectFabricUvs(geometry: THREE.BufferGeometry): void {
-  if (geometry.hasAttribute('uv')) return;
-  const position = geometry.getAttribute('position');
-  const normal = geometry.getAttribute('normal');
-  const uv = new Float32Array(position.count * 2);
-  for (let i = 0; i < position.count; i++) {
-    uv[2 * i] = position.getX(i) * 4;
-    uv[2 * i + 1] = (Math.abs(normal.getY(i)) > Math.abs(normal.getZ(i))
-      ? position.getZ(i) : position.getY(i)) * 4;
-  }
-  geometry.setAttribute('uv', new THREE.BufferAttribute(uv, 2));
-}
-
-export function collectVehicleParts(vehicle: VehicleInstance): THREE.Object3D[] {
-  return [
-    ...vehicle.root.children.filter(child => !vehicle.cars.some(car => car === child)),
-    ...vehicle.cars.flatMap(car => car.children)
-  ];
 }
 
 export function installDt812Asset(

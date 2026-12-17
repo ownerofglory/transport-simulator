@@ -72,6 +72,7 @@ export class LiveFollowVehicle {
       const pose = offsetRaw === undefined ? null : p.offsetPose(Number(offsetRaw));
       if (!pose) {
         car.position.copy(def.pos);
+        if (typeof offsetRaw === 'number' && Number.isFinite(offsetRaw)) car.position.z = offsetRaw;
         car.quaternion.copy(def.quat);
         return;
       }

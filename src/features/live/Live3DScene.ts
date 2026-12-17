@@ -47,6 +47,8 @@ const UP = new THREE.Vector3(0, 1, 0);
 // back to the map.
 const MIN_DISTANCE_M = 120;
 const MAX_DISTANCE_M = 12_000;
+const OVERVIEW_NEAR_M = 1;
+const INTERIOR_NEAR_M = 0.1;
 // Vehicle block dimensions (metres); size-exaggerated a touch so they read.
 const CAR_LEN = 22;
 const CAR_W = 3.0;
@@ -188,7 +190,7 @@ export class Live3DScene {
     this.scene.background = new THREE.Color(0x9fc6e8);
     this.scene.fog = new THREE.Fog(0x9fc6e8, 3000, 14000);
 
-    this.camera = new THREE.PerspectiveCamera(60, window.innerWidth / window.innerHeight, 1, 30_000);
+    this.camera = new THREE.PerspectiveCamera(60, window.innerWidth / window.innerHeight, OVERVIEW_NEAR_M, 30_000);
     this.updateCamera();
 
     // Soft sky/ground hemisphere plus a directional sun, both driven by the
@@ -711,6 +713,7 @@ export class Live3DScene {
   setFollowRunId(runId: string | null): void {
     if (this.followRunId === runId) return;
     this.followRunId = runId;
+    this.updateCameraClipping();
     this.followTargetSet = false;
     this.followFreezeFrames = 0;
     this.followJustStarted = !!runId;
@@ -745,9 +748,18 @@ export class Live3DScene {
 
   setCameraMode(mode: CameraMode): CameraMode {
     this.cameraMode = mode;
+    this.updateCameraClipping();
     this.followJustStarted = true; // snap into the new view instead of sliding across
     this.opts.onCameraModeChange?.(mode);
     return mode;
+  }
+
+  private updateCameraClipping(): void {
+    const interior = this.followRunId && (this.cameraMode === 'cab' || this.cameraMode === 'passenger');
+    const near = interior ? INTERIOR_NEAR_M : OVERVIEW_NEAR_M;
+    if (this.camera.near === near) return;
+    this.camera.near = near;
+    this.camera.updateProjectionMatrix();
   }
 
   // Positions the follow camera by reusing Explore's rigs, so chase shows the
