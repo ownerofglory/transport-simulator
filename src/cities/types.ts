@@ -27,6 +27,15 @@ export type CityLandmarkFactory = (
   surfaceHeight: (lat: number, lon: number) => Promise<number>
 ) => { group: THREE.Group; zones: LandmarkZone[] };
 
+export type MappedSceneryModel = {
+  key: string;
+  lat: number;
+  lon: number;
+  footprint: readonly (readonly [number, number])[];
+  yaw?: number;
+  glowKey?: string;
+};
+
 // Full in-code city definition used by the app controller after catalog selection.
 export type CityDefinition = CityCatalogEntry & {
   shortLabel: string;
@@ -63,5 +72,7 @@ export type CityDefinition = CityCatalogEntry & {
   // Optional procedural landmark layer and OSM-building exclusion zones.
   corridorAsset?: (route: DemoRoute) => { url: string; attribution: string };
   detailSection?: (route: DemoRoute) => DetailSection | undefined;
+  sceneryBuildingModels?: (route: DemoRoute, lat: number, lon: number, height?: number) => readonly string[] | undefined;
+  mappedSceneryModels?: (route: DemoRoute) => readonly MappedSceneryModel[];
   landmarkFactory?: CityLandmarkFactory;
 };

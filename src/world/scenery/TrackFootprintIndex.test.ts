@@ -1,0 +1,12 @@
+import { expect, it } from 'vitest';
+import * as THREE from 'three';
+import { TrackFootprintIndex } from './TrackFootprintIndex';
+
+it('detects long footprint edges crossing the rendered track while retaining tunnel buildings', () => {
+  const curve = new THREE.LineCurve3(new THREE.Vector3(0,0,0), new THREE.Vector3(200,0,0));
+  const index = new TrackFootprintIndex(curve, { routeLengthM: 200, tunnelRanges: [{ startM: 120, endM: 180 }] });
+  const rectangle = (x: number, z: number, w: number, d: number) => [[x,z],[x+w,z],[x+w,z+d],[x,z+d]].map(([a,b]) => new THREE.Vector3(a,0,b));
+  expect(index.overlaps(rectangle(20,-25,40,50))).toBe(true);
+  expect(index.overlaps(rectangle(20,15,40,10))).toBe(false);
+  expect(index.overlaps(rectangle(135,-5,20,10))).toBe(false);
+});

@@ -268,6 +268,7 @@ export class TransitWorld {
 
   setTimeOfDay(hour: number): void {
     this.lightingSystem.setTimeOfDay(hour);
+    this.environment.setDaylightFactor(this.lightingSystem.daylightFactor());
     this.updateVehicleLighting();
   }
 
@@ -343,7 +344,7 @@ export class TransitWorld {
     this.pedestrians?.setVisible(!underground);
     this.transitPassengers?.update(distanceM, this.route.stations, doorsOpen, underground, deltaSeconds);
     const weight = detailWeight(this.detailSection, distanceM);
-    this.lightingSystem.updateUnderground(underground, position, tangent, deltaSeconds, weight);
+    this.lightingSystem.updateUnderground(underground, position, tangent, deltaSeconds, weight, this.city?.id === 'stuttgart' ? 1 : weight);
     this.updateVehicleLighting();
     this.activeVehicle.updateDoors(doorsOpen, deltaSeconds);
     this.activeVehicle.updateInteriorDisplay(nextStation, doorsOpen);
@@ -525,6 +526,7 @@ export class TransitWorld {
       curve: this.curve,
       route: this.route,
       guidewayKind: this.guidewayKind,
+      overheadLines: this.city?.id === 'stuttgart' && ['stadtbahn', 's-bahn', 'zacke'].includes(this.guidewayKind),
       stationStyleId: this.modeDefinition?.stationStyleId,
       activeLaneOffsetM: this.activeLaneOffsetM,
       oppositeLaneOffsetM: this.oppositeLaneOffsetM,

@@ -1,10 +1,14 @@
 import type { CorridorTerrain } from './world/scenery/CorridorTerrain';
+import { unpack, type SurveyModel } from './world/scenery/SurveyModels';
+import { steppedFootprintOrientation } from './world/scenery/SteppedFootprint';
 import { StreetBuildings } from './world/scenery/StreetBuildings';
+import { BuildingPoiIndex } from './world/scenery/BuildingPois';
 import { VectorTile } from '@mapbox/vector-tile';
 import { PbfReader } from 'pbf';
 import * as THREE from 'three';
 import { mergeGeometries } from 'three/addons/utils/BufferGeometryUtils.js';
 import type { LandmarkZone } from './landmarks';
+import type { MappedSceneryModel } from './cities/types';
 
 export type GeoPoint = { lat: number; lon: number };
 
@@ -37,14 +41,30 @@ export class OsmSceneStreamer {
   private tileTemplate: Promise<string> | null = null;
   private centerKey = '';
   private disposed = false;
+  private kit?: Promise<Record<string, Omit<SurveyModel, 'placements'>>>;
+  private daylight = 1;
+  private readonly glowingMaterials = new Set<THREE.MeshStandardMaterial>();
 
   constructor(
     scene: THREE.Scene,
     private readonly projectGeo: (lat: number, lon: number) => THREE.Vector3,
     private readonly surfaceHeight: (lat: number, lon: number) => Promise<number>,
     private readonly buildingExclusions: LandmarkZone[] = [],
-    private readonly corridor?: CorridorTerrain
+    private readonly corridor?: CorridorTerrain,
+    stuttgartKit = false,
+    private readonly trackClearance?: (lat: number, lon: number) => boolean,
+    private readonly buildingModels?: (lat: number, lon: number, height?: number) => readonly string[] | undefined,
+    private readonly trackFootprintClearance?: (ring: THREE.Vector3[]) => boolean,
+    private readonly nearestTrackPoint?: (lat: number, lon: number) => THREE.Vector3,
+    private readonly mappedModels: readonly MappedSceneryModel[] = []
   ) {
+    if (stuttgartKit) this.kit = fetch('/data/scenery/stuttgart-kit.json.gz')
+      .then(async response => {
+        if (!response.ok) throw new Error('Missing Stuttgart scenery kit');
+        const body = response.headers.get('content-encoding') === 'gzip' ? response.body : response.body?.pipeThrough(new DecompressionStream('gzip'));
+        if (!body) throw new Error('Missing scenery kit body');
+        return new Response(body).json();
+      }).catch(() => ({}));
     this.group.name = 'OpenStreetMap streamed scenery';
     scene.add(this.group);
   }
@@ -79,7 +99,13 @@ export class OsmSceneStreamer {
       this.disposeObject(entry.group);
     }
     this.tiles.clear();
+    this.glowingMaterials.clear();
     this.group.removeFromParent();
+  }
+
+  setDaylightFactor(daylight: number): void {
+    this.daylight = THREE.MathUtils.clamp(daylight, 0, 1);
+    for (const material of this.glowingMaterials) material.emissiveIntensity = (1 - this.daylight) * 1.8;
   }
 
   private ensureTile(x: number, y: number): void {
@@ -89,7 +115,39 @@ export class OsmSceneStreamer {
     entry.group.name = `OSM ${VECTOR_TILE_ZOOM}/${x}/${y}`;
     this.tiles.set(key, entry);
     this.group.add(entry.group);
+    void this.addMappedModels(x, y, key, entry);
     void this.loadTile(x, y, key, entry);
+  }
+
+  private async addMappedModels(x: number, y: number, key: string, entry: TileEntry): Promise<void> {
+    const models = this.mappedModels.filter(model => {
+      const tile = geoToTile(model, VECTOR_TILE_ZOOM);
+      return tile.x === x && tile.y === y;
+    });
+    if (!models.length) return;
+    const kit = await this.kit;
+    for (const model of models) {
+      if (!kit?.[model.key]) continue;
+      const height = await this.surfaceHeight(model.lat, model.lon);
+      if (this.disposed || this.tiles.get(key) !== entry || entry.abort.signal.aborted) return;
+      const mesh = new THREE.Mesh(unpack(kit[model.key]), new THREE.MeshStandardMaterial({ vertexColors: true, roughness: 0.84, side: THREE.DoubleSide }));
+      mesh.name = 'Stuttgart · ' + model.key;
+      mesh.position.copy(this.projectGeo(model.lat, model.lon));
+      mesh.position.y = height;
+      mesh.rotation.y = model.yaw ?? 0;
+      mesh.castShadow = mesh.receiveShadow = true;
+      entry.group.add(mesh);
+      if (model.glowKey && kit[model.glowKey]) {
+        const material = new THREE.MeshStandardMaterial({ vertexColors: true, roughness: 0.6, side: THREE.DoubleSide,
+          emissive: 0x006dff, emissiveIntensity: (1 - this.daylight) * 1.8 });
+        const glow = new THREE.Mesh(unpack(kit[model.glowKey]), material);
+        glow.name = model.key + ' illuminated glazing';
+        glow.position.copy(mesh.position);
+        glow.rotation.copy(mesh.rotation);
+        entry.group.add(glow);
+        this.glowingMaterials.add(material);
+      }
+    }
   }
 
   private async loadTile(x: number, y: number, key: string, entry: TileEntry): Promise<void> {
@@ -109,7 +167,8 @@ export class OsmSceneStreamer {
         this.addBuildings(tile, x, y, entry.group),
         this.addTrees(tile, x, y, entry.group),
         this.addStreetLights(tile, x, y, entry.group),
-        this.addPois(tile, x, y, entry.group)
+        this.addPois(tile, x, y, entry.group),
+        this.addFences(tile, x, y, entry.group)
       ]);
     } catch (error) {
       if (!entry.abort.signal.aborted) console.warn(`Could not load real-world scenery tile ${key}.`, error);
@@ -263,6 +322,13 @@ export class OsmSceneStreamer {
       }
       if (featureClass === 'bridge' && polygons.length) {
         for (const polygon of polygons) {
+          const ring = polygon[0];
+          // OpenMapTiles bridge polygons lack deck elevation. Do not invent a
+          // low deck over the selected surface track or its station platforms.
+          if (this.trackClearance && ring?.some(([lon, lat], index) => {
+            const next = ring[(index + 1) % ring.length];
+            return this.trackClearance!(lat, lon) || this.trackClearance!((lat + next[1]) / 2, (lon + next[0]) / 2);
+          })) continue;
           const surface = await this.terrainPolygonGeometry(polygon, 2.22);
           if (surface) bridges.push(surface);
         }
@@ -508,9 +574,22 @@ export class OsmSceneStreamer {
 
   private async addBuildings(tile: VectorTile, tileX: number, tileY: number, target: THREE.Group): Promise<void> {
     const details = new StreetBuildings();
+    const freibergDetails = new StreetBuildings();
+    const shopfronts = new StreetBuildings();
     const layer = tile.layers.building;
     if (!layer) return;
+    const pois = new BuildingPoiIndex();
+    const poiLayer = tile.layers.poi;
+    if (this.kit && poiLayer) for (let i = 0; i < poiLayer.length; i++) {
+      const feature = poiLayer.feature(i);
+      const geometry = feature.toGeoJSON(tileX, tileY, VECTOR_TILE_ZOOM).geometry as GeoJsonGeometry;
+      const points = geometry.type === 'Point' ? [geometry.coordinates as number[]]
+        : geometry.type === 'MultiPoint' ? geometry.coordinates as number[][] : [];
+      for (const [lon, lat] of points) pois.add(lon, lat, String(feature.properties.class ?? ''), String(feature.properties.subclass ?? ''));
+    }
     const geometries: THREE.BufferGeometry[] = [];
+    const kit = await this.kit;
+    const instances = new Map<string, THREE.Matrix4[]>();
 
     for (let index = 0; index < layer.length; index++) {
       const feature = layer.feature(index);
@@ -528,6 +607,16 @@ export class OsmSceneStreamer {
       for (const polygon of polygons) {
         const anchor = polygon[0]?.[0];
         if (anchor && this.buildingIsExcluded(anchor[1], anchor[0])) continue;
+        const ringPoints = polygon[0]?.slice(0, -1) ?? [];
+        if (ringPoints.length && this.mappedModels.some(model => kit?.[model.key] && pointInsideFootprint(
+          ringPoints.reduce((sum, p) => sum + p[1], 0) / ringPoints.length,
+          ringPoints.reduce((sum, p) => sum + p[0], 0) / ringPoints.length, model.footprint))) continue;
+        if (this.trackClearance && polygon[0]?.some(([lon, lat], index, ring) => {
+          const next = ring[(index + 1) % ring.length];
+          return this.trackClearance!(lat, lon) || this.trackClearance!((lat + next[1]) / 2, (lon + next[0]) / 2);
+        })) continue;
+        if (anchor && this.buildingModels?.(anchor[1], anchor[0]) && this.trackFootprintClearance?.(
+          polygon[0].map(([lon, lat]) => this.projectGeo(lat, lon)))) continue;
         const shape = this.polygonShape(polygon);
         if (!shape) continue;
         if (this.corridor?.survey && anchor) {
@@ -536,6 +625,31 @@ export class OsmSceneStreamer {
         }
         let baseHeight = anchor ? await this.surfaceHeight(anchor[1], anchor[0]) : 0;
         let foundation = 0;
+        const buildingPois = kit && anchor && !minHeight ? pois.within(polygon) : [];
+        if (buildingPois.length && anchor && polygon.length === 1 && this.nearestTrackPoint) {
+          const ring = polygon[0].map(([lon, lat]) => this.projectGeo(lat, lon));
+          const track = this.nearestTrackPoint(anchor[1], anchor[0]);
+          const centre = new THREE.Box3().setFromPoints(ring).getCenter(new THREE.Vector3());
+          if (Math.hypot(centre.x - track.x, centre.z - track.z) < 160) {
+            const heights = await Promise.all(polygon[0].map(([lon, lat]) => this.surfaceHeight(lat, lon)));
+            baseHeight = heights.reduce((a, b) => a + b, 0) / heights.length;
+            if (buildingPois.some(p => p.kind === 'shop')) shopfronts.addShopfront(ring, baseHeight, track);
+            if (buildingPois.some(p => p.kind === 'office') && height >= 6) {
+              details.addOffice(ring, baseHeight, height, Math.min(...heights) - 0.35);
+              continue;
+            }
+          }
+        }
+        // Limit this style to the mapped tall residential blocks in the northern U7 area.
+        const freiberg = this.kit && anchor && anchor[1] >= 48.837 && anchor[1] <= 48.847
+          && anchor[0] >= 9.201 && anchor[0] <= 9.225 && height >= 20 && minHeight === 0 && polygon.length === 1;
+        if (freiberg && polygon[0].length >= 4) {
+          const ring = polygon[0].map(([lon, lat]) => this.projectGeo(lat, lon));
+          const heights = await Promise.all(polygon[0].map(([lon, lat]) => this.surfaceHeight(lat, lon)));
+          baseHeight = heights.reduce((a, b) => a + b, 0) / heights.length;
+          freibergDetails.addFreiberg(ring, baseHeight, height, index, Math.min(...heights) - 0.35);
+          continue;
+        }
         if (this.corridor && !minHeight) {
           const ring = polygon[0].map(([lon, lat]) => this.projectGeo(lat, lon));
           const profile = this.corridor.footprint(ring);
@@ -547,6 +661,69 @@ export class OsmSceneStreamer {
               details.add(ring, baseHeight, height, index, profile.bottom);
               continue;
             }
+          }
+        }
+        if (kit && !minHeight && polygon.length === 1 && polygon[0].length >= 5 && height >= 6) {
+          const [lon, lat] = polygon[0][0];
+          const preferred = this.buildingModels?.(lat, lon, height);
+          const north = (lat >= 48.827 && lat <= 48.849 && lon >= 9.201 && lon <= 9.241)
+            || (lat >= 48.826 && lat <= 48.835 && lon >= 9.168 && lon <= 9.185);
+          const ring = polygon[0].slice(0, -1).map(([x, y]) => this.projectGeo(y, x));
+          const edges = ring.map((point, i) => ring[(i + 1) % ring.length].clone().sub(point));
+          let rectangle: { width: number; depth: number; axis: THREE.Vector3; center: THREE.Vector3; area: number } | undefined;
+          if (north || preferred?.length || ring.length === 4) for (const edge of edges) {
+            if (edge.lengthSq() < 1e-6) continue;
+            const axis = edge.clone().normalize(), normal = new THREE.Vector3(-axis.z, 0, axis.x);
+            const along = ring.map(p => p.dot(axis)), across = ring.map(p => p.dot(normal));
+            const left = Math.min(...along), right = Math.max(...along), bottom = Math.min(...across), top = Math.max(...across);
+            const area = (right - left) * (top - bottom);
+            if (!rectangle || area < rectangle.area) rectangle = { width: right - left, depth: top - bottom, axis, area,
+              center: axis.clone().multiplyScalar((left + right) / 2).addScaledVector(normal, (bottom + top) / 2) };
+          }
+          if (rectangle) {
+            let { width, depth, axis, center } = rectangle;
+            if (depth > width) { [width, depth] = [depth, width]; axis = new THREE.Vector3(-axis.z, 0, axis.x); }
+            const area = Math.abs(ring.reduce((sum, p, i) => sum + p.x * ring[(i + 1) % ring.length].z - p.z * ring[(i + 1) % ring.length].x, 0)) / 2;
+            const keys = preferred?.length ? preferred : north && height >= 14
+              ? ['northModern', 'northSlab', 'northTower', 'sillenbuch', 'heumaden', 'silberwald']
+              : height > 10 ? ['sillenbuch', 'heumaden', 'silberwald'] : ['heumaden', 'silberwald', 'terrace', 'rowHouse'];
+            const steppedYaw = keys.includes('u12Apartment') ? steppedFootprintOrientation(ring, center, axis, width, depth) : undefined;
+            const candidates = keys.filter(key => kit[key] && (key !== 'u12Apartment' || steppedYaw !== undefined)).map(key => ({ key, scale: [width / kit[key].size[0], height / kit[key].size[1], depth / kit[key].size[2]] }));
+            const chosen = candidates.sort((a, b) => Math.max(...a.scale.map(v => Math.abs(v - 1))) - Math.max(...b.scale.map(v => Math.abs(v - 1))))[0];
+            const slab = chosen?.key === 'northSlab';
+            const fits = chosen && Math.min(...chosen.scale) >= 0.7 && chosen.scale[0] <= (slab ? 1.4 : 1.3)
+              && chosen.scale[1] <= 1.3 && chosen.scale[2] <= 1.3;
+            if (chosen && fits && area / rectangle.area > (chosen.key === 'u12Apartment' ? 0.7 : slab ? 0.88 : 0.9)) {
+              const heights = await Promise.all(polygon[0].slice(0, -1).map(([x, y]) => this.surfaceHeight(y, x)));
+              if (Math.max(...heights) - Math.min(...heights) <= 1.5) {
+                center.y = heights.reduce((a, b) => a + b, 0) / heights.length;
+                let yaw = -Math.atan2(axis.z, axis.x) + (chosen.key === 'u12Apartment' ? steppedYaw ?? 0 : 0);
+                if ((chosen.key.startsWith('dobel') || chosen.key.startsWith('olgaeck')) && this.nearestTrackPoint) {
+                  const track = this.nearestTrackPoint(lat, lon);
+                  if (Math.sin(yaw) * (track.x - center.x) + Math.cos(yaw) * (track.z - center.z) < 0) yaw += Math.PI;
+                }
+                const matrix = new THREE.Matrix4().compose(center, new THREE.Quaternion().setFromAxisAngle(new THREE.Vector3(0, 1, 0), yaw), new THREE.Vector3(...chosen.scale as [number, number, number]));
+                if (!instances.has(chosen.key)) instances.set(chosen.key, []);
+                instances.get(chosen.key)!.push(matrix);
+                continue;
+              }
+            }
+          }
+        }
+        if (kit && !minHeight && polygon.length === 1 && height >= 6 && anchor && this.buildingModels && this.nearestTrackPoint) {
+          const ring = polygon[0].map(([lon, lat]) => this.projectGeo(lat, lon));
+          const track = this.nearestTrackPoint(anchor[1], anchor[0]);
+          const centre = new THREE.Box3().setFromPoints(ring).getCenter(new THREE.Vector3());
+          if (Math.hypot(centre.x - track.x, centre.z - track.z) < 160) {
+            const heights = await Promise.all(polygon[0].map(([lon, lat]) => this.surfaceHeight(lat, lon)));
+            const base = heights.reduce((a, b) => a + b, 0) / heights.length;
+            if (height >= 20) details.addFreiberg(ring, base, height, index, Math.min(...heights) - 0.35);
+            else {
+              const style = this.buildingModels(anchor[1], anchor[0], height);
+              const suburban = !!style?.some(key => ['sillenbuch', 'heumaden', 'silberwald', 'u12House', 'terrace', 'rowHouse'].includes(key));
+              details.add(ring, base, height, index, Math.min(...heights) - 0.35, suburban);
+            }
+            continue;
           }
         }
         const building = new THREE.ExtrudeGeometry(shape, {
@@ -566,6 +743,16 @@ export class OsmSceneStreamer {
 
     if (this.disposed || !target.parent) return;
     details.mount(target);
+    shopfronts.mount(target, 'POI storefronts');
+    freibergDetails.mount(target, 'Freiberg high-rise façades');
+    for (const [name, matrices] of instances) {
+      const mesh = new THREE.InstancedMesh(unpack(kit![name]), new THREE.MeshStandardMaterial({ vertexColors: true, roughness: 0.84, side: THREE.DoubleSide }), matrices.length);
+      mesh.name = 'Stuttgart buildings · ' + name;
+      matrices.forEach((matrix, i) => mesh.setMatrixAt(i, matrix));
+      mesh.computeBoundingSphere();
+      mesh.castShadow = mesh.receiveShadow = true;
+      target.add(mesh);
+    }
     if (!geometries.length) return;
     const merged = mergeGeometries(geometries, false);
     for (const geometry of geometries) geometry.dispose();
@@ -608,7 +795,16 @@ export class OsmSceneStreamer {
         }
       }
     }
-    if (samples.length) {
+    const kit = await this.kit;
+    if (this.disposed || !target.parent) return;
+    if (samples.length && kit?.streetTree) {
+      for (const [i, name] of ['streetTree', 'slender', 'pine'].entries()) {
+        if (!kit[name]) continue;
+        this.addInstances(target, 'Stuttgart · ' + name, unpack(kit[name]),
+          new THREE.MeshStandardMaterial({ vertexColors: true, roughness: 0.9, side: THREE.DoubleSide }),
+          samples.filter((_, index) => index % 3 === i), 0, true);
+      }
+    } else if (samples.length) {
       const trunks = new THREE.InstancedMesh(
         new THREE.CylinderGeometry(0.18, 0.24, 2.5, 6),
         new THREE.MeshStandardMaterial({ color: 0x66503a, roughness: 0.95 }),
@@ -643,6 +839,47 @@ export class OsmSceneStreamer {
         0.55,
         true
       );
+    }
+  }
+
+  private async addFences(tile: VectorTile, tileX: number, tileY: number, target: THREE.Group): Promise<void> {
+    const kit = await this.kit;
+    if (!kit?.fence) return;
+    const matrices = new Map<string, THREE.Matrix4[]>();
+    for (const layer of Object.values(tile.layers)) {
+      for (let i = 0; i < layer.length; i++) {
+        const feature = layer.feature(i);
+        const type = String(feature.properties.subclass ?? feature.properties.class ?? '');
+        const key = type === 'fence' ? 'fence' : type === 'guard_rail' || type === 'guardrail' ? 'guardrail' : '';
+        if (!key || !kit[key]) continue;
+        const geometry = feature.toGeoJSON(tileX, tileY, VECTOR_TILE_ZOOM).geometry as GeoJsonGeometry;
+        const lines = geometry.type === 'LineString' ? [geometry.coordinates as number[][]]
+          : geometry.type === 'MultiLineString' ? geometry.coordinates as number[][][] : [];
+        for (const line of lines) for (let j = 1; j < line.length; j++) {
+          const [lon0, lat0] = line[j - 1], [lon1, lat1] = line[j];
+          const a = this.projectGeo(lat0, lon0), b = this.projectGeo(lat1, lon1);
+          const length = a.distanceTo(b), count = Math.ceil(length / kit[key].size[0]);
+          if (!Number.isFinite(count) || count > 1000) continue;
+          for (let k = 0; k < count; k++) {
+            const t = (k + 0.5) / count;
+            const point = a.clone().lerp(b, t);
+            point.y = await this.surfaceHeight(THREE.MathUtils.lerp(lat0, lat1, t), THREE.MathUtils.lerp(lon0, lon1, t));
+            const yaw = -Math.atan2(b.z - a.z, b.x - a.x);
+            const transform = new THREE.Matrix4().compose(point, new THREE.Quaternion().setFromAxisAngle(new THREE.Vector3(0, 1, 0), yaw), new THREE.Vector3(length / count / kit[key].size[0], 1, 1));
+            if (!matrices.has(key)) matrices.set(key, []);
+            matrices.get(key)!.push(transform);
+          }
+        }
+      }
+    }
+    if (this.disposed || !target.parent) return;
+    for (const [key, transforms] of matrices) {
+      const mesh = new THREE.InstancedMesh(unpack(kit[key]), new THREE.MeshStandardMaterial({ vertexColors: true, roughness: 0.84, side: THREE.DoubleSide }), transforms.length);
+      transforms.forEach((transform, i) => mesh.setMatrixAt(i, transform));
+      mesh.name = 'Stuttgart · ' + key;
+      mesh.computeBoundingSphere();
+      mesh.castShadow = mesh.receiveShadow = true;
+      target.add(mesh);
     }
   }
 
@@ -737,7 +974,14 @@ export class OsmSceneStreamer {
     const blue = new THREE.MeshStandardMaterial({ color: 0x17659a, roughness: 0.58 });
     const red = new THREE.MeshStandardMaterial({ color: 0xc7332f, emissive: 0x57110e, emissiveIntensity: 0.5 });
 
+    const kit = await this.kit;
+    if (this.disposed || !target.parent) return;
     for (const [kind, positions] of buckets) {
+      const model = kit?.[({ traffic_signal: 'signal', bench: 'bench', waste: 'bin', fountain: 'fountain' } as Record<string, string>)[kind]];
+      if (model) {
+        this.addInstances(target, 'Stuttgart · ' + kind, unpack(model), new THREE.MeshStandardMaterial({ vertexColors: true, roughness: 0.84, side: THREE.DoubleSide }), positions, 0, true);
+        continue;
+      }
       if (kind === 'transit') {
         this.addInstances(target, 'Streamed transit stop poles', new THREE.CylinderGeometry(0.055, 0.065, 2.5, 6), grey, positions, 1.25);
         this.addInstances(target, 'Streamed transit stop signs', new THREE.BoxGeometry(0.58, 0.72, 0.12), blue, positions, 2.3);
@@ -771,7 +1015,7 @@ export class OsmSceneStreamer {
     if (subclass === 'bench') return 'bench';
     if (['waste_basket', 'recycling', 'waste_disposal'].includes(subclass)) return 'waste';
     if (['bicycle_parking', 'bicycle_rental'].includes(subclass)) return 'bicycle';
-    if (['fountain', 'drinking_water'].includes(subclass)) return 'fountain';
+    if (subclass === 'fountain') return 'fountain';
     if (subclass === 'bollard') return 'bollard';
     if (['fuel', 'cafe', 'fast_food', 'shop', 'atm', 'post', 'library', 'hospital', 'school', 'attraction', 'castle', 'stadium'].includes(featureClass)) return 'amenity';
     return null;
@@ -990,9 +1234,21 @@ export class OsmSceneStreamer {
       if (!(child instanceof THREE.Mesh || child instanceof THREE.Line || child instanceof THREE.Points)) return;
       child.geometry.dispose();
       const materials = Array.isArray(child.material) ? child.material : [child.material];
-      for (const material of materials) material.dispose();
+      for (const material of materials) {
+        if (material instanceof THREE.MeshStandardMaterial) this.glowingMaterials.delete(material);
+        material.dispose();
+      }
     });
   }
+}
+
+export function pointInsideFootprint(lat: number, lon: number, footprint: readonly (readonly [number, number])[]): boolean {
+  let inside = false;
+  for (let i = 0, j = footprint.length - 1; i < footprint.length; j = i++) {
+    const [aLat, aLon] = footprint[i], [bLat, bLon] = footprint[j];
+    if ((aLat > lat) !== (bLat > lat) && lon < (bLon - aLon) * (lat - aLat) / (bLat - aLat) + aLon) inside = !inside;
+  }
+  return inside;
 }
 
 function geoToTile(point: GeoPoint, zoom: number): { x: number; y: number } {

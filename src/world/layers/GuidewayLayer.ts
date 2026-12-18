@@ -1,3 +1,4 @@
+import { buildOverheadLines } from '../scenery/OverheadLines';
 import { buildStreetSection } from '../scenery/StreetSection';
 import { APPROACH_M, type DetailSection } from '../scenery/detailSection';
 import * as THREE from 'three';
@@ -31,6 +32,7 @@ export class GuidewayLayer {
     this.buildTrack();
     this.buildTunnels();
     if (this.section) buildStreetSection(this.ctx, this.section, this.root);
+    if (this.ctx.overheadLines) buildOverheadLines(this.ctx, this.root, this.section);
   }
 
   private buildTrack(): void {

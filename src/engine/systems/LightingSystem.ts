@@ -104,8 +104,8 @@ export class LightingSystem implements EngineSystem {
    * Called every frame: the controller only re-applies when the blended factor
    * has actually moved, since applying rebuilds the sky/fog values.
    */
-  updateUnderground(underground: boolean, vehiclePosition: THREE.Vector3, tangent: THREE.Vector3, deltaSeconds: number, detailWeight = 0): void {
-    this.weatherSky.advance(deltaSeconds, this.weather, vehiclePosition, detailWeight);
+  updateUnderground(underground: boolean, vehiclePosition: THREE.Vector3, tangent: THREE.Vector3, deltaSeconds: number, detailWeight = 0, skyDetailWeight = detailWeight): void {
+    this.weatherSky.advance(deltaSeconds, this.weather, vehiclePosition, skyDetailWeight);
     this.controller.setDetailWeight(detailWeight);
     this.controller.setFocus(vehiclePosition);
     const target = underground ? 1 : 0;

@@ -1,0 +1,67 @@
+import * as THREE from 'three';
+import type { DemoRoute } from '../../route';
+
+const CELL = 80;
+const CLEARANCE = 7;
+type Segment = { a: THREE.Vector3; b: THREE.Vector3 };
+const key = (x: number, z: number) => x + '/' + z;
+
+function distanceSq(p: THREE.Vector3, a: THREE.Vector3, b: THREE.Vector3) {
+  const dx = b.x - a.x, dz = b.z - a.z;
+  const t = THREE.MathUtils.clamp(((p.x - a.x) * dx + (p.z - a.z) * dz) / (dx * dx + dz * dz || 1), 0, 1);
+  return (p.x - a.x - t * dx) ** 2 + (p.z - a.z - t * dz) ** 2;
+}
+function inside(p: THREE.Vector3, ring: THREE.Vector3[]) {
+  let result = false;
+  for (let i = 0, j = ring.length - 1; i < ring.length; j = i++) {
+    const a = ring[i], b = ring[j];
+    if ((a.z > p.z) !== (b.z > p.z) && p.x < (b.x - a.x) * (p.z - a.z) / (b.z - a.z) + a.x) result = !result;
+  }
+  return result;
+}
+function crosses(a: THREE.Vector3, b: THREE.Vector3, c: THREE.Vector3, d: THREE.Vector3) {
+  const cross = (p: THREE.Vector3, q: THREE.Vector3, r: THREE.Vector3) => (q.x - p.x) * (r.z - p.z) - (q.z - p.z) * (r.x - p.x);
+  return cross(a,b,c) * cross(a,b,d) < 0 && cross(c,d,a) * cross(c,d,b) < 0;
+}
+
+export class TrackFootprintIndex {
+  private readonly cells = new Map<string, Segment[]>();
+  constructor(curve: THREE.Curve<THREE.Vector3>, route: Pick<DemoRoute, 'routeLengthM' | 'tunnelRanges'>) {
+    const count = Math.ceil(route.routeLengthM / 8);
+    let a = curve.getPointAt(0);
+    for (let i = 1; i <= count; i++) {
+      const d = route.routeLengthM * (i - 0.5) / count;
+      const b = curve.getPointAt(i / count);
+      if (!route.tunnelRanges?.some(t => d >= t.startM && d <= t.endM)) {
+        const segment = { a, b };
+        for (let x = Math.floor((Math.min(a.x, b.x) - CLEARANCE) / CELL); x <= Math.floor((Math.max(a.x, b.x) + CLEARANCE) / CELL); x++) {
+          for (let z = Math.floor((Math.min(a.z, b.z) - CLEARANCE) / CELL); z <= Math.floor((Math.max(a.z, b.z) + CLEARANCE) / CELL); z++) {
+            const k = key(x, z);
+            if (!this.cells.has(k)) this.cells.set(k, []);
+            this.cells.get(k)!.push(segment);
+          }
+        }
+      }
+      a = b;
+    }
+  }
+
+  overlaps(ring: THREE.Vector3[]) {
+    if (ring.length < 3) return false;
+    const bounds = new THREE.Box3().setFromPoints(ring);
+    const candidates = new Set<Segment>();
+    for (let x = Math.floor(bounds.min.x / CELL); x <= Math.floor(bounds.max.x / CELL); x++) {
+      for (let z = Math.floor(bounds.min.z / CELL); z <= Math.floor(bounds.max.z / CELL); z++) {
+        for (const segment of this.cells.get(key(x, z)) ?? []) candidates.add(segment);
+      }
+    }
+    for (const { a, b } of candidates) {
+      if (inside(a, ring) || inside(b, ring)) return true;
+      for (let i = 0; i < ring.length; i++) {
+        const c = ring[i], d = ring[(i + 1) % ring.length];
+        if (crosses(a,b,c,d) || Math.min(distanceSq(a,c,d), distanceSq(b,c,d), distanceSq(c,a,b), distanceSq(d,a,b)) < CLEARANCE ** 2) return true;
+      }
+    }
+    return false;
+  }
+}

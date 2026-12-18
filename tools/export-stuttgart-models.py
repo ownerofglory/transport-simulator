@@ -17,6 +17,11 @@ collections = {
     "lamp": "03 Street lamp - concept",
     "bench": "01 Bench - concept",
     "bin": "02 Litter bin - concept",
+    "fountain": "02 Schlossplatz fountain - blockout",
+    "fence": "02 Garden fence - concept",
+    "guardrail": "01 Pedestrian guardrail - concept",
+    "busStop": "05 Stop marker - concept",
+    "busShelter": "02 Transit shelter - concept",
     "gabled": "Small Mehrfamilienhaus - batch 27",
     "villa": "1970s Mehrfamilienhaus - batch 28",
     "apartments": "02 Contemporary flat-roof apartments - photo study",
@@ -62,6 +67,33 @@ if "U7 Heumaden" in bpy.data.collections:
     collections = {"heumaden": "U7 Heumaden", "sillenbuch": "U7 Sillenbuch", "silberwald": "U7 Silberwald",
                    "terrace": "U7 Bockelstrasse", "rowHouse": "U7 Heumaden row"}
 
+if "U7 north - modern panel block" in bpy.data.collections:
+    collections = {"northModern": "U7 north - modern panel block", "northSlab": "U7 north - Freiberg slab", "northTower": "U7 north - Neugereut tower"}
+
+if "U12 compact gabled house" in bpy.data.collections:
+    collections = {"u12House": "U12 compact gabled house", "u12Row": "U12 elongated residential row",
+                   "u12Office": "U12 modern office block", "u12Apartment": "U12 stepped apartment block"}
+
+if "Dobel 01 - narrow sandstone bay" in bpy.data.collections:
+    collections = {"dobelNarrow": "Dobel 01 - narrow sandstone bay",
+                   "dobelBrick": "Dobel 02 - red brick ornate frontage",
+                   "dobelLimestone": "Dobel 03 - limestone twin bays",
+                   "dobelBroad": "Dobel 04 - broad sandstone block",
+                   "olgaeckRibbon": "Olgaeck 01 - ribbon window office",
+                   "olgaeckGrid": "Olgaeck 02 - concrete grid block"}
+
+if "Budapester mapped hotel" in bpy.data.collections:
+    collections = {"budapesterHotel": "Budapester mapped hotel"}
+
+if "LBBW tower" in bpy.data.collections:
+    collections = {"lbbwTower": "LBBW tower"}
+
+if "Adina hotel" in bpy.data.collections:
+    collections = {"adinaHotel": "Adina hotel"}
+
+if "Stadtbibliothek structure" in bpy.data.collections:
+    collections = {"stuttgartLibrary": "Stadtbibliothek structure", "stuttgartLibraryGlass": "Stadtbibliothek glass"}
+
 # Evaluate the asset scene even when another scene is open in the saved file.
 scene = bpy.data.scenes["Scene"]
 layer = scene.view_layers[0]
@@ -72,7 +104,7 @@ with bpy.context.temp_override(scene=scene, view_layer=layer):
     for key, name in collections.items():
         vertices, triangles = [], []
         for obj in bpy.data.collections[name].all_objects:
-            if obj.type != "MESH" or obj.hide_render or not assembly(key, obj):
+            if obj.type not in {"MESH", "FONT"} or obj.hide_render or not assembly(key, obj):
                 continue
             evaluated = obj.evaluated_get(deps)
             mesh = evaluated.to_mesh()
@@ -100,8 +132,10 @@ with bpy.context.temp_override(scene=scene, view_layer=layer):
         size = [round(b-a, 3) for a, b in zip(lo, hi)]
         origin = [(a+b)/2 for a, b in zip(lo, hi)]
         origin[1] = lo[1]
+        if key.startswith('stuttgartLibrary'):
+            origin = [0, 0, 0]
         print(key, size, len(triangles)//4, len(set(triangles[3::4])))
-        assert max(size) < 40 and min(size) > 0
+        assert max(size) < 80 and min(size) > 0
         models[key] = dict(size=size, triangles=triangles,
                            mm=[round((p[i]-origin[i])*1000) for p in vertices for i in range(3)])
 Path(sys.argv[-1]).write_text(json.dumps(models, separators=(',', ':')))

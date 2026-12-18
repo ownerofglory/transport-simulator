@@ -56,8 +56,10 @@ export class RouteLayer {
   }
 
   private makeGroundTerrain(center: THREE.Vector3, widthM: number, depthM: number): THREE.PlaneGeometry {
-    const xSegments = THREE.MathUtils.clamp(Math.ceil(widthM / 140), 40, 140);
-    const zSegments = THREE.MathUtils.clamp(Math.ceil(depthM / 140), 40, 140);
+    const spacing = this.section ? 140 : 70;
+    const limit = this.section ? 140 : 240;
+    const xSegments = THREE.MathUtils.clamp(Math.ceil(widthM / spacing), 40, limit);
+    const zSegments = THREE.MathUtils.clamp(Math.ceil(depthM / spacing), 40, limit);
     const geometry = new THREE.PlaneGeometry(widthM, depthM, xSegments, zSegments);
     geometry.rotateX(-Math.PI / 2);
     geometry.translate(center.x, 0, center.z);

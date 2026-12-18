@@ -2,7 +2,7 @@ import { betweenStops } from '../world/scenery/detailSection';
 import { createStuttgartLandmarks } from '../landmarks';
 import { routePackages, type RouteFeedManifest } from '../route';
 import type { TransportModeDefinition } from '../domain/transport';
-import type { CityDefinition } from './types';
+import type { CityDefinition, MappedSceneryModel } from './types';
 
 const stuttgartTransportModes: TransportModeDefinition[] = [
   {
@@ -111,6 +111,66 @@ export const stuttgartCity: CityDefinition = {
       const section = betweenStops(route, 'Heumaden', 'Ruhbank (Fernsehturm)');
       return section && { ...section, streetRunning: false };
     }
+  },
+  // OSM relation 21173554, © OpenStreetMap contributors (ODbL).
+  mappedSceneryModels: route => route.transportMode === 'stadtbahn' ? ([{
+    // The simulator's wider platform needs a small offset from the mapped footprint.
+    key: 'budapesterHotel', lat: 48.7908253, lon: 9.185493,
+    footprint: [[48.7905528,9.1850222],[48.7907786,9.1852358],[48.7909261,9.1853669],
+      [48.7908737,9.1854468],[48.7906921,9.1857308],[48.7905445,9.1859638]]
+  }, {
+    key: 'lbbwTower', lat: 48.7854434, lon: 9.1805877,
+    footprint: [[48.78528,9.18025],[48.78528,9.18093],[48.78561,9.18093],[48.78561,9.18025]]
+  }, {
+    // User-requested position; this differs from the Adina point in the OSM data.
+    key: 'adinaHotel', lat: 48.7906423, lon: 9.1799692,
+    footprint: [[48.79050,9.17950],[48.79050,9.18044],[48.79078,9.18044],[48.79078,9.17950]]
+  }, {
+    // OSM way 107760990, © OpenStreetMap contributors (ODbL).
+    key: 'stuttgartLibrary', glowKey: 'stuttgartLibraryGlass', lat: 48.79016645, lon: 9.183106,
+    yaw: -0.035,
+    footprint: [[48.7903567,9.1834231],[48.7903755,9.1828172],
+      [48.7899762,9.1827889],[48.7899574,9.1833948]]
+  }] satisfies MappedSceneryModel[]).filter(model => route.line === 'U12' || model.key !== 'budapesterHotel') : [],
+  sceneryBuildingModels: (route, lat, lon, height = 0) => {
+    if (route.transportMode !== 'stadtbahn' && route.transportMode !== 's-bahn'
+      && route.transportMode !== 'zacke' && route.transportMode !== 'bus') return;
+    const distanceTo = (aLat: number, aLon: number, bLat: number, bLon: number) => {
+      const x = (lon - aLon) * 73360, y = (lat - aLat) * 111320;
+      const dx = (bLon - aLon) * 73360, dy = (bLat - aLat) * 111320;
+      const t = Math.max(0, Math.min(1, (x * dx + y * dy) / (dx * dx + dy * dy)));
+      return Math.hypot(x - t * dx, y - t * dy);
+    };
+    const historic = ['dobelNarrow', 'dobelBrick', 'dobelLimestone', 'dobelBroad'];
+    if (['U5', 'U6', 'U7', 'U12', 'U15'].includes(route.line)) {
+      const olgaeck = Math.hypot((lat - 48.77404) * 111320, (lon - 9.18610) * 73360);
+      if (olgaeck < 85) return ['olgaeckRibbon', 'olgaeckGrid'];
+      const bopser = Math.hypot((lat - 48.76795) * 111320, (lon - 9.18371) * 73360);
+      if (bopser < 130 && lon < 9.18371) return ['u12Row'];
+      if (distanceTo(48.76974, 9.18599, 48.76795, 9.18371) < 100) return historic;
+      if (distanceTo(48.77404, 9.18610, 48.76974, 9.18599) < 100) {
+        const variation = Math.abs(Math.sin(lat * 78123.1 + lon * 39191.7));
+        return variation < 0.45 ? ['u12Row', 'u12Office'] : historic;
+      }
+    }
+    const styles: Record<string, readonly string[]> = {
+      'Sonnenberg': ['u12House'], 'Riedsee': ['u12House'], 'Vaihinger Straße': ['u12House'],
+      'Möhringen Bf': ['u12Apartment', 'u12Row'], 'Bopser': ['u12Row'],
+      'Degerloch Albstraße': ['u12Office'], 'Lapp Kabel': ['u12Office'], 'Löwentor': ['u12Office']
+    };
+    let distance = 220, models: readonly string[] | undefined;
+    for (const station of route.line === 'U12' ? route.stations : []) {
+      const candidates = styles[station.name];
+      if (!candidates || station.lat == null || station.lon == null) continue;
+      const metres = Math.hypot((lat - station.lat) * 111320, (lon - station.lon) * 111320 * Math.cos(lat * Math.PI / 180));
+      if (metres < distance) { distance = metres; models = candidates; }
+    }
+    if (models) return models;
+    if (height >= 20) return ['northSlab', 'northTower', 'northModern'];
+    // Broad neighbourhood heuristics, not an assertion about individual buildings.
+    const centre = Math.hypot((lat - 48.7775) * 111320, (lon - 9.1800) * 73360);
+    if (centre < 2100 && height >= 11) return historic;
+    return ['sillenbuch', 'heumaden', 'silberwald', 'u12House', 'terrace', 'rowHouse'];
   },
   landmarkFactory: createStuttgartLandmarks
 };
