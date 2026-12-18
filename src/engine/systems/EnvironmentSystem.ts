@@ -110,23 +110,9 @@ export class EnvironmentSystem implements EngineSystem {
 
   private fittedHeight(lat: number, lon: number) {
     const p = this.ctx.projectGeo(lat, lon);
-    const fitted = this.corridor?.sample(p.x, p.z)?.height;
-    if (fitted !== undefined) return fitted;
-    if (!this.ctx.route.surfaceHeightsM?.length || !this.ground) return;
-    const geometry = this.ground.geometry;
-    if (!(geometry instanceof THREE.PlaneGeometry)) return;
-    const { widthSegments: columns, heightSegments: rows } = geometry.parameters;
-    const positions = geometry.getAttribute('position');
-    const x0 = positions.getX(0), z0 = positions.getZ(0);
-    const dx = positions.getX(1) - x0, dz = positions.getZ(columns + 1) - z0;
-    const u = (p.x - x0) / dx, v = (p.z - z0) / dz;
-    if (!Number.isFinite(u) || !Number.isFinite(v) || u < 0 || v < 0 || u >= columns || v >= rows) return;
-    const x = Math.floor(u), z = Math.floor(v), fx = u - x, fz = v - z;
-    const index = z * (columns + 1) + x;
-    const a = positions.getY(index), b = positions.getY(index + 1), c = positions.getY(index + columns + 1);
-    const d = positions.getY(index + columns + 2);
-    return fx + fz <= 1 ? a * (1 - fx - fz) + b * fx + c * fz
-      : d * (fx + fz - 1) + b * (1 - fz) + c * (1 - fx);
+    // Only the detail corridor's fitted mesh is real relief. The base route ground
+    // just extrudes the track height sideways, so everything else samples terrain.
+    return this.corridor?.sample(p.x, p.z)?.height;
   }
 
   /** Traffic and streamed scenery follow the same triangles as the visible ground. */

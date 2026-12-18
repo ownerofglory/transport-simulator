@@ -2,11 +2,11 @@ import { expect, it } from 'vitest';
 import * as THREE from 'three';
 import { EnvironmentSystem, type EnvironmentContext } from './EnvironmentSystem';
 
-it('places scenery on the rendered ground triangles', async () => {
+it('places scenery on sampled relief, not the route-extruded ground, outside a fitted corridor', async () => {
+  // The base ground only extrudes the route height sideways; using it would flatten
+  // every hill beside the line (e.g. the Neckar valley on the S1).
   const geometry = new THREE.PlaneGeometry(10, 10, 1, 1);
   geometry.rotateX(-Math.PI / 2);
-  const p = geometry.getAttribute('position');
-  p.setY(0, 0); p.setY(1, 2); p.setY(2, 4); p.setY(3, 10);
   const ground = new THREE.Mesh(geometry);
   const context = {
     scene: new THREE.Scene(), route: { surfaceHeightsM: [0, 1] }, routeGeo: [],
@@ -14,9 +14,8 @@ it('places scenery on the rendered ground triangles', async () => {
     guidewayKind: 'rail'
   } as unknown as EnvironmentContext;
   const environment = new EnvironmentSystem(context);
-  Object.assign(environment, { ground });
-  expect(await environment.terrainHeightAt(-2.5, -2.5)).toBeCloseTo(1.5);
-  expect(await environment.terrainHeightAt(2.5, 2.5)).toBeCloseTo(6.5);
+  Object.assign(environment, { ground, terrain: { sample: async () => 42 } });
+  expect(await environment.terrainHeightAt(-2.5, -2.5)).toBe(42);
   environment.dispose();
   geometry.dispose();
 });
