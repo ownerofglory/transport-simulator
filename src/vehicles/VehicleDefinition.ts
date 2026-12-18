@@ -16,6 +16,7 @@ export type VehicleDefinition = {
   vehicleKind: VehicleKind;
   vehicleDesignId?: string;
   interiorCameraProfile: InteriorCameraProfile;
+  funicularFacesBackward?: boolean;
 
   line: string;
   destination: string;

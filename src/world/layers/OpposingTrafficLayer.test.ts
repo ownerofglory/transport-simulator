@@ -7,6 +7,31 @@ import { demoRoute } from '../../route';
 import { OpposingTrafficLayer } from './OpposingTrafficLayer';
 
 describe('Explore oncoming traffic', () => {
+  it('does not spawn, fetch or place an opposing vehicle for Stuttgart Seilbahn', () => {
+    const modeDefinition = stuttgartCity.transportModes.find(entry => entry.id === 'seilbahn')!;
+    const fetchModel = vi.fn();
+    const updateArticulatedVehicle = vi.fn();
+    vi.stubGlobal('WebGL2RenderingContext', class {});
+    vi.stubGlobal('fetch', fetchModel);
+    const layer = new OpposingTrafficLayer({
+      route: { ...demoRoute, transportMode: 'seilbahn', line: '20' },
+      guidewayKind: 'seilbahn',
+      oppositeLaneOffsetM: 0,
+      updateArticulatedVehicle,
+      wrapDistance: distance => distance,
+    }, { city: stuttgartCity, modeDefinition });
+    try {
+      layer.build();
+      layer.update(125);
+      expect(layer.root.children).toHaveLength(0);
+      expect(fetchModel).not.toHaveBeenCalled();
+      expect(updateArticulatedVehicle).not.toHaveBeenCalled();
+    } finally {
+      layer.dispose();
+      vi.unstubAllGlobals();
+    }
+  });
+
   it.each([
     { mode: 'stadtbahn', line: 'U7', asset: 'dt812', cars: 4, joint: 'gangway' },
     { mode: 's-bahn', line: 'S2', asset: 'br430', cars: 4, joint: 'gangway0' },

@@ -20,6 +20,7 @@ export class OpposingTrafficLayer {
   build(): void {
     const { route, guidewayKind } = this.ctx;
     const { city, modeDefinition } = this.compat;
+    if (modeDefinition?.simulatedOpposingTraffic === false) return;
     const definition = resolveRouteVehicleDefinition(route, city, modeDefinition ?? fallbackTransportModeDefinition);
     const trainCount = guidewayKind === 'seilbahn' ? 1 : route.routeLengthM > 5000 ? 3 : 2;
     for (let index = 0; index < trainCount; index++) {

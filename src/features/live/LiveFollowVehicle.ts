@@ -36,7 +36,8 @@ export class LiveFollowVehicle {
   readonly profile: InteriorCameraProfile;
 
   private readonly visual: VehicleVisualController;
-  private readonly carDefaults: Array<{ pos: THREE.Vector3; quat: THREE.Quaternion }>;
+  private readonly carDefaults = new Map<THREE.Group, { pos: THREE.Vector3; quat: THREE.Quaternion }>();
+  private readonly funicularPitch: number;
 
   // Scratch reused each frame (no per-frame allocations).
   private readonly _v = new THREE.Vector3();
@@ -48,26 +49,33 @@ export class LiveFollowVehicle {
     definition: VehicleDefinition
   ) {
     this.profile = definition.interiorCameraProfile;
+    this.funicularPitch = definition.cityId === 'stuttgart' && definition.vehicleKind === 'seilbahn'
+      ? Math.atan(.282) * (definition.funicularFacesBackward ? 1 : -1)
+      : 0;
     // Build the complete presentation through the shared factory (same one the
     // simulator uses); only the along-track placement below is live-specific.
     this.visual = vehicleVisualFactory.create(definition);
     this.root = this.visual.root;
     this.cars = this.visual.cars;
     this.trainHalfLengthM = this.visual.trainHalfLengthM;
-    this.carDefaults = this.cars.map((c) => ({ pos: c.position.clone(), quat: c.quaternion.clone() }));
+    for (const car of this.cars) this.carDefaults.set(car, { pos: car.position.clone(), quat: car.quaternion.clone() });
     scene.add(this.root);
   }
 
   update(p: FollowUpdate): void {
     // ---- Live along-track placement (the only live-specific part) ----
     this.root.position.set(p.x, p.centerY, p.z);
-    this.root.rotation.set(0, -p.bearing * DEG, 0); // yaw keeps root.quaternion in sync
+    this.root.rotation.set(this.funicularPitch, -p.bearing * DEG, 0, 'YXZ');
 
     // Articulate the cars along the track (procedural Stadtbahn); blueprint sections
     // have no per-body offset and stay at their built local transform.
     const invRoot = this._q.copy(this.root.quaternion).invert();
-    this.cars.forEach((car, i) => {
-      const def = this.carDefaults[i];
+    this.cars.forEach(car => {
+      let def = this.carDefaults.get(car);
+      if (!def) {
+        def = { pos: car.position.clone(), quat: car.quaternion.clone() };
+        this.carDefaults.set(car, def);
+      }
       const offsetRaw = car.userData.centerOffsetM;
       const pose = offsetRaw === undefined ? null : p.offsetPose(Number(offsetRaw));
       if (!pose) {
@@ -78,7 +86,11 @@ export class LiveFollowVehicle {
       }
       this._v.set(pose.x - p.x, 0, pose.z - p.z).applyQuaternion(invRoot);
       car.position.set(this._v.x, def.pos.y, this._v.z);
-      car.quaternion.setFromAxisAngle(this._up, -pose.bearing * DEG).premultiply(invRoot);
+      if (this.funicularPitch) {
+        car.quaternion.copy(def.quat);
+      } else {
+        car.quaternion.setFromAxisAngle(this._up, -pose.bearing * DEG).premultiply(invRoot);
+      }
     });
 
     this.visual.updateConnections();

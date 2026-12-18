@@ -10,12 +10,13 @@ from array import array
 
 def orientation(position, origin=(0, 0, 0)):
     # Blender X is longitudinal, Three.js Z is longitudinal.
-    return [position.y - origin[1], position.z - origin[2], position.x - origin[0]]
+    return [position[1] - origin[1], position[2] - origin[2], position[0] - origin[0]]
 
 
 class VehicleGltf:
-    def __init__(self, alpha):
+    def __init__(self, alpha, transform=orientation):
         self.alpha = alpha
+        self.transform = transform
         self.deps = bpy.context.evaluated_depsgraph_get()
         self.data = {
             "asset": {"version": "2.0"}, "scene": 0, "scenes": [{"nodes": []}],
@@ -108,8 +109,8 @@ class VehicleGltf:
                         p = transform @ mesh.vertices[i].co
                         index = len(positions) // 3
                         vertices[ident] = index
-                        positions.extend(orientation(p, group_origin))
-                        output_normals.extend(orientation(n))
+                        positions.extend(self.transform(p, group_origin))
+                        output_normals.extend(self.transform(n))
                     indices.append(index)
             evaluated.to_mesh_clear()
         return groups
