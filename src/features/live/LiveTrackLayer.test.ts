@@ -94,3 +94,41 @@ describe('LiveTrackLayer ballast', () => {
     }
   });
 });
+
+describe('LiveTrackLayer tunnel rails', () => {
+  function tunnelled(id: string): Route {
+    const route = line(id);
+    // Middle of the alignment runs underground.
+    route.tunnelMask = route.geoPoints.map((_, i) => i >= 3 && i <= 7);
+    return route;
+  }
+
+  it('lays rails through tunnel ranges at bore depth, in their own group', () => {
+    const layer = makeLayer({ a: tunnelled('a') });
+    layer.update([vehicle('a')], 500, 1);
+    const rails = layer.tunnelGroup.children.filter((o) => o.name === 'Live rail') as THREE.Mesh[];
+    expect(rails.length).toBeGreaterThan(0);
+    for (const rail of rails) {
+      rail.geometry.computeBoundingBox();
+      expect(rail.geometry.boundingBox!.max.y).toBeLessThan(-4);
+    }
+    // Surface ranges keep their at-grade rails.
+    expect(layer.group.children.some((o) => o.name === 'Live rail')).toBe(true);
+  });
+
+  it('does not let a surface line above suppress the tunnel rails below it', () => {
+    const layer = makeLayer({ surface: line('surface'), tunnel: tunnelled('tunnel') });
+    layer.update([vehicle('surface')], 500, 1);
+    layer.update([vehicle('tunnel')], 500, 1);
+    expect(layer.tunnelGroup.children.length).toBeGreaterThan(0);
+  });
+
+  it('shows tunnel rails only while the camera is underground', () => {
+    const layer = makeLayer({ a: tunnelled('a') });
+    expect(layer.tunnelGroup.visible).toBe(false);
+    layer.setUnderground(true);
+    expect(layer.tunnelGroup.visible).toBe(true);
+    layer.setUnderground(false);
+    expect(layer.tunnelGroup.visible).toBe(false);
+  });
+});

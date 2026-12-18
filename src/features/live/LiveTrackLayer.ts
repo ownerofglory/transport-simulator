@@ -4,12 +4,15 @@ import type { TrackedVehicle } from './LiveVehicleStore';
 import type { LiveTunnelIndex } from './LiveTunnelIndex';
 import { resampleTrackXZ, smoothTrackXZ } from './liveTrackGeometry';
 import { TrackOccupancy } from './liveOccupancy';
+import { TUNNEL_DEPTH_M } from './LiveTunnelLayer';
 
-// Overground running rails for the live rail network (Stadtbahn / S-Bahn / rail),
-// so vehicles don't float on bare terrain. Mirrors the Explore GuidewayLayer look
-// — a ballast strip with two steel rails — but derived from the live route feeds
-// (via LiveTunnelIndex) and drawn only along non-tunnel segments. Built lazily and
-// cached per route, and only once the camera is low enough to actually see rails.
+// Running rails for the live rail network (Stadtbahn / S-Bahn / rail), so vehicles
+// don't float on bare terrain. Mirrors the Explore GuidewayLayer look — a ballast
+// strip with two steel rails — but derived from the live route feeds (via
+// LiveTunnelIndex). Tunnel ranges get rails at bore depth in `tunnelGroup`, which
+// the scene shows only while the camera is underground (the shared bore section
+// has no track of its own). Built lazily and cached per route, and only once the
+// camera is low enough to actually see rails.
 
 // Below this altitude rails are worth drawing; above it they are sub-pixel and we
 // skip the geometry entirely.
@@ -36,9 +39,12 @@ type Route = { id: string; geoPoints?: [number, number][]; tunnelMask?: boolean[
 
 export class LiveTrackLayer {
   readonly group = new THREE.Group();
+  readonly tunnelGroup = new THREE.Group();
   private readonly built = new Set<string>();
-  // Stretches already laid with rails, so a shared alignment is drawn once.
+  // Stretches already laid with rails, so a shared alignment is drawn once. Tunnel
+  // rails claim separately: a surface line above a bore must not suppress them.
   private readonly occupancy = new TrackOccupancy(DEDUP);
+  private readonly tunnelOccupancy = new TrackOccupancy(DEDUP);
   private terrainRevision = -1;
   private vehicleSignature = -1;
   private queuedIndexVersion = -1;
@@ -54,6 +60,12 @@ export class LiveTrackLayer {
     private readonly groundHeightAt: (x: number, z: number) => number
   ) {
     this.group.name = 'Live overground rails';
+    this.tunnelGroup.name = 'Live tunnel rails';
+    this.tunnelGroup.visible = false;
+  }
+
+  setUnderground(underground: boolean): void {
+    this.tunnelGroup.visible = underground;
   }
 
   update(
@@ -100,13 +112,11 @@ export class LiveTrackLayer {
   }
 
   dispose(): void {
-    this.group.traverse((object) => {
-      const mesh = object as THREE.Mesh;
-      mesh.geometry?.dispose?.();
-    });
+    this.clear();
     this.railMaterial.dispose();
     this.ballastMaterial.dispose();
     this.group.removeFromParent();
+    this.tunnelGroup.removeFromParent();
   }
 
   private buildRoute(route: Route, focus?: THREE.Vector3): void {
@@ -115,8 +125,11 @@ export class LiveTrackLayer {
     // Project + smooth the whole route once. Smoothing preserves the point count,
     // so the tunnel mask below stays index-aligned.
     const smoothed = smoothTrackXZ(geo.map(([lat, lon]) => this.projection.project(lat, lon)));
-    for (const [start, end] of overgroundRanges(mask, geo.length)) {
+    for (const [start, end, inTunnel] of maskRanges(mask, geo.length)) {
       if (end - start < 1) continue;
+      const yOffset = inTunnel ? 0.12 - TUNNEL_DEPTH_M : 0.12;
+      const occupancy = inTunnel ? this.tunnelOccupancy : this.occupancy;
+      const target = inTunnel ? this.tunnelGroup : this.group;
       const spans = focus
         ? nearFocusSpans(smoothed, start, end, focus, BUILD_RADIUS_M)
         : [[start, end] as [number, number]];
@@ -125,21 +138,24 @@ export class LiveTrackLayer {
         // the motion path, then bake rail height from the terrain.
         const centers = resampleTrackXZ(smoothed.slice(spanStart, spanEnd + 1));
         if (centers.length < 2) continue;
-        for (const c of centers) c.y = this.groundHeightAt(c.x, c.z) + 0.12;
-        for (const run of this.occupancy.claimRuns(centers)) this.buildRun(run);
+        for (const c of centers) c.y = this.groundHeightAt(c.x, c.z) + yOffset;
+        for (const run of occupancy.claimRuns(centers)) this.buildRun(run, target);
       }
     }
   }
 
   /** Drops all built rails so they can be rebuilt at corrected heights. */
   private clear(): void {
-    this.group.traverse((object) => {
-      const mesh = object as THREE.Mesh;
-      mesh.geometry?.dispose?.();
-    });
-    this.group.clear();
+    for (const group of [this.group, this.tunnelGroup]) {
+      group.traverse((object) => {
+        const mesh = object as THREE.Mesh;
+        mesh.geometry?.dispose?.();
+      });
+      group.clear();
+    }
     this.built.clear();
     this.occupancy.clear();
+    this.tunnelOccupancy.clear();
     this.vehicleSignature = -1;
     this.queuedIndexVersion = -1;
     this.pending = [];
@@ -148,7 +164,7 @@ export class LiveTrackLayer {
   }
 
   /** Rails + ballast for one contiguous stretch of centerline points. */
-  private buildRun(centers: THREE.Vector3[]): void {
+  private buildRun(centers: THREE.Vector3[], target: THREE.Group): void {
     const laterals = horizontalNormals(centers);
     const segments = Math.max(8, centers.length * 2);
     for (const sign of [-1, 1]) {
@@ -158,9 +174,9 @@ export class LiveTrackLayer {
         this.railMaterial
       );
       rail.name = 'Live rail';
-      this.group.add(rail);
+      target.add(rail);
     }
-    this.group.add(new THREE.Mesh(ribbonGeometry(centers, laterals, BALLAST_HALF_WIDTH_M, -0.06), this.ballastMaterial));
+    target.add(new THREE.Mesh(ribbonGeometry(centers, laterals, BALLAST_HALF_WIDTH_M, -0.06), this.ballastMaterial));
   }
 
 }
@@ -205,20 +221,17 @@ function hashRunIds(vehicles: TrackedVehicle[]): number {
   return hash ^ vehicles.length;
 }
 
-// Index ranges [start, end] where the route is NOT in a tunnel. With no mask the
-// whole route is overground.
-function overgroundRanges(mask: boolean[], length: number): Array<[number, number]> {
-  const result: Array<[number, number]> = [];
-  let start = -1;
-  for (let i = 0; i < length; i++) {
-    const inTunnel = Boolean(mask[i]);
-    if (!inTunnel && start < 0) start = i;
-    if (inTunnel && start >= 0) {
-      result.push([start, i - 1]);
-      start = -1;
+// Contiguous index ranges [start, end, inTunnel] covering the whole route. With no
+// mask the whole route is overground.
+function maskRanges(mask: boolean[], length: number): Array<[number, number, boolean]> {
+  const result: Array<[number, number, boolean]> = [];
+  let start = 0;
+  for (let i = 1; i <= length; i++) {
+    if (i === length || Boolean(mask[i]) !== Boolean(mask[start])) {
+      result.push([start, i - 1, Boolean(mask[start])]);
+      start = i;
     }
   }
-  if (start >= 0) result.push([start, length - 1]);
   return result;
 }
 

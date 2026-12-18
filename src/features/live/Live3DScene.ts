@@ -251,7 +251,7 @@ export class Live3DScene {
     this.tunnels = new LiveTunnelLayer(this.projection, this.tunnelIndex, (x, z) => this.terrain.heightAt(x, z));
     this.scene.add(this.tunnels.group);
     this.tracks = new LiveTrackLayer(this.projection, this.tunnelIndex, (x, z) => this.terrain.heightAt(x, z));
-    this.scene.add(this.tracks.group);
+    this.scene.add(this.tracks.group, this.tracks.tunnelGroup);
     this.trackMotion = new LiveTrackMotion(this.projection, this.tunnelIndex);
     this.scene.add(this.stationMarker.group);
 
@@ -367,6 +367,7 @@ export class Live3DScene {
   private setUnderground(underground: boolean): void {
     this.ground.visible = !underground;
     this.streamer.group.visible = !underground;
+    this.tracks.setUnderground(underground);
     if (underground === this.underground) return;
     this.underground = underground;
     this.skyEnvironment.update('summer', new Date().getHours() + new Date().getMinutes() / 60, underground ? 1 : 0, this.weather);
