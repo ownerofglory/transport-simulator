@@ -15,6 +15,8 @@ export type DesiredRuntimeState = {
   session: RouteSession | null;
   simulation: {
     paused: boolean;
+    /** True while another full-screen view (live mode) covers the simulator. */
+    suspended: boolean;
   };
   presentation: {
     season: Season;

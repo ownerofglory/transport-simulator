@@ -44,6 +44,8 @@ export type SimulatorCommands = {
   setRideMode(session: RouteSession): void;
   resetSimulation(session: RouteSession): void;
   setPaused(paused: boolean): void;
+  /** Stops the frame loop (no sim steps, no rendering) while another view covers it. */
+  setSuspended(suspended: boolean): void;
   cycleCamera(): CameraMode | undefined;
   setCameraMode(mode: CameraMode): void;
   adjustZoom(delta: number): void;
@@ -85,6 +87,7 @@ export class SimulatorRuntime implements SimulatorCommands {
   private photoModeHandler: ((active: boolean) => void) | null = null;
   private activeRouteHandler: ((route: DemoRoute) => void) | null = null;
   private readonly loop: SimulatorLoop;
+  private suspended = false;
 
   constructor(
     private readonly container: HTMLElement,
@@ -124,7 +127,7 @@ export class SimulatorRuntime implements SimulatorCommands {
     if (this.machine.matches('disposed')) return;
     this.machine.send({ type: 'ENGINE_READY' });
     if (this.session) this.resetSimulation(this.session);
-    this.loop.start();
+    if (!this.suspended) this.loop.start();
   }
 
   /** Current runtime lifecycle state value (for debugging/telemetry). */
@@ -247,6 +250,13 @@ export class SimulatorRuntime implements SimulatorCommands {
   setPaused(paused: boolean): void {
     this.machine.send(paused ? { type: 'PAUSE' } : { type: 'RESUME' });
     if (this.machine.engineReady) this.snapshots.update(this.simulator.setPaused(paused), true);
+  }
+
+  setSuspended(suspended: boolean): void {
+    this.suspended = suspended;
+    if (suspended) this.loop.stop();
+    // Before ENGINE_READY, load() starts the loop itself once the WASM arrives.
+    else if (this.machine.engineReady) this.loop.start();
   }
 
   /** Forwards the current held input to the simulator (driver mode) and world (look). */

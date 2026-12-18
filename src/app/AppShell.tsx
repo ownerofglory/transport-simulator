@@ -133,9 +133,10 @@ export function AppShell() {
   // One declarative desired-state object drives the runtime through RuntimeBridge,
   // replacing the former chain of one-effect-per-command. worldKey changes rebuild
   // the world; everything else updates the existing systems in place.
+  const liveShown = state.view === 'live' && LIVE_MODE_ENABLED && !!catalog.currentCity?.liveTraffic;
   const desired = useMemo<DesiredRuntimeState>(() => ({
     session,
-    simulation: { paused: state.paused },
+    simulation: { paused: state.paused, suspended: liveShown },
     presentation: {
       season: state.selectedSeason,
       time: state.selectedTime,
@@ -143,7 +144,7 @@ export function AppShell() {
       trafficDensity: state.selectedTrafficDensity,
       debugWeather: state.debugWeather
     }
-  }), [session, state.paused, state.selectedSeason, state.selectedTime, state.selectedCameraMode, state.selectedTrafficDensity, state.debugWeather]);
+  }), [session, state.paused, liveShown, state.selectedSeason, state.selectedTime, state.selectedCameraMode, state.selectedTrafficDensity, state.debugWeather]);
 
   // Low-frequency notifications (not commands) stay as one-shot subscriptions.
   useEffect(() => { runtime?.onPhotoLabel(setPhotoLabel); }, [runtime]);
@@ -263,7 +264,7 @@ export function AppShell() {
           onExit={() => runtime.exitPhotoMode()}
         />
       )}
-      {state.view === 'live' && LIVE_MODE_ENABLED && catalog.currentCity?.liveTraffic && (
+      {liveShown && catalog.currentCity && (
         <Suspense fallback={<div className="lv-root" />}>
           <LiveView onExit={() => dispatch({ type: 'view-changed', view: 'simulator' })} city={catalog.currentCity} />
         </Suspense>

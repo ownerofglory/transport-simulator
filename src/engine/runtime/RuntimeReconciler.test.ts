@@ -13,7 +13,8 @@ function makeRuntime() {
     setTrafficDensity: vi.fn(),
     setDebugWeather: vi.fn(),
     setCameraMode: vi.fn(),
-    setPaused: vi.fn()
+    setPaused: vi.fn(),
+    setSuspended: vi.fn()
   } satisfies ReconcilerRuntime;
 }
 
@@ -34,10 +35,10 @@ function session(overrides: Partial<{ cityId: string; routeId: string; transport
   } as unknown as RouteSession;
 }
 
-function desired(overrides: Partial<DesiredRuntimeState['presentation']> & { session?: RouteSession | null; paused?: boolean } = {}): DesiredRuntimeState {
+function desired(overrides: Partial<DesiredRuntimeState['presentation']> & { session?: RouteSession | null; paused?: boolean; suspended?: boolean } = {}): DesiredRuntimeState {
   return {
     session: 'session' in overrides ? overrides.session! : session(),
-    simulation: { paused: overrides.paused ?? false },
+    simulation: { paused: overrides.paused ?? false, suspended: overrides.suspended ?? false },
     presentation: {
       season: overrides.season ?? 'summer',
       time: overrides.time ?? 'auto',
@@ -160,5 +161,27 @@ describe('RuntimeReconciler', () => {
     r.apply(desired({ session: null }));
     expect(runtime.loadRoute).not.toHaveBeenCalled();
     expect(runtime.setPaused).not.toHaveBeenCalled();
+  });
+
+  it('suspends and resumes the runtime when another view covers it', () => {
+    const runtime = makeRuntime();
+    const r = new RuntimeReconciler(runtime);
+    r.apply(desired({ suspended: false }));
+    r.apply(desired({ suspended: true }));
+    expect(runtime.setSuspended).toHaveBeenLastCalledWith(true);
+    r.apply(desired({ suspended: true }));
+    expect(runtime.setSuspended).toHaveBeenCalledTimes(2);
+    r.apply(desired({ suspended: false }));
+    expect(runtime.setSuspended).toHaveBeenLastCalledWith(false);
+  });
+
+  it('applies suspension even before a session exists', () => {
+    // Opening the app straight into live mode (?live=1) suspends before any route loads.
+    const runtime = makeRuntime();
+    const r = new RuntimeReconciler(runtime);
+    r.apply(desired({ session: null, suspended: true }));
+    expect(runtime.setSuspended).toHaveBeenCalledWith(true);
+    r.apply(desired({ suspended: true }));
+    expect(runtime.setSuspended).toHaveBeenCalledTimes(1);
   });
 });

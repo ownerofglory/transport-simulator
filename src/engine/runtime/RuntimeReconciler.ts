@@ -15,6 +15,7 @@ export interface ReconcilerRuntime {
   setDebugWeather(weather: DebugWeather): void;
   setCameraMode(mode: CameraMode): void;
   setPaused(paused: boolean): void;
+  setSuspended(suspended: boolean): void;
 }
 
 /**
@@ -24,6 +25,7 @@ export interface ReconcilerRuntime {
  * - A change to the structural {@link worldKey} rebuilds the world once.
  * - A start-station or ride-mode change updates the existing world.
  * - Season/time/traffic/weather/camera/pause changes update presentation without rebuilding.
+ * - Suspension stops/restarts the frame loop while another view covers the simulator.
  *
  * Applying the same desired state twice is a no-op.
  */
@@ -34,6 +36,11 @@ export class RuntimeReconciler {
 
   apply(next: DesiredRuntimeState): void {
     const previous = this.previous;
+
+    // Independent of the session: live mode can cover the simulator before a route loads.
+    if (previous?.simulation.suspended !== next.simulation.suspended) {
+      this.runtime.setSuspended(next.simulation.suspended);
+    }
 
     if (!next.session) {
       this.previous = next;
