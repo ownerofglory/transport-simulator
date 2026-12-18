@@ -246,7 +246,8 @@ function ribbonGeometry(centers: THREE.Vector3[], laterals: THREE.Vector3[], hal
     vertices.push(left.x, left.y + yOffset, left.z, right.x, right.y + yOffset, right.z);
     if (i < centers.length - 1) {
       const base = i * 2;
-      indices.push(base, base + 2, base + 1, base + 1, base + 2, base + 3);
+      // Wound so the face points up: the opposite order is back-face culled from above.
+      indices.push(base, base + 1, base + 2, base + 1, base + 3, base + 2);
     }
   }
   const geometry = new THREE.BufferGeometry();

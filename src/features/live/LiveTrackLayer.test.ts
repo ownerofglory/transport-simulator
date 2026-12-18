@@ -1,4 +1,5 @@
 import { describe, it, expect } from 'vitest';
+import * as THREE from 'three';
 import { LiveTrackLayer } from './LiveTrackLayer';
 import { makeProjection } from './liveProjection';
 import type { LiveTunnelIndex } from './LiveTunnelIndex';
@@ -72,5 +73,24 @@ describe('LiveTrackLayer de-duplication', () => {
     // left stale — same geometry count, freshly placed.
     layer.update([vehicle('a')], 500, 2);
     expect(layer.group.children.length).toBe(afterFirst);
+  });
+});
+
+describe('LiveTrackLayer ballast', () => {
+  it('faces the ballast bed up so it is not back-face culled from above', () => {
+    const layer = makeLayer({ a: line('a') });
+    layer.update([vehicle('a')], 500, 1);
+    const ballast = layer.group.children.find((o) => o.name !== 'Live rail') as THREE.Mesh;
+    const index = ballast.geometry.index!;
+    const pos = ballast.geometry.getAttribute('position');
+    const a = new THREE.Vector3(), b = new THREE.Vector3(), c = new THREE.Vector3();
+    for (let i = 0; i < index.count; i += 3) {
+      a.fromBufferAttribute(pos, index.getX(i));
+      b.fromBufferAttribute(pos, index.getX(i + 1));
+      c.fromBufferAttribute(pos, index.getX(i + 2));
+      // Counter-clockwise (front-facing) triangles seen from above have an upward normal.
+      const normal = b.sub(a).cross(c.sub(a));
+      expect(normal.y).toBeGreaterThan(0);
+    }
   });
 });
