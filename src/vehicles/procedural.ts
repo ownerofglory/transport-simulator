@@ -183,7 +183,7 @@ class ProceduralTransitVehicleFactory {
     return buildSBahnVehicle(defaultSBahnBlueprint, this.context);
   }
 
-  createBwegtRegionalRailVehicle(): VehicleInstance {
+  createBwegtRegionalRailVehicle(threeCar = false): VehicleInstance {
     const shell = new THREE.MeshStandardMaterial({ color: 0xf1f2ec, roughness: 0.42, metalness: 0.08 });
     const bwegtYellow = new THREE.MeshStandardMaterial({ color: 0xf2d21b, roughness: 0.38, metalness: 0.06 });
     const dark = new THREE.MeshStandardMaterial({ color: 0x1f2327, roughness: 0.28, metalness: 0.22 });
@@ -205,11 +205,12 @@ class ProceduralTransitVehicleFactory {
     this.headLampMaterials.push(headlight);
     this.tailLampMaterials.push(tailLamp);
 
-    const centers = [-18.9, -6.3, 6.3, 18.9];
+    const centers = threeCar ? [-20.45, 0, 20.45] : [-18.9, -6.3, 6.3, 18.9];
     centers.forEach((center, index) => {
       const car = new THREE.Group();
       car.name = `Articulated car bwegt regional train section ${index + 1}`;
       car.userData.centerOffsetM = center;
+      if (threeCar) car.scale.z = 20.45 / 12.6;
 
       const body = new THREE.Mesh(this.makeBwegtRegionalBody(12.15), shell);
       body.castShadow = true;
@@ -370,7 +371,7 @@ class ProceduralTransitVehicleFactory {
       this.root.add(car);
     });
 
-    this.trainHalfLengthM = 26.45;
+    this.trainHalfLengthM = threeCar ? 34.9 : 26.45;
     this.addPantograph(new THREE.Vector3(0, 3.82, 6.6), dark);
     addExteriorLightThrow(this.root, this.lightRig, this.trainHalfLengthM, 1.72);
     return this.createVehicleInstance();
@@ -4696,4 +4697,8 @@ export function createKarlsruheTramVehicle(context: ResolvedVehicleBuildContext)
 
 export function createKarlsruheCitylinkVehicle(context: ResolvedVehicleBuildContext): VehicleInstance {
   return new ProceduralTransitVehicleFactory(context).createKarlsruheCitylinkVehicle();
+}
+
+export function createBwegtRegionalRailVehicle(context: ResolvedVehicleBuildContext): VehicleInstance {
+  return new ProceduralTransitVehicleFactory(context).createBwegtRegionalRailVehicle(true);
 }

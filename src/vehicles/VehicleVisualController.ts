@@ -39,7 +39,7 @@ export type VehiclePresentationConfig = {
 export class VehicleVisualController {
   readonly root: THREE.Group;
   readonly cars: THREE.Group[];
-  readonly trainHalfLengthM: number;
+  get trainHalfLengthM(): number { return this.instance.trainHalfLengthM; }
   readonly cameraProfile: InteriorCameraProfile;
 
   private doorOpenAmount = 0;
@@ -96,7 +96,6 @@ export class VehicleVisualController {
   ) {
     this.root = instance.root;
     this.cars = instance.cars;
-    this.trainHalfLengthM = instance.trainHalfLengthM;
     this.cameraProfile = config.interiorCameraProfile;
     this.exteriorGlassColor = instance.glassMaterial?.color.clone() ?? null;
     this.exteriorGlassOpacity = instance.glassMaterial?.opacity ?? 1;

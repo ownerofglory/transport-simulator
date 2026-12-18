@@ -1,6 +1,7 @@
 import type { CityDefinition } from '../../cities';
 import type { VehicleKind } from '../../domain/transport';
 import {
+  BW_MIREO_DESIGN_ID,
   defaultInteriorCameraProfile,
   defaultLineAccentColor,
   resolveFormation,
@@ -32,18 +33,22 @@ function liveModeToKind(mode: LiveMode | undefined): VehicleKind {
  */
 export function resolveLiveVehicleDefinition(vehicle: LiveVehicle, city: CityDefinition | undefined): VehicleDefinition {
   const kind = stuttgartMountainRailway(vehicle, city) ?? liveModeToKind(vehicle.mode);
-  const mode = city?.transportModes.find((m) => m.vehicleKind === kind);
+  const preferredMode = vehicle.mode === 'light-rail' ? 'stadtbahn' : vehicle.mode;
+  const mode = city?.transportModes.find(m => m.id === preferredMode && m.vehicleKind === kind)
+    ?? city?.transportModes.find(m => m.vehicleKind === kind);
   const line = vehicle.line ?? '';
+  const regionalFallback = city?.id === 'stuttgart' && vehicle.mode === 'rail' &&
+    /^(?:MEX|RE|RB)(?=\s|\d|$)/i.test(line.trim());
   return {
     cityId: city?.id,
     modeId: mode?.id ?? kind,
     vehicleKind: kind,
-    vehicleDesignId: city?.vehicleDesignId ?? mode?.vehicleDesignId,
+    vehicleDesignId: city?.vehicleDesignId ?? (regionalFallback ? BW_MIREO_DESIGN_ID : mode?.vehicleDesignId),
     interiorCameraProfile: mode?.interiorCameraProfile ?? defaultInteriorCameraProfile(kind),
     ...(kind === 'seilbahn' ? { funicularFacesBackward: /südheimer/i.test(vehicle.direction ?? '') } : {}),
     line,
     destination: vehicle.direction ?? '',
-    lineAccentColor: mode?.lineAccentColor ?? defaultLineAccentColor(kind),
+    lineAccentColor: regionalFallback ? '#f2d21b' : mode?.lineAccentColor ?? defaultLineAccentColor(kind),
     formation: resolveFormation(kind, line, city?.id)
   };
 }

@@ -5,6 +5,8 @@ import { isStadtbahnDoubleFormation } from './procedural';
 import { isBusLineArticulated } from './blueprint/bus/buildBusFromBlueprint';
 import { defaultBusBlueprint } from './blueprint/bus/defaultBusBlueprint';
 
+export const BW_MIREO_DESIGN_ID = 'bwegt-mireo-br463';
+
 // The single description of *which* vehicle to build and how to label it, shared by
 // the simulator and live follow. Both resolve to an equivalent definition for the
 // same vehicle (e.g. a Stuttgart U12), so neither path can silently drift into a

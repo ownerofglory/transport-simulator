@@ -1,12 +1,14 @@
 import type { TransportModeDefinition } from '../domain/transport';
 import type { CityDefinition } from './types';
+import { BW_MIREO_DESIGN_ID } from '../vehicles/VehicleDefinition';
 
 const badenWuerttembergRailTransportModes: TransportModeDefinition[] = [
   {
     id: 'rail',
     label: 'Rail',
     available: true,
-    vehicleFamily: 'bwegt regional train (Coradia Continental / Desiro HC / Flirt / Mireo / Talent style)',
+    vehicleFamily: 'bwegt Siemens Mireo BR 463',
+    vehicleDesignId: BW_MIREO_DESIGN_ID,
     vehicleKind: 's-bahn',
     guidewayKind: 's-bahn',
     interiorCameraProfile: 's-bahn',

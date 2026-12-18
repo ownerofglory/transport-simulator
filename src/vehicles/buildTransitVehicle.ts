@@ -4,13 +4,14 @@ import { buildSBahnVehicle } from './blueprint/sbahn/buildSBahnFromBlueprint';
 import { defaultSBahnBlueprint } from './blueprint/sbahn/defaultSBahnBlueprint';
 import {
   buildProceduralTransitVehicle,
+  createBwegtRegionalRailVehicle,
   createKarlsruheCitylinkVehicle,
   createKarlsruheTramVehicle,
   createStadtbahnVehicle
 } from './procedural';
 import { VehicleRegistry } from './registry';
 import type { ResolvedVehicleBuildContext, VehicleBuildContext, VehicleInstance } from './types';
-import { resolveRouteVehicleDefinition, type VehicleDefinition } from './VehicleDefinition';
+import { BW_MIREO_DESIGN_ID, resolveRouteVehicleDefinition, type VehicleDefinition } from './VehicleDefinition';
 import { fallbackTransportModeDefinition, type TransportModeDefinition } from '../domain/transport';
 import type { DemoRoute } from '../route';
 import { parseSBahnBlueprint } from './blueprint/sbahn/SBahnBlueprintConfig';
@@ -47,6 +48,7 @@ vehicleRegistry.registerBuilder(defaultSBahnBlueprint.id, (context) => buildSBah
 // rather than by branching on (city, mode) inside the procedural dispatch.
 vehicleRegistry.registerBuilder('karlsruhe-vbk-tram', createKarlsruheTramVehicle);
 vehicleRegistry.registerBuilder('karlsruhe-avg-citylink', createKarlsruheCitylinkVehicle);
+vehicleRegistry.registerBuilder(BW_MIREO_DESIGN_ID, createBwegtRegionalRailVehicle);
 
 for (const rawConfig of [genericModernTram, genericBus, stuttgartDt8Tango, cdmxTrenLigero]) {
   const result = vehicleRegistry.registerBlueprintFromJson(rawConfig);

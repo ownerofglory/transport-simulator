@@ -1,5 +1,6 @@
 import type { TransportModeDefinition } from '../domain/transport';
 import type { CityDefinition } from './types';
+import { BW_MIREO_DESIGN_ID } from '../vehicles/VehicleDefinition';
 
 const freiburgTransportModes: TransportModeDefinition[] = [
   {
@@ -17,7 +18,8 @@ const freiburgTransportModes: TransportModeDefinition[] = [
     id: 's-bahn',
     label: 'S-Bahn',
     available: true,
-    vehicleFamily: 'Breisgau S-Bahn (bwegt / Coradia Continental / Mireo style)',
+    vehicleFamily: 'bwegt Siemens Mireo BR 463',
+    vehicleDesignId: BW_MIREO_DESIGN_ID,
     vehicleKind: 's-bahn',
     guidewayKind: 's-bahn',
     interiorCameraProfile: 's-bahn',

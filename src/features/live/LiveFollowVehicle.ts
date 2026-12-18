@@ -32,7 +32,7 @@ export type FollowUpdate = {
 export class LiveFollowVehicle {
   readonly root: THREE.Group;
   readonly cars: THREE.Group[];
-  readonly trainHalfLengthM: number;
+  get trainHalfLengthM(): number { return this.visual.trainHalfLengthM; }
   readonly profile: InteriorCameraProfile;
 
   private readonly visual: VehicleVisualController;
@@ -57,7 +57,6 @@ export class LiveFollowVehicle {
     this.visual = vehicleVisualFactory.create(definition);
     this.root = this.visual.root;
     this.cars = this.visual.cars;
-    this.trainHalfLengthM = this.visual.trainHalfLengthM;
     for (const car of this.cars) this.carDefaults.set(car, { pos: car.position.clone(), quat: car.quaternion.clone() });
     scene.add(this.root);
   }
