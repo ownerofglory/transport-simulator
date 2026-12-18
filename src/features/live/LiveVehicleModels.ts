@@ -1,4 +1,5 @@
 import * as THREE from 'three';
+import { mergeGeometries } from 'three/addons/utils/BufferGeometryUtils.js';
 import { buildTransitVehicle } from '../../vehicles';
 import type { VehicleDefinition } from '../../vehicles/VehicleDefinition';
 import type { CityDefinition } from '../../cities';
@@ -46,6 +47,9 @@ export class LiveVehicleModels {
   private readonly pools = new Map<string, THREE.Group[]>();
   private readonly labelPool: THREE.Sprite[] = [];
   private readonly labelTextures = new Map<string, THREE.Texture>();
+  // Source geometries baked away by mergeOverviewVehicle; no longer in the scene,
+  // so the scene sweep cannot reach them.
+  private readonly mergedSources = new Set<THREE.BufferGeometry>();
   // Scratch objects reused across the per-car articulation loop (never per-frame allocs).
   private readonly _v = new THREE.Vector3();
   private readonly _q = new THREE.Quaternion();
@@ -148,6 +152,7 @@ export class LiveVehicleModels {
       (sprite.material as THREE.SpriteMaterial).dispose();
     }
     for (const tex of this.labelTextures.values()) tex.dispose();
+    for (const geometry of this.mergedSources) geometry.dispose();
     // Template geometries/materials are disposed by Live3DScene's scene sweep.
   }
 
@@ -259,6 +264,7 @@ export class LiveVehicleModels {
       });
       root = instance.root;
       prepareOverviewVehicle(root);
+      for (const geometry of mergeOverviewVehicle(root, instance.cars)) this.mergedSources.add(geometry);
       root.visible = false; // template stays hidden; only clones are shown
       // Tag cars so clones can recover the ordered car list (used for articulation).
       instance.cars.forEach((car, index) => {
@@ -312,4 +318,61 @@ export function prepareOverviewVehicle(root: THREE.Object3D): void {
     if (object instanceof THREE.Mesh) object.castShadow = false;
   });
   for (const light of lights) light.removeFromParent();
+}
+
+/**
+ * Pooled overview vehicles are static (no doors, displays or per-view visibility
+ * run on them), but a procedural train is hundreds of small meshes — dozens of
+ * pooled trains made the live view draw-call bound (~19k calls). Bake each car's
+ * visible static meshes into one mesh per material, relative to the car so
+ * articulation still bends the train. Parts outside a car merge into the root.
+ * Returns the replaced source geometries, which the caller owns and disposes.
+ */
+export function mergeOverviewVehicle(root: THREE.Group, cars: readonly THREE.Group[]): THREE.BufferGeometry[] {
+  root.updateMatrixWorld(true);
+  const partitions = new Set<THREE.Object3D>([root, ...cars]);
+  const replaced: THREE.BufferGeometry[] = [];
+  const inverse = new THREE.Matrix4();
+  for (const partition of partitions) {
+    const buckets = new Map<string, { material: THREE.Material; meshes: THREE.Mesh[] }>();
+    const visit = (object: THREE.Object3D) => {
+      for (const child of object.children) {
+        if (!child.visible || (child !== partition && partitions.has(child))) continue;
+        if (child instanceof THREE.Mesh && mergeable(child)) {
+          const geometry = child.geometry as THREE.BufferGeometry;
+          const signature = Object.keys(geometry.attributes).sort().join(',') + (geometry.index ? ':i' : ':n');
+          const key = `${(child.material as THREE.Material).uuid}|${signature}`;
+          const bucket = buckets.get(key) ?? buckets.set(key, { material: child.material as THREE.Material, meshes: [] }).get(key)!;
+          bucket.meshes.push(child);
+        }
+        visit(child);
+      }
+    };
+    visit(partition);
+    inverse.copy(partition.matrixWorld).invert();
+    for (const { material, meshes } of buckets.values()) {
+      if (meshes.length < 2) continue;
+      const parts = meshes.map((mesh) => mesh.geometry.clone().applyMatrix4(
+        new THREE.Matrix4().multiplyMatrices(inverse, mesh.matrixWorld)));
+      const geometry = mergeGeometries(parts, false);
+      for (const part of parts) part.dispose();
+      if (!geometry) continue;
+      const merged = new THREE.Mesh(geometry, material);
+      merged.castShadow = false;
+      merged.receiveShadow = meshes.some((mesh) => mesh.receiveShadow);
+      merged.renderOrder = meshes[0].renderOrder;
+      partition.add(merged);
+      for (const mesh of meshes) {
+        mesh.removeFromParent();
+        replaced.push(mesh.geometry);
+      }
+    }
+  }
+  return replaced;
+}
+
+function mergeable(mesh: THREE.Mesh): boolean {
+  return !(mesh instanceof THREE.InstancedMesh) && !(mesh instanceof THREE.SkinnedMesh) &&
+    !Array.isArray(mesh.material) && mesh.children.length === 0 &&
+    !mesh.geometry.morphAttributes.position;
 }
