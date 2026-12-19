@@ -22,9 +22,15 @@ modes onto different vehicle and guideway behaviors.
   <img src="./docs/assets/seilbahn-stuttgart.png" alt="Stuttgart Seilbahn funicular" title="Stuttgart Seilbahn funicular" width="280">
   <img src="./docs/assets/sbahn-karlsruhe.png" alt="Karlsruhe S-Bahn (AVG)" title="Karlsruhe S-Bahn (AVG)" width="280">
 
-- **Hauptbahnhof (Arnulf-Klett-Platz) Stadtbahn station** — rebuilt with much higher quality and detail. More stations will follow.
+- **Improved Stadtbahn stations** — Hauptbahnhof (Arnulf-Klett-Platz), Killesberg, Rotebühlplatz (Stadtmitte), Charlottenplatz and Schlossplatz rebuilt with much higher quality and detail. More stations will follow.
 
   <img src="./docs/assets/hauptbahnhof-stadtbahn-station.png" alt="Stuttgart Hauptbahnhof (Arnulf-Klett-Platz) Stadtbahn station" title="Stuttgart Hauptbahnhof (Arnulf-Klett-Platz) Stadtbahn station" width="280">
+  <img src="./docs/assets/killesberg-stadtbahn-station.png" alt="Stuttgart Killesberg Stadtbahn station" title="Stuttgart Killesberg Stadtbahn station" width="280">
+  <img src="./docs/assets/rotebuehlplatz-stadtbahn-station.png" alt="Stuttgart Rotebühlplatz (Stadtmitte) Stadtbahn station" title="Stuttgart Rotebühlplatz (Stadtmitte) Stadtbahn station" width="280">
+
+- **Stuttgart heritage tram lines** — the oldtimer lines 21 and 23, served by historic SSB trams.
+
+  <img src="./docs/assets/heritage-tram-stuttgart.png" alt="Stuttgart heritage tram on line 23" title="Stuttgart heritage tram on line 23" width="280">
 
 There is also a [native desktop rewrite of this simulator (written in QtQuick/QML, QtQuick 3D and Rust)](https://github.com/ownerofglory/transport-simulator-native) (currenly only available on MacOS and only with Stuttgart data, work-in-progress).
 
