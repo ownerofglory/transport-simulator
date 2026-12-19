@@ -10,8 +10,9 @@ import { br430Asset } from './br430Model';
 import { ecitaroAsset } from './ecitaroModel';
 import { seilbahnAsset, zackeAsset } from './stuttgartMountainModels';
 import { citylinkAsset, mireoAsset } from './regionalTrainAssets';
+import { gt4Asset } from './gt4Model';
 
-const detailedModels = [dt812Asset, br430Asset, ecitaroAsset, zackeAsset, seilbahnAsset, citylinkAsset, mireoAsset];
+const detailedModels = [dt812Asset, br430Asset, ecitaroAsset, zackeAsset, seilbahnAsset, citylinkAsset, mireoAsset, gt4Asset];
 
 // Legacy route/city/mode still forwarded to the builders during migration (e.g. a
 // funicular reads route.controlPoints for its uphill orientation). Live callers

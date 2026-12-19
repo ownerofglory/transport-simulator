@@ -1,7 +1,8 @@
-import { mkdirSync, writeFileSync } from 'node:fs';
+import { existsSync, mkdirSync, readFileSync, writeFileSync } from 'node:fs';
 import { dirname, join } from 'node:path';
 import { spawn } from 'node:child_process';
 import { createInterface } from 'node:readline';
+import { isStuttgartOldtimerRoute } from './stuttgart-oldtimer-gtfs.mjs';
 
 const zipPath = process.argv[2] ?? 'data/raw/vvs-gtfs.zip';
 const outPath = process.argv[3] ?? 'public/data/vvs-stadtbahn-routes.json';
@@ -132,7 +133,10 @@ function decimate(points, maxPoints) {
 console.log(`Reading ${zipPath}`);
 
 const routes = new Map();
+const agencies = new Map();
+await readZipCsv('agency.txt', (row) => agencies.set(row.agency_id, row.agency_name));
 await readZipCsv('routes.txt', (r) => {
+  if (isStuttgartOldtimerRoute(r, agencies.get(r.agency_id))) return;
   const selection = routeSelections.find((candidate) =>
     candidate.routeType === r.route_type && candidate.line.test(r.route_short_name)
   );
@@ -311,6 +315,10 @@ for (const mode of modes) {
   });
 }
 
-writeFileSync(join(outDir, 'route-manifest.json'), `${JSON.stringify(manifest)}\n`);
-writeFileSync(join('data/generated', 'route-manifest.json'), `${JSON.stringify(manifest, null, 2)}\n`);
+for (const [dir, indent] of [[outDir, 0], ['data/generated', 2]]) {
+  const path = join(dir, 'route-manifest.json');
+  const existing = existsSync(path) ? JSON.parse(readFileSync(path, 'utf8')) : null;
+  const otherModes = existing?.modes?.filter(entry => !modes.includes(entry.mode)) ?? [];
+  writeFileSync(path, `${JSON.stringify({ ...manifest, modes: [...manifest.modes, ...otherModes] }, null, indent)}\n`);
+}
 console.log(`Wrote ${packages.length} route packages to ${outPath} and ${manifest.modes.length} mode feeds.`);

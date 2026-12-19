@@ -2,6 +2,7 @@ import { existsSync, mkdirSync, readFileSync, writeFileSync } from 'node:fs';
 import { dirname, join } from 'node:path';
 import { spawn } from 'node:child_process';
 import { createInterface } from 'node:readline';
+import { isStuttgartOldtimerRoute } from './stuttgart-oldtimer-gtfs.mjs';
 
 const cityId = process.argv[2];
 const zipPath = process.argv[3];
@@ -23,6 +24,23 @@ function stripKvvPlatformSuffix(name) {
 }
 
 const presets = {
+  stuttgart: {
+    generatedAt: new Date().toISOString(),
+    sourceUrl: 'https://www.nvbw.de/fileadmin/user_upload/service/open_data/fahrplandaten_mit_liniennetz/vvs.zip',
+    license: 'CC BY 4.0',
+    attribution: 'Contains VVS schedule and route data from NVBW / MobiData BW, licensed CC BY 4.0.',
+    publicPath: '/data',
+    modes: [{
+      mode: 'oldtimer',
+      file: 'routes-oldtimer.json',
+      speedLimitMps: 13.9,
+      maxPoints: 1400,
+      defaultAgency: 'Straßenbahnwelt Stuttgart',
+      defaultColor: '#a75d13',
+      useShapeDistances: true,
+      matchRoute: isStuttgartOldtimerRoute
+    }]
+  },
   ulm: {
     generatedAt: new Date().toISOString(),
     sourceUrl: 'https://www.nvbw.de/fileadmin/user_upload/service/open_data/fahrplandaten_mit_liniennetz/ding.zip',
@@ -282,6 +300,17 @@ function nearestShapeDistance(stop, shape, cumulative) {
   return best.distance;
 }
 
+function distanceFromShapeMeasure(measure, shape, cumulative) {
+  if (!Number.isFinite(measure) || measure < shape[0].measure || measure > shape.at(-1).measure) return;
+  for (let i = 1; i < shape.length; i++) {
+    const start = shape[i - 1].measure;
+    const end = shape[i].measure;
+    if (measure <= end && end > start) {
+      return cumulative[i - 1] + (cumulative[i] - cumulative[i - 1]) * (measure - start) / (end - start);
+    }
+  }
+}
+
 function decimate(points, maxPoints) {
   if (points.length <= maxPoints) return points;
   const result = [];
@@ -304,7 +333,7 @@ const routesByMode = new Map(preset.modes.map((mode) => [mode.mode, new Map()]))
 
 await readZipCsv('routes.txt', (route) => {
   for (const modeConfig of preset.modes) {
-    if (!modeConfig.matchRoute(route)) continue;
+    if (!modeConfig.matchRoute(route, agencies.get(route.agency_id))) continue;
     const shortName = modeConfig.lineLabel?.(route) || route.route_short_name || route.route_long_name || route.route_id;
     routesByMode.get(modeConfig.mode).set(route.route_id, {
       routeId: route.route_id,
@@ -371,7 +400,8 @@ await readZipCsv('stop_times.txt', (stopTime) => {
     stopId: stopTime.stop_id,
     sequence: Number(stopTime.stop_sequence),
     arrival: stopTime.arrival_time,
-    departure: stopTime.departure_time
+    departure: stopTime.departure_time,
+    measure: Number.parseFloat(stopTime.shape_dist_traveled)
   });
 });
 
@@ -391,7 +421,8 @@ await readZipCsv('shapes.txt', (shapePoint) => {
   shapes.get(shapePoint.shape_id).push({
     lat: Number(shapePoint.shape_pt_lat),
     lon: Number(shapePoint.shape_pt_lon),
-    sequence: Number(shapePoint.shape_pt_sequence)
+    sequence: Number(shapePoint.shape_pt_sequence),
+    measure: Number.parseFloat(shapePoint.shape_dist_traveled)
   });
 });
 
@@ -403,15 +434,18 @@ for (const trip of selectedTrips) {
   if (shape.length < 2 || rawStops.length < 2) continue;
 
   const cumulative = cumulativeDistances(shape);
+  const modeConfig = preset.modes.find((entry) => entry.mode === trip.mode);
+  const useShapeDistances = modeConfig?.useShapeDistances && shape.every((point, index) =>
+    Number.isFinite(point.measure) && (index === 0 || point.measure >= shape[index - 1].measure));
   const firstTime = secondsSinceMidnight(rawStops[0].departure || rawStops[0].arrival);
   const stations = rawStops
     .map((stopTime) => {
       const stop = stops.get(stopTime.stopId);
       if (!stop) return null;
-      const modeConfig = preset.modes.find((entry) => entry.mode === trip.mode);
       return {
         name: modeConfig?.stationLabel?.(stop.name) || stop.name,
-        distanceM: nearestShapeDistance(stop, shape, cumulative),
+        distanceM: (useShapeDistances ? distanceFromShapeMeasure(stopTime.measure, shape, cumulative) : undefined)
+          ?? nearestShapeDistance(stop, shape, cumulative),
         scheduledS: secondsSinceMidnight(stopTime.arrival || stopTime.departure) - firstTime,
         lat: stop.lat,
         lon: stop.lon
@@ -462,14 +496,13 @@ for (const modeConfig of preset.modes) {
 }
 
 const existingManifestPath = join(outDir, 'route-manifest.json');
-const existingManifest = existsSync(existingManifestPath)
-  ? JSON.parse(readFileSync(existingManifestPath, 'utf8'))
-  : null;
+const existingManifestJson = existsSync(existingManifestPath) ? readFileSync(existingManifestPath, 'utf8') : '';
+const existingManifest = existingManifestJson ? JSON.parse(existingManifestJson) : null;
 const generatedModes = preset.modes.map((modeConfig) => {
   const routes = routePackagesByMode.get(modeConfig.mode) ?? [];
   return {
     mode: modeConfig.mode,
-    file: `/data/${cityId}/${modeConfig.file}`,
+      file: `${preset.publicPath ?? `/data/${cityId}`}/${modeConfig.file}`,
     routeCount: routes.length,
     lines: Array.from(new Set(routes.map((route) => route.line))).sort((a, b) => a.localeCompare(b, 'de', { numeric: true }))
   };
@@ -483,10 +516,11 @@ const manifest = {
   sourceUrl: preset.sourceUrl,
   license: preset.license,
   attribution: preset.attribution,
+  ...(preset.publicPath && existingManifest),
   modes: [...preservedModes, ...generatedModes]
 };
 
-writeFileSync(join(outDir, 'route-manifest.json'), `${JSON.stringify(manifest)}\n`);
+writeFileSync(existingManifestPath, `${JSON.stringify(manifest, null, existingManifestJson.startsWith('{\n') ? 2 : 0)}\n`);
 
 function round(value) {
   return Math.round(value * 1000) / 1000;

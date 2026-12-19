@@ -683,6 +683,15 @@
       "lines": [
         "20"
       ]
+    },
+    {
+      "mode": "oldtimer",
+      "file": "/data/routes-oldtimer.json",
+      "routeCount": 3,
+      "lines": [
+        "21",
+        "23"
+      ]
     }
   ]
 }

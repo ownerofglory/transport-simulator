@@ -53,7 +53,7 @@ for (const route of feed.routes) {
 
   // Include all guided rail and metro modes so tunnel/bridge detection and
   // depth profiling run for metro, tram, and regional rail routes too.
-  const followsRails = ['stadtbahn', 's-bahn', 'metro', 'rail', 'tram', 'skytrain'].includes(route.transportMode ?? '');
+  const followsRails = ['stadtbahn', 's-bahn', 'metro', 'rail', 'tram', 'skytrain', 'oldtimer'].includes(route.transportMode ?? '');
   // SkyTrain runs on a viaduct wherever it is not in a bored tunnel, so its
   // elevated sections sit a full guideway height above the street rather than
   // the ~1.5 m of a conventional rail bridge deck.

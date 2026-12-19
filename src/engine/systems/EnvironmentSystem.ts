@@ -67,7 +67,8 @@ export class EnvironmentSystem implements EngineSystem {
     if (osmEnabled) {
       const stuttgartScenery = this.ctx.city?.id === 'stuttgart'
         && (this.ctx.route.transportMode === 'stadtbahn' || this.ctx.route.transportMode === 's-bahn'
-          || this.ctx.route.transportMode === 'zacke' || this.ctx.route.transportMode === 'bus');
+          || this.ctx.route.transportMode === 'zacke' || this.ctx.route.transportMode === 'bus'
+          || this.ctx.route.transportMode === 'oldtimer');
       const trackFootprints = stuttgartScenery && this.ctx.route.transportMode !== 'bus'
         ? new TrackFootprintIndex(layerContext.curve, this.ctx.route) : undefined;
       this.osmScene = new OsmSceneStreamer(

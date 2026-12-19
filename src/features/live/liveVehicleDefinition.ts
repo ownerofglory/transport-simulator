@@ -32,9 +32,12 @@ function liveModeToKind(mode: LiveMode | undefined): VehicleKind {
  * simulator; only when no city is available does it fall back to per-kind defaults.
  */
 export function resolveLiveVehicleDefinition(vehicle: LiveVehicle, city: CityDefinition | undefined): VehicleDefinition {
-  const kind = stuttgartMountainRailway(vehicle, city) ?? liveModeToKind(vehicle.mode);
+  // Identify heritage runs by their feed IDs even when the realtime feed marks them as buses.
+  const heritageMode = city?.id === 'stuttgart' && /^de:vvs:6202[13]_:$/.test(vehicle.routeId ?? '')
+    ? city.transportModes.find(mode => mode.id === 'oldtimer') : undefined;
+  const kind = heritageMode?.vehicleKind ?? stuttgartMountainRailway(vehicle, city) ?? liveModeToKind(vehicle.mode);
   const preferredMode = vehicle.mode === 'light-rail' ? 'stadtbahn' : vehicle.mode;
-  const mode = city?.transportModes.find(m => m.id === preferredMode && m.vehicleKind === kind)
+  const mode = heritageMode ?? city?.transportModes.find(m => m.id === preferredMode && m.vehicleKind === kind)
     ?? city?.transportModes.find(m => m.vehicleKind === kind);
   const line = vehicle.line ?? '';
   const regionalFallback = city?.id === 'stuttgart' && vehicle.mode === 'rail' &&

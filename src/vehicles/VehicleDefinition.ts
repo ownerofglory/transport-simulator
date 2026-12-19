@@ -6,6 +6,7 @@ import { isBusLineArticulated } from './blueprint/bus/buildBusFromBlueprint';
 import { defaultBusBlueprint } from './blueprint/bus/defaultBusBlueprint';
 
 export const BW_MIREO_DESIGN_ID = 'bwegt-mireo-br463';
+export const SSB_GT4_DESIGN_ID = 'ssb-gt4-401';
 
 // The single description of *which* vehicle to build and how to label it, shared by
 // the simulator and live follow. Both resolve to an equivalent definition for the

@@ -4,6 +4,7 @@ import { createStuttgartLandmarks } from '../landmarks';
 import { routePackages, type RouteFeedManifest } from '../route';
 import type { TransportModeDefinition } from '../domain/transport';
 import type { CityDefinition, MappedSceneryModel } from './types';
+import { SSB_GT4_DESIGN_ID } from '../vehicles/VehicleDefinition';
 
 const stuttgartTransportModes: TransportModeDefinition[] = [
   {
@@ -61,6 +62,18 @@ const stuttgartTransportModes: TransportModeDefinition[] = [
     // steeply tilted, stepped funicular body instead of floating outside it.
     interiorCameraProfile: 'tram',
     lineAccentColor: '#ffd800'
+  },
+  {
+    id: 'oldtimer',
+    label: 'Oltimer',
+    available: true,
+    vehicleFamily: 'SSB GT4',
+    vehicleKind: 'stadtbahn',
+    vehicleDesignId: SSB_GT4_DESIGN_ID,
+    guidewayKind: 'stadtbahn',
+    railGaugeM: 1,
+    interiorCameraProfile: 'tram',
+    lineAccentColor: '#f6b906'
   }
 ];
 
@@ -100,7 +113,8 @@ export const stuttgartCity: CityDefinition = {
     bus: '43',
     's-bahn': 'S1',
     zacke: '10',
-    seilbahn: '20'
+    seilbahn: '20',
+    oldtimer: '23'
   },
   corridorAsset: route => ({
     url: route.line === 'U7' ? '/data/scenery/u7.json.gz' : '/data/scenery/u15.json.gz',
@@ -136,7 +150,7 @@ export const stuttgartCity: CityDefinition = {
   }] satisfies MappedSceneryModel[]).filter(model => route.line === 'U12' || model.key !== 'budapesterHotel') : [],
   sceneryBuildingModels: (route, lat, lon, height = 0) => {
     if (route.transportMode !== 'stadtbahn' && route.transportMode !== 's-bahn'
-      && route.transportMode !== 'zacke' && route.transportMode !== 'bus') return;
+      && route.transportMode !== 'zacke' && route.transportMode !== 'bus' && route.transportMode !== 'oldtimer') return;
     const distanceTo = (aLat: number, aLon: number, bLat: number, bLon: number) => {
       const x = (lon - aLon) * 73360, y = (lat - aLat) * 111320;
       const dx = (bLon - aLon) * 73360, dy = (bLat - aLat) * 111320;

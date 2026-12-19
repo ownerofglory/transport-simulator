@@ -490,7 +490,7 @@ export class TransitWorld {
   }
 
   private get railGaugeM(): number {
-    return this.guidewayKind === 's-bahn' ? 1.435 : TRACK_GAUGE_M;
+    return this.modeDefinition?.railGaugeM ?? (this.guidewayKind === 's-bahn' ? 1.435 : TRACK_GAUGE_M);
   }
 
   /**

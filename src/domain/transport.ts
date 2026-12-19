@@ -10,6 +10,7 @@ export const KNOWN_TRANSPORT_MODES = [
   's-bahn',
   'zacke',
   'seilbahn',
+  'oldtimer',
   'ferry',
   'rail',
   'trolleybus',
@@ -43,6 +44,7 @@ export type TransportModeDefinition = {
   guidewayKind: GuidewayKind;
   interiorCameraProfile: InteriorCameraProfile;
   simulatedOpposingTraffic?: boolean;
+  railGaugeM?: number;
   passengerOffsetM?: number; // route-forward offset for fallback passenger camera placement
   lineAccentColor?: string; // CSS/canvas color used for vehicle displays and route accents
   vehicleDesignId?: string; // optional explicit vehicle registry id, overrides vehicleFamily/vehicleKind resolution
