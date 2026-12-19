@@ -1,3 +1,4 @@
+import { charlottenplatzProfile } from '../world/stations/styles/vvs/charlottenplatzProfile';
 import { betweenStops } from '../world/scenery/detailSection';
 import { createStuttgartLandmarks } from '../landmarks';
 import { routePackages, type RouteFeedManifest } from '../route';
@@ -105,6 +106,7 @@ export const stuttgartCity: CityDefinition = {
     url: route.line === 'U7' ? '/data/scenery/u7.json.gz' : '/data/scenery/u15.json.gz',
     attribution: 'DGM1 / LoD2 bearbeitet. Datenquelle: LGL, www.lgl-bw.de, dl-de/by-2-0. Gleise und Straßen © OpenStreetMap contributors (ODbL).'
   }),
+  routeProfile: charlottenplatzProfile,
   detailSection: route => {
     if (route.line === 'U15') return betweenStops(route, 'Olgaeck', 'Stelle');
     if (route.line === 'U7') {

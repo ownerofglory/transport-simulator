@@ -137,6 +137,7 @@ function mergeCityEntry(entry: CityCatalogEntry): CityDefinition {
       noticeNetworkName: entry.name,
       freeRideNotice: 'Free non-commercial simulator.',
       transportModes: stuttgartCity.transportModes,
+      routeProfile: undefined,
       detailSection: undefined,
       sceneryBuildingModels: undefined,
       mappedSceneryModels: undefined,

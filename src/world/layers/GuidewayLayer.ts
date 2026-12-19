@@ -1,3 +1,4 @@
+import { charlottenplatzHallExtents } from '../stations/styles/vvs/charlottenplatzLayout';
 import { buildOverheadLines } from '../scenery/OverheadLines';
 import { buildStreetSection } from '../scenery/StreetSection';
 import { APPROACH_M, type DetailSection } from '../scenery/detailSection';
@@ -377,7 +378,8 @@ export class GuidewayLayer {
         // actually built: a stop the route keeps on the surface, even one just
         // outside the bore mouth, takes the plain extent.
         const styleId = this.ctx.stationIsUnderground(t) ? this.ctx.stationStyleId : undefined;
-        const extents = schlossplatzHallExtents(this.ctx.route, station.name, styleId);
+        const extents = schlossplatzHallExtents(this.ctx.route, station.name, styleId)
+          ?? charlottenplatzHallExtents(this.ctx.route, station.name, styleId);
         const halfM = undergroundHallHalfLengthM(this.ctx.guidewayKind, station.name, styleId);
         return {
           startT: t + ((extents?.startM ?? -halfM) + 3) / routeLengthM,

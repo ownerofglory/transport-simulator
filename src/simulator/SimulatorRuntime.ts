@@ -162,8 +162,9 @@ export class SimulatorRuntime implements SimulatorCommands {
     const section = session.city.detailSection?.(session.route);
     const survey = session.survey && new CorridorSurvey(session.survey, session.route);
     const base = createRouteCurve(session.route);
-    const curve = survey && section ? survey.align(base, session.route, section) : base;
+    const aligned = survey && section ? survey.align(base, session.route, section) : base;
     const route = session.route;
+    const curve = session.city.routeProfile?.(route, aligned) ?? aligned;
     // Keep visual tunnel transitions and station halls aligned with the mapped bore.
     const visualRoute = survey?.tunnels.length ? {
       ...route,
@@ -177,7 +178,7 @@ export class SimulatorRuntime implements SimulatorCommands {
       session.city,
       resolveTransportModeDefinition(routeMode(session.route), session.city.transportModes),
       session.startStationIndex,
-      curve !== base ? survey : undefined
+      aligned !== base ? survey : undefined
     );
     this.world.mount(this.container);
     this.engine = new TransitEngine(this.world.scene, this.world.camera, this.world.renderer);

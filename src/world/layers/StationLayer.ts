@@ -11,6 +11,8 @@ import { HAUPTBAHNHOF_STYLE, hauptbahnhofTrack, isHauptbahnhofStadtbahn } from '
 import { conformHauptbahnhofToRoute, loadHauptbahnhofModel } from '../stations/styles/vvs/hauptbahnhofModel';
 import { schlossplatzTrack } from '../stations/styles/vvs/schlossplatzLayout';
 import { conformSchlossplatzToRoute, loadSchlossplatzModel } from '../stations/styles/vvs/schlossplatzModel';
+import { charlottenplatzLevel, charlottenplatzTrack } from '../stations/styles/vvs/charlottenplatzLayout';
+import { conformCharlottenplatzToRoute, loadCharlottenplatzModel } from '../stations/styles/vvs/charlottenplatzModel';
 import { disposeStationModel } from '../stations/StationModelGeometry';
 
 /** Builds platforms, canopies, signage, and stops for every guideway type. */
@@ -75,6 +77,10 @@ export class StationLayer {
           const track = hauptbahnhofTrack(this.ctx.route);
           if (track) this.installModel(loadHauptbahnhofModel(), fallback.root,
             model => conformHauptbahnhofToRoute(model, this.ctx, placement, track));
+        } else if (station.name === 'Charlottenplatz') {
+          const track = charlottenplatzTrack(this.ctx.route);
+          if (track) this.installModel(loadCharlottenplatzModel(charlottenplatzLevel(track)), fallback.root,
+            model => conformCharlottenplatzToRoute(model, this.ctx, placement, track));
         } else if (station.name === 'Schlossplatz') {
           const track = schlossplatzTrack(this.ctx.route);
           if (track) this.installModel(loadSchlossplatzModel(), fallback.root,

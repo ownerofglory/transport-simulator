@@ -13,6 +13,7 @@ import { LiveTunnelIndex } from './LiveTunnelIndex';
 import { LiveTunnelLayer } from './LiveTunnelLayer';
 import { LiveTrackLayer } from './LiveTrackLayer';
 import { LiveHauptbahnhof } from './LiveHauptbahnhof';
+import { LiveCharlottenplatz } from './LiveCharlottenplatz';
 import { LiveSchlossplatz } from './LiveSchlossplatz';
 import type { LiveStationModel } from './LiveStationModel';
 import { LiveTrackMotion } from './LiveTrackMotion';
@@ -255,7 +256,9 @@ export class Live3DScene {
     const groundHeight = (x: number, z: number) => this.terrain.heightAt(x, z);
     if (opts.city?.id === 'stuttgart') {
       this.stationModels.push(new LiveHauptbahnhof(this.projection, groundHeight),
-        new LiveSchlossplatz(this.projection, groundHeight));
+        new LiveSchlossplatz(this.projection, groundHeight),
+        new LiveCharlottenplatz(this.projection, groundHeight, 'upper'),
+        new LiveCharlottenplatz(this.projection, groundHeight, 'lower'));
       for (const station of this.stationModels) this.scene.add(station.root);
     }
     this.tunnels = new LiveTunnelLayer(this.projection, this.tunnelIndex, groundHeight, this.stationModels);

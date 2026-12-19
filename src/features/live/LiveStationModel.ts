@@ -9,6 +9,8 @@ type Options = {
   center: LatLon;
   heading: number;
   railTopM: number;
+  depthOffsetM?: number;
+  depthBlendM?: number;
   hall: Span;
   rails?: Span;
   lateralAt?: (along: number) => number;
@@ -57,7 +59,7 @@ export class LiveStationModel {
     if (terrainRevision !== this.terrainRevision) {
       this.terrainRevision = terrainRevision;
       this.referenceHeight = this.terrainHeight(this.center.x, this.center.z);
-      this.root.position.y = this.referenceHeight - FOLLOW_RAIL_DEPTH_M - this.options.railTopM;
+      this.root.position.y = this.referenceHeight - FOLLOW_RAIL_DEPTH_M - this.options.railTopM - (this.options.depthOffsetM ?? 0);
     }
     if (!near || !underground || this.requested) return;
     this.requested = true;
@@ -93,13 +95,15 @@ export class LiveStationModel {
 
   affects(x: number, z: number, route: StationRoute): boolean {
     return Math.abs(this.lateral(x, z)) < APPROACH_WIDTH_M &&
-      this.weight(this.along(x, z)) > 0 && this.handles(route);
+      this.weight(this.along(x, z), this.options.depthBlendM) > 0 && this.handles(route);
   }
 
   referenceGroundAt(x: number, z: number, route: StationRoute | null): number {
     const ground = this.terrainHeight(x, z);
     if (!route || !this.affects(x, z, route)) return ground;
-    return THREE.MathUtils.lerp(ground, this.referenceHeight, this.weight(this.along(x, z)));
+    const along = this.along(x, z);
+    return THREE.MathUtils.lerp(ground, this.referenceHeight, this.weight(along)) -
+      (this.options.depthOffsetM ?? 0) * this.weight(along, this.options.depthBlendM);
   }
 
   cut(points: THREE.Vector3[], route: StationRoute, layer: 'bore' | 'rails'): THREE.Vector3[][] {
@@ -156,8 +160,8 @@ export class LiveStationModel {
     return (x - this.center.x) * this.forwardZ - (z - this.center.z) * this.forwardX;
   }
 
-  private weight(along: number): number {
+  private weight(along: number, blendM = ROUTE_BLEND_M): number {
     const { startM, endM } = this.options.rails ?? this.options.hall;
-    return 1 - THREE.MathUtils.smoothstep(Math.max(startM - along, along - endM), 0, ROUTE_BLEND_M);
+    return 1 - THREE.MathUtils.smoothstep(Math.max(startM - along, along - endM), 0, blendM);
   }
 }
