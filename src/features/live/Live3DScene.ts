@@ -12,6 +12,8 @@ import { daylightAt } from './liveDaylight';
 import { LiveTunnelIndex } from './LiveTunnelIndex';
 import { LiveTunnelLayer } from './LiveTunnelLayer';
 import { LiveTrackLayer } from './LiveTrackLayer';
+import { hauptbahnhofTrack } from '../../world/stations/styles/vvs/hauptbahnhofLayout';
+import { LiveHauptbahnhof } from './LiveHauptbahnhof';
 import { LiveTrackMotion } from './LiveTrackMotion';
 import { ALL_LIVE_MODES, modeColor, type LiveMode } from './liveTypes';
 import type { BBox } from './viewport';
@@ -107,6 +109,7 @@ export class Live3DScene {
   // camera input cancels it so the user is never fighting the animation.
   private flight: CameraFlight | null = null;
   private readonly tunnels: LiveTunnelLayer;
+  private readonly hauptbahnhof?: LiveHauptbahnhof;
   private readonly tracks: LiveTrackLayer;
   // Snaps matched rail vehicles onto their route and moves them along it.
   private readonly trackMotion: LiveTrackMotion;
@@ -248,11 +251,16 @@ export class Live3DScene {
     }
 
     this.models = new LiveVehicleModels(this.scene, this.projection, opts.city);
-    this.tunnels = new LiveTunnelLayer(this.projection, this.tunnelIndex, (x, z) => this.terrain.heightAt(x, z));
+    const groundHeight = (x: number, z: number) => this.terrain.heightAt(x, z);
+    if (opts.city?.id === 'stuttgart') {
+      this.hauptbahnhof = new LiveHauptbahnhof(this.projection, groundHeight);
+      this.scene.add(this.hauptbahnhof.root);
+    }
+    this.tunnels = new LiveTunnelLayer(this.projection, this.tunnelIndex, groundHeight, this.hauptbahnhof);
     this.scene.add(this.tunnels.group);
-    this.tracks = new LiveTrackLayer(this.projection, this.tunnelIndex, (x, z) => this.terrain.heightAt(x, z));
+    this.tracks = new LiveTrackLayer(this.projection, this.tunnelIndex, groundHeight, this.hauptbahnhof);
     this.scene.add(this.tracks.group, this.tracks.tunnelGroup);
-    this.trackMotion = new LiveTrackMotion(this.projection, this.tunnelIndex);
+    this.trackMotion = new LiveTrackMotion(this.projection, this.tunnelIndex, this.hauptbahnhof);
     this.scene.add(this.stationMarker.group);
 
     this.attachControls();
@@ -273,6 +281,7 @@ export class Live3DScene {
     this.models.dispose();
     this.stationMarker.dispose();
     this.tunnels.dispose();
+    this.hauptbahnhof?.dispose();
     this.tracks.dispose();
     this.streamer.dispose();
     for (const mesh of this.meshes.values()) {
@@ -303,10 +312,9 @@ export class Live3DScene {
   }
 
   /** Alignment of the followed vehicle, so its tunnel is the detailed one. */
-  private followedRouteId(): string | null {
-    if (!this.followRunId) return null;
-    const vehicle = this.opts.store.get(this.followRunId);
-    return vehicle ? this.tunnelIndex.routeFor(vehicle)?.id ?? null : null;
+  private followedRoute() {
+    const vehicle = this.followRunId ? this.opts.store.get(this.followRunId) : undefined;
+    return vehicle ? this.tunnelIndex.routeFor(vehicle) : null;
   }
 
   /** Drives sun/sky/fog from the real local hour (concept §2.5). */
@@ -400,10 +408,13 @@ export class Live3DScene {
     const vehicles = this.opts.store.list();
     // Snap matched rail vehicles onto their route before anything reads positions.
     this.trackMotion.tick(vehicles, dt);
+    const followRoute = this.followedRoute();
+    this.hauptbahnhof?.update(this.target, this.underground && !!followRoute && !!hauptbahnhofTrack(followRoute),
+      this.terrain.revision);
     this.tunnels.update(vehicles, this.terrain.revision, {
       altitudeM: this.altitudeM,
       focus: this.target,
-      followRouteId: this.followedRouteId()
+      followRouteId: followRoute?.id ?? null
     });
     this.tracks.update(vehicles, this.altitudeM, this.terrain.revision, this.target);
     // Near vehicles get full models; the rest fall back to instanced blocks.
@@ -412,7 +423,7 @@ export class Live3DScene {
       this.target,
       this.altitudeM,
       (vehicle) => this.tunnelIndex.isInTunnel(vehicle),
-      (x, z) => this.terrain.heightAt(x, z),
+      (x, z, vehicle) => vehicle ? this.vehicleGroundHeight(x, z, vehicle) : this.terrain.heightAt(x, z),
       (vehicle) => this.resolveWorld(vehicle),
       this.camera.position,
       (runId, offsetM) => this.trackMotion.offsetPoseOf(runId, offsetM),
@@ -501,6 +512,13 @@ export class Live3DScene {
     const ll = snapped ?? v.render;
     const p = this.projection.project(ll.lat, ll.lon);
     return { x: p.x, z: p.z, bearing: snapped ? snapped.bearing : v.bearing };
+  }
+
+  private vehicleGroundHeight(x: number, z: number, vehicle: TrackedVehicle): number {
+    if (this.hauptbahnhof && this.tunnelIndex.isInTunnel(vehicle)) {
+      return this.hauptbahnhof.referenceGroundAt(x, z, this.tunnelIndex.routeFor(vehicle));
+    }
+    return this.terrain.heightAt(x, z);
   }
 
   private placeInstance(mesh: THREE.InstancedMesh, index: number, v: TrackedVehicle): void {
@@ -796,7 +814,7 @@ export class Live3DScene {
     const px = this.followTarget.x;
     const pz = this.followTarget.z;
     const underground = this.tunnelIndex.isInTunnel(vehicle);
-    const baseY = this.terrain.heightAt(px, pz) + followBaseOffset(underground);
+    const baseY = this.vehicleGroundHeight(px, pz, vehicle) + followBaseOffset(underground);
     const position = this._followPos.set(px, baseY, pz);
     // Track-forward unit vector from bearing (model forward = (-sinβ, 0, cosβ)).
     const beta = w.bearing * DEG;

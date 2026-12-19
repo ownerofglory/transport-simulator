@@ -71,7 +71,7 @@ export class LiveVehicleModels {
     target: THREE.Vector3,
     altitudeM: number,
     isInTunnel: (vehicle: TrackedVehicle) => boolean,
-    groundHeightAt: (x: number, z: number) => number,
+    groundHeightAt: (x: number, z: number, vehicle?: TrackedVehicle) => number,
     resolveWorld: (vehicle: TrackedVehicle) => { x: number; z: number; bearing: number },
     cameraPos: THREE.Vector3,
     offsetPose: OffsetPose,
@@ -179,11 +179,11 @@ export class LiveVehicleModels {
   private placeVehicle(
     group: THREE.Group,
     hit: NearHit,
-    groundHeightAt: (x: number, z: number) => number,
+    groundHeightAt: (x: number, z: number, vehicle?: TrackedVehicle) => number,
     offsetPose: OffsetPose,
     yOff: number
   ): void {
-    const rootY = groundHeightAt(hit.x, hit.z) + yOff;
+    const rootY = groundHeightAt(hit.x, hit.z, hit.v) + yOff;
     group.position.set(hit.x, rootY, hit.z);
     group.rotation.set(0, -hit.bearing * DEG, 0); // yaw keeps group.quaternion in sync
 

@@ -1,6 +1,7 @@
 import type { Projection } from './liveProjection';
 import type { TrackedVehicle } from './LiveVehicleStore';
-import type { LiveTunnelIndex } from './LiveTunnelIndex';
+import type { LiveTunnelIndex, TunnelRoute } from './LiveTunnelIndex';
+import type { LiveHauptbahnhof } from './LiveHauptbahnhof';
 import { buildSmoothTrackXZ } from './liveTrackGeometry';
 
 // Along-track motion for matched rail vehicles (concept §7 "along-track dead
@@ -39,7 +40,8 @@ export class LiveTrackMotion {
 
   constructor(
     private readonly projection: Projection,
-    private readonly index: LiveTunnelIndex
+    private readonly index: LiveTunnelIndex,
+    private readonly station?: LiveHauptbahnhof
   ) {}
 
   /** Advances every matched vehicle along its route; call once per frame. */
@@ -48,7 +50,7 @@ export class LiveTrackMotion {
     for (const v of vehicles) {
       const route = this.index.routeFor(v);
       if (!route?.geoPoints || route.geoPoints.length < 2) continue;
-      const geom = this.geomFor(route.id, route.geoPoints);
+      const geom = this.geomFor(route, route.geoPoints);
       const resolved = this.advance(v, geom, dtSec);
       if (resolved) {
         this.out.set(v.runId, resolved);
@@ -128,13 +130,14 @@ export class LiveTrackMotion {
     return this.pointAt(geom, st.s, st.dir);
   }
 
-  private geomFor(id: string, geoPoints: [number, number][]): Geom {
-    const cached = this.geoms.get(id);
+  private geomFor(route: TunnelRoute, geoPoints: [number, number][]): Geom {
+    const cached = this.geoms.get(route.id);
     if (cached) return cached;
     // Smooth + resample the raw GTFS shape to the same centerline the rails use, so
     // the vehicle glides along curves instead of stepping between straight segments.
     const projected = geoPoints.map(([lat, lon]) => this.projection.project(lat, lon));
     const points = buildSmoothTrackXZ(projected);
+    this.station?.conform(points, route);
     const n = points.length;
     const xs = new Float64Array(n);
     const zs = new Float64Array(n);
@@ -145,7 +148,7 @@ export class LiveTrackMotion {
       if (i > 0) cum[i] = cum[i - 1] + Math.hypot(xs[i] - xs[i - 1], zs[i] - zs[i - 1]);
     }
     const geom: Geom = { xs, zs, cum, total: cum[n - 1] };
-    this.geoms.set(id, geom);
+    this.geoms.set(route.id, geom);
     return geom;
   }
 

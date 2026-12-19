@@ -1,9 +1,11 @@
 import * as THREE from 'three';
 import type { Projection } from './liveProjection';
 import type { TrackedVehicle } from './LiveVehicleStore';
-import type { LiveTunnelIndex } from './LiveTunnelIndex';
+import type { LiveTunnelIndex, TunnelRoute } from './LiveTunnelIndex';
 import { resampleTrackXZ, smoothTrackXZ } from './liveTrackGeometry';
 import { TrackOccupancy } from './liveOccupancy';
+import type { LiveHauptbahnhof } from './LiveHauptbahnhof';
+import { HAUPTBAHNHOF_HALF_LENGTH_M } from '../../world/stations/styles/vvs/hauptbahnhofLayout';
 import { TUNNEL_DEPTH_M } from './LiveTunnelLayer';
 
 // Running rails for the live rail network (Stadtbahn / S-Bahn / rail), so vehicles
@@ -35,8 +37,6 @@ const DEDUP = {
   coverRatio: 0.6
 };
 
-type Route = { id: string; geoPoints?: [number, number][]; tunnelMask?: boolean[] };
-
 export class LiveTrackLayer {
   readonly group = new THREE.Group();
   readonly tunnelGroup = new THREE.Group();
@@ -46,9 +46,10 @@ export class LiveTrackLayer {
   private readonly occupancy = new TrackOccupancy(DEDUP);
   private readonly tunnelOccupancy = new TrackOccupancy(DEDUP);
   private terrainRevision = -1;
+  private stationReady = false;
   private vehicleSignature = -1;
   private queuedIndexVersion = -1;
-  private pending: Route[] = [];
+  private pending: TunnelRoute[] = [];
   private pendingIndex = 0;
   private builtFocus: THREE.Vector3 | null = null;
   private readonly railMaterial = new THREE.MeshStandardMaterial({ color: 0x8a9095, metalness: 0.7, roughness: 0.3 });
@@ -57,7 +58,8 @@ export class LiveTrackLayer {
   constructor(
     private readonly projection: Projection,
     private readonly index: LiveTunnelIndex,
-    private readonly groundHeightAt: (x: number, z: number) => number
+    private readonly groundHeightAt: (x: number, z: number) => number,
+    private readonly station?: LiveHauptbahnhof
   ) {
     this.group.name = 'Live overground rails';
     this.tunnelGroup.name = 'Live tunnel rails';
@@ -78,7 +80,8 @@ export class LiveTrackLayer {
     // Rails bake in ground height, so skip the flat placeholder and rebuild once
     // the terrain resolves or recenters.
     if (terrainRevision === 0) return;
-    if (terrainRevision !== this.terrainRevision) {
+    if (terrainRevision !== this.terrainRevision || !!this.station?.ready !== this.stationReady) {
+      this.stationReady = !!this.station?.ready;
       this.terrainRevision = terrainRevision;
       this.clear();
     }
@@ -89,9 +92,9 @@ export class LiveTrackLayer {
 
     const signature = hashRunIds(vehicles);
     if (signature !== this.vehicleSignature || this.index.version !== this.queuedIndexVersion) {
-      const routes = new Map<string, Route>();
+      const routes = new Map<string, TunnelRoute>();
       for (const vehicle of vehicles) {
-        const route = this.index.routeFor(vehicle) as Route | null;
+        const route = this.index.routeFor(vehicle);
         if (route?.geoPoints && route.geoPoints.length >= 2 && !this.built.has(route.id)) {
           routes.set(route.id, route);
         }
@@ -119,7 +122,7 @@ export class LiveTrackLayer {
     this.tunnelGroup.removeFromParent();
   }
 
-  private buildRoute(route: Route, focus?: THREE.Vector3): void {
+  private buildRoute(route: TunnelRoute, focus?: THREE.Vector3): void {
     const geo = route.geoPoints!;
     const mask = route.tunnelMask ?? [];
     // Project + smooth the whole route once. Smoothing preserves the point count,
@@ -138,8 +141,16 @@ export class LiveTrackLayer {
         // the motion path, then bake rail height from the terrain.
         const centers = resampleTrackXZ(smoothed.slice(spanStart, spanEnd + 1));
         if (centers.length < 2) continue;
-        for (const c of centers) c.y = this.groundHeightAt(c.x, c.z) + yOffset;
-        for (const run of occupancy.claimRuns(centers)) this.buildRun(run, target);
+        if (inTunnel) this.station?.conform(centers, route);
+        for (const c of centers) {
+          const ground = inTunnel && this.station
+            ? this.station.referenceGroundAt(c.x, c.z, route) : this.groundHeightAt(c.x, c.z);
+          c.y = ground + yOffset;
+        }
+        const spans = inTunnel ? this.station?.cut(centers, route, HAUPTBAHNHOF_HALF_LENGTH_M) : undefined;
+        for (const span of spans ?? [centers]) {
+          for (const run of occupancy.claimRuns(span)) this.buildRun(run, target);
+        }
       }
     }
   }

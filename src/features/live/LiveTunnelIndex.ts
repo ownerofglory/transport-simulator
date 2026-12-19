@@ -1,8 +1,9 @@
 import type { DemoRoute, GtfsRouteFeed } from '../../route';
 import { haversineM } from './interpolation';
 import type { TrackedVehicle } from './LiveVehicleStore';
+import { HAUPTBAHNHOF_CENTER, hauptbahnhofTrack } from '../../world/stations/styles/vvs/hauptbahnhofLayout';
 
-type TunnelRoute = Pick<DemoRoute, 'id' | 'line' | 'routeId' | 'shapeId' | 'geoPoints' | 'tunnelMask'>;
+export type TunnelRoute = Pick<DemoRoute, 'id' | 'line' | 'routeId' | 'shapeId' | 'geoPoints' | 'tunnelMask' | 'stations'>;
 
 type CachedMatch = {
   lat: number;
@@ -71,7 +72,8 @@ export class LiveTunnelIndex {
 
     const hit = this.matchRoute(vehicle, cached);
     const route = hit?.route ?? null;
-    const inTunnel = hit ? this.pointIsInTunnel(hit.route, hit.pointIndex) : false;
+    const inTunnel = hit ? this.pointIsInTunnel(hit.route, hit.pointIndex)
+      || (haversineM(HAUPTBAHNHOF_CENTER, vehicle.render) < 70 && !!hauptbahnhofTrack(hit.route)) : false;
     this.matches.set(vehicle.runId, {
       lat: vehicle.render.lat,
       lon: vehicle.render.lon,

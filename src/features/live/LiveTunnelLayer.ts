@@ -1,10 +1,12 @@
 import * as THREE from 'three';
-import { smoothTrackXZ } from './liveTrackGeometry';
+import { resampleTrackXZ, smoothTrackXZ } from './liveTrackGeometry';
 import { buildTunnelBore, createTunnelMaterials, type TunnelMaterials } from '../../world/tunnels/tunnelSection';
 import { TrackOccupancy } from './liveOccupancy';
 import type { Projection } from './liveProjection';
 import type { TrackedVehicle } from './LiveVehicleStore';
-import { LiveTunnelIndex } from './LiveTunnelIndex';
+import type { LiveHauptbahnhof } from './LiveHauptbahnhof';
+import { hauptbahnhofTrack } from '../../world/stations/styles/vvs/hauptbahnhofLayout';
+import { LiveTunnelIndex, type TunnelRoute } from './LiveTunnelIndex';
 
 const TUNNEL_DEPTH_M = 5;
 
@@ -60,9 +62,8 @@ const QUEUE_FOCUS_STEP_M = 300;
 // work across frames instead of turning the first low-altitude frame into a stall.
 const RANGE_BUILD_BUDGET = 1;
 
-type Route = { id: string; geoPoints?: [number, number][]; tunnelMask?: boolean[] };
 type TunnelTask = {
-  route: Route;
+  route: TunnelRoute;
   start: number;
   end: number;
   detail: 'full' | 'shell';
@@ -84,6 +85,7 @@ export class LiveTunnelLayer {
   // Stretches already lined, so a shared corridor is drawn once.
   private readonly occupancy = new TrackOccupancy(DEDUP);
   private terrainRevision = -1;
+  private stationReady = false;
   private followRouteId: string | null = null;
   // Where the current set of bores was built around, so panning across the city
   // cannot accumulate every tunnel it ever passed.
@@ -99,7 +101,8 @@ export class LiveTunnelLayer {
   constructor(
     private readonly projection: Projection,
     private readonly index: LiveTunnelIndex,
-    private readonly groundHeightAt: (x: number, z: number) => number = () => 0
+    private readonly groundHeightAt: (x: number, z: number) => number = () => 0,
+    private readonly station?: LiveHauptbahnhof
   ) {
     this.group.name = 'Live route tunnel linings';
   }
@@ -109,7 +112,8 @@ export class LiveTunnelLayer {
     // placeholder (revision 0) and rebuild once the terrain changes — otherwise
     // the bore sits at y≈-5 while the train rides real terrain metres away.
     if (terrainRevision === 0) return;
-    if (terrainRevision !== this.terrainRevision) {
+    if (terrainRevision !== this.terrainRevision || !!this.station?.ready !== this.stationReady) {
+      this.stationReady = !!this.station?.ready;
       this.terrainRevision = terrainRevision;
       this.clear();
     }
@@ -142,9 +146,9 @@ export class LiveTunnelLayer {
 
   /** Resolves routes only when the fleet/index/focus meaningfully changes. */
   private queueRoutes(vehicles: TrackedVehicle[], view: LiveTunnelView, vehicleSignature: number): void {
-    const routes = new Map<string, Route>();
+    const routes = new Map<string, TunnelRoute>();
     for (const vehicle of vehicles) {
-      const route = this.index.routeFor(vehicle) as Route | null;
+      const route = this.index.routeFor(vehicle);
       if (route?.geoPoints?.length) routes.set(route.id, route);
     }
     // The followed route builds first so it claims its corridor at full detail
@@ -210,9 +214,16 @@ export class LiveTunnelLayer {
     if (curvePoints.length < 2 || !nearFocus(curvePoints, view.focus, BUILD_RADIUS_M)) return;
     // A GTFS tunnel range can span kilometres. Clip geometry to the camera's
     // neighbourhood before creating the expensive lining/services meshes.
-    for (const local of nearFocusRuns(curvePoints, view.focus, GEOMETRY_RADIUS_M)) {
-      for (const point of local) point.y = this.groundHeightAt(point.x, point.z) - TUNNEL_DEPTH_M;
-      for (const run of this.occupancy.claimRuns(local)) this.buildBore(run, detail);
+    const station = this.station && hauptbahnhofTrack(route) ? this.station : undefined;
+    for (const raw of nearFocusRuns(curvePoints, view.focus, GEOMETRY_RADIUS_M)) {
+      const local = station ? station.conform(resampleTrackXZ(raw), route) : raw;
+      for (const point of local) {
+        const ground = station ? station.referenceGroundAt(point.x, point.z, route) : this.groundHeightAt(point.x, point.z);
+        point.y = ground - TUNNEL_DEPTH_M;
+      }
+      for (const span of station?.cut(local, route) ?? [local]) {
+        for (const run of this.occupancy.claimRuns(span)) this.buildBore(run, detail);
+      }
     }
     // A change of follow target clears everything, so a range's detail never
     // has to be revised in place: built is built.

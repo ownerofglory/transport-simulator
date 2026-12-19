@@ -396,6 +396,7 @@ export class TransitWorld {
     this.lightingSystem.dispose();
     this.photoSystem.dispose();
     this.environment.dispose();
+    this.stationLayer.dispose();
     this.activeVehicle.dispose();
     this.opposingLayer?.dispose();
     this.roadTraffic?.dispose();
