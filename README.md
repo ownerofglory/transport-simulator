@@ -11,6 +11,21 @@ modes onto different vehicle and guideway behaviors.
 
 ![demo](./docs/assets/demo.gif)
 
+## What's new
+
+- **Upgraded vehicles** — new exterior look and detailed interiors for the Stuttgart Stadtbahn, S-Bahn, bus, Zacke and Seilbahn, as well as the Regionalbahn and the Karlsruhe S-Bahn.
+
+  <img src="./docs/assets/stadtbahn-interior.png" alt="Interior of the Stuttgart Stadtbahn" title="Interior of the Stuttgart Stadtbahn" width="280">
+  <img src="./docs/assets/sbahn-stuttgart.png" alt="Stuttgart S-Bahn" title="Stuttgart S-Bahn" width="280">
+  <img src="./docs/assets/ssb-bus-stuttgart.png" alt="Stuttgart SSB bus" title="Stuttgart SSB bus" width="280">
+  <img src="./docs/assets/zacke-stuttgart.png" alt="Stuttgart Zacke rack railway" title="Stuttgart Zacke rack railway" width="280">
+  <img src="./docs/assets/seilbahn-stuttgart.png" alt="Stuttgart Seilbahn funicular" title="Stuttgart Seilbahn funicular" width="280">
+  <img src="./docs/assets/sbahn-karlsruhe.png" alt="Karlsruhe S-Bahn (AVG)" title="Karlsruhe S-Bahn (AVG)" width="280">
+
+- **Hauptbahnhof (Arnulf-Klett-Platz) Stadtbahn station** — rebuilt with much higher quality and detail. More stations will follow.
+
+  <img src="./docs/assets/hauptbahnhof-stadtbahn-station.png" alt="Stuttgart Hauptbahnhof (Arnulf-Klett-Platz) Stadtbahn station" title="Stuttgart Hauptbahnhof (Arnulf-Klett-Platz) Stadtbahn station" width="280">
+
 There is also a [native desktop rewrite of this simulator (written in QtQuick/QML, QtQuick 3D and Rust)](https://github.com/ownerofglory/transport-simulator-native) (currenly only available on MacOS and only with Stuttgart data, work-in-progress).
 
 The repository currently includes eleven city modules:
