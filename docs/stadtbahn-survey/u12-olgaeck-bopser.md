@@ -18,7 +18,7 @@ User-provided photographs show a mix of historic and newer buildings along this 
 - **Imagery:** Google, August 2023.
 - **Visible form:** The road descends noticeably and the tram platform sits along the opposite side. A close row of multi-storey historic-looking buildings rises directly off the pavement. The nearest has dark brown horizontally articulated masonry at street level with a rectangular shop window; the adjoining reddish facade uses pale decorative window surrounds and tall regularly spaced windows. Across the road are further light stone-colored blocks with pitched red roofs, gables and projecting facade details. Trees, low planting and narrow pavement strips partly screen lower floors.
 - **Modeling:** Preserve the grade, tightly spaced varied facades and the street trees. Avoid inferring hidden lower floors or exact footprint shapes from this one viewpoint.
-- **Corridor style:** User-provided photographs show that these late-19th- and early-20th-century styles continue between Dobelstraße and Bopser. The reusable `dobelstrasse-building-kit.blend` provides illustrative variants, rather than surveyed replicas.
+- **Corridor style:** User-provided photographs show that these late-19th- and early-20th-century styles continue between Dobelstraße and Bopser. The reusable `blender/buildings/dobelstrasse-building-kit.blend` provides illustrative variants, rather than surveyed replicas.
 
 ## Bopser
 

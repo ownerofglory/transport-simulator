@@ -18,5 +18,5 @@ Source extract https://api.openstreetmap.org/api/0.6/map?bbox=9.191,48.735,9.238
 The gzip JSON uses the U15 survey format described in u15-sources.txt.
 Tunnel portals are rail sample indices. Shopfronts are illustrative building
 indices within the retail areas in docs/u7-building-survey.md. The project
-owner's Stuttgart.blend and u7-building-kit-route.blend supply the meshes.
+owner's Stuttgart.blend and blender/buildings/u7-building-kit-route.blend supply the meshes.
 Building styles and planted trees are illustrative. No survey images are embedded.

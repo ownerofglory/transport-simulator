@@ -119,5 +119,5 @@ camera.rotation_euler=(Vector((0,-2,0.7))-camera.location).to_track_quat('-Z','Y
 bpy.ops.object.light_add(type='AREA', location=(0,-8,15)); bpy.context.object.data.energy=2600; bpy.context.object.data.shape='DISK'; bpy.context.object.data.size=12
 scene.render.engine='CYCLES'; scene.cycles.samples=24; scene.render.resolution_x=1500; scene.render.resolution_y=850; scene.render.resolution_percentage=100
 bpy.context.preferences.filepaths.save_version=0
-bpy.ops.wm.save_as_mainfile(filepath=str(Path.cwd()/'traffic-people-kit.blend'),compress=True)
-scene.render.filepath=str(Path.cwd()/'traffic-people-kit-preview.png'); bpy.ops.render.render(write_still=True)
+bpy.ops.wm.save_as_mainfile(filepath=str(Path.cwd()/'blender/traffic/traffic-people-kit.blend'),compress=True)
+scene.render.filepath=str(Path.cwd()/'blender/traffic/traffic-people-kit-preview.png'); bpy.ops.render.render(write_still=True)

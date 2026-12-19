@@ -48,5 +48,5 @@ bpy.ops.object.camera_add(location=(100,-140,90));cam=bpy.context.object;cam.rot
 bpy.ops.object.light_add(type='SUN');bpy.context.object.rotation_euler=(.4,-.5,-.5);bpy.context.object.data.energy=2.2
 scene.render.engine='CYCLES';scene.cycles.samples=16;scene.render.resolution_x=1200;scene.render.resolution_y=1000;scene.render.resolution_percentage=100
 bpy.context.preferences.filepaths.save_version=0
-bpy.ops.wm.save_as_mainfile(filepath=str(Path.cwd()/'adina-stuttgart.blend'),compress=True)
-scene.render.filepath=str(Path.cwd()/'adina-stuttgart-preview.png');bpy.ops.render.render(write_still=True)
+bpy.ops.wm.save_as_mainfile(filepath=str(Path.cwd()/'blender/buildings/adina-stuttgart.blend'),compress=True)
+scene.render.filepath=str(Path.cwd()/'blender/buildings/adina-stuttgart-preview.png');bpy.ops.render.render(write_still=True)

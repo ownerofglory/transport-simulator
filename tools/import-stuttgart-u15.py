@@ -8,7 +8,7 @@ blender -b --factory-startup --disable-autoexec ../stuttgart-assets/Stuttgart.bl
 uv run tools/import-stuttgart-u15.py /tmp/u15data
 
 For Heumaden–Ruhbank use a separate cache containing models.json and u7-kit.json
-(run the same exporter on u7-building-kit-route.blend), then append u7 to the importer command.
+(run the same exporter on blender/buildings/u7-building-kit-route.blend), then append u7 to the importer command.
 """
 import gzip
 import json

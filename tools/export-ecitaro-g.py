@@ -1,4 +1,4 @@
-"""Export the eCitaro G from the open ssb-ecitaro-g.blend file.
+"""Export the eCitaro G from the open blender/vehicles/ssb-ecitaro-g.blend file.
 
 Pass the raw GLB path after "--", then use tools/pack-dt812.mjs to gzip it.
 """

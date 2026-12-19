@@ -107,5 +107,5 @@ camera.rotation_euler=(Vector((0,0,11))-camera.location).to_track_quat('-Z','Y')
 bpy.ops.object.light_add(type='SUN');bpy.context.object.rotation_euler=(math.radians(24),math.radians(-28),math.radians(-32));bpy.context.object.data.energy=2.1
 scene.render.engine='CYCLES';scene.cycles.samples=24;scene.render.resolution_x=1400;scene.render.resolution_y=900;scene.render.resolution_percentage=100
 bpy.context.preferences.filepaths.save_version=0
-bpy.ops.wm.save_as_mainfile(filepath=str(Path.cwd()/'budapester-platz-hotel.blend'),compress=True)
-scene.render.filepath=str(Path.cwd()/'budapester-platz-hotel-preview.png');bpy.ops.render.render(write_still=True)
+bpy.ops.wm.save_as_mainfile(filepath=str(Path.cwd()/'blender/buildings/budapester-platz-hotel.blend'),compress=True)
+scene.render.filepath=str(Path.cwd()/'blender/buildings/budapester-platz-hotel-preview.png');bpy.ops.render.render(write_still=True)

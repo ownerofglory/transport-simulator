@@ -1,6 +1,6 @@
 # U12 reusable building studies
 
-The editable kit is `u12-reusable-buildings.blend`. Its four collections are
+The editable kit is `blender/buildings/u12-reusable-buildings.blend`. Its four collections are
 compact gabled house, elongated residential row, modern office block and
 stepped apartment block. Coordinates and dimensions are metres, and each mesh
 has its origin at ground level. The presentation positions are for review.

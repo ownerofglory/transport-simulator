@@ -116,5 +116,5 @@ bpy.ops.object.camera_add(location=(170,-250,130))
 cam=bpy.context.object;cam.rotation_euler=(Vector((0,0,20))-cam.location).to_track_quat('-Z','Y').to_euler();cam.data.type='ORTHO';cam.data.ortho_scale=245;scene.camera=cam
 bpy.ops.object.light_add(type='SUN',location=(0,-50,90));bpy.context.object.rotation_euler=(math.radians(25),math.radians(-25),math.radians(-25));bpy.context.object.data.energy=2.2
 scene.render.engine='CYCLES';scene.cycles.samples=24;scene.render.resolution_x=1500;scene.render.resolution_y=650;scene.render.resolution_percentage=100
-bpy.ops.wm.save_as_mainfile(filepath=str(Path.cwd()/'u7-north-building-kit.blend'),compress=True)
-scene.render.filepath=str(Path.cwd()/'u7-north-building-kit-preview.png');bpy.ops.render.render(write_still=True)
+bpy.ops.wm.save_as_mainfile(filepath=str(Path.cwd()/'blender/buildings/u7-north-building-kit.blend'),compress=True)
+scene.render.filepath=str(Path.cwd()/'blender/buildings/u7-north-building-kit-preview.png');bpy.ops.render.render(write_still=True)

@@ -91,5 +91,5 @@ bpy.ops.object.camera_add(location=(100,-170,95));camera=bpy.context.object;came
 bpy.ops.object.light_add(type='SUN');bpy.context.object.rotation_euler=(math.radians(30),math.radians(-25),math.radians(-25));bpy.context.object.data.energy=2.2
 scene.render.engine='CYCLES';scene.cycles.samples=24;scene.render.resolution_x=1500;scene.render.resolution_y=650;scene.render.resolution_percentage=100
 bpy.context.preferences.filepaths.save_version=0
-bpy.ops.wm.save_as_mainfile(filepath=str(Path.cwd()/'u12-reusable-buildings.blend'),compress=True)
-scene.render.filepath=str(Path.cwd()/'u12-reusable-buildings-preview.png');bpy.ops.render.render(write_still=True)
+bpy.ops.wm.save_as_mainfile(filepath=str(Path.cwd()/'blender/buildings/u12-reusable-buildings.blend'),compress=True)
+scene.render.filepath=str(Path.cwd()/'blender/buildings/u12-reusable-buildings-preview.png');bpy.ops.render.render(write_still=True)

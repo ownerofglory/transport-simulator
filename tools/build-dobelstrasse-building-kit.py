@@ -138,5 +138,5 @@ cam.rotation_euler=(Vector((25,0,8))-cam.location).to_track_quat('-Z','Y').to_eu
 bpy.ops.object.light_add(type='SUN',location=(0,-50,60));bpy.context.object.rotation_euler=(math.radians(25),math.radians(-25),math.radians(-25));bpy.context.object.data.energy=2.0
 scene.render.engine='CYCLES';scene.cycles.samples=16;scene.render.resolution_x=1600;scene.render.resolution_y=650;scene.render.resolution_percentage=100
 bpy.context.preferences.filepaths.save_version=0
-bpy.ops.wm.save_as_mainfile(filepath=str(Path.cwd()/'dobelstrasse-building-kit.blend'),compress=True)
-scene.render.filepath=str(Path.cwd()/'dobelstrasse-building-kit-preview.png');bpy.ops.render.render(write_still=True)
+bpy.ops.wm.save_as_mainfile(filepath=str(Path.cwd()/'blender/buildings/dobelstrasse-building-kit.blend'),compress=True)
+scene.render.filepath=str(Path.cwd()/'blender/buildings/dobelstrasse-building-kit-preview.png');bpy.ops.render.render(write_still=True)

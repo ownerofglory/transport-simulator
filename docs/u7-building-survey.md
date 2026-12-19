@@ -1,6 +1,6 @@
 # U7 building studies: Heumaden to Ruhbank
 
-The building kit is `u7-building-kit-complete.blend`, collection `U7 building kit - detailed`. These are generic studies, not surveyed replicas or instructions to replace particular OSM footprints. Positions below are approximate placement guidance; verify footprint size, orientation and roof form at each location before use.
+The building kit is `blender/buildings/u7-building-kit-complete.blend`, collection `U7 building kit - detailed`. These are generic studies, not surveyed replicas or instructions to replace particular OSM footprints. Positions below are approximate placement guidance; verify footprint size, orientation and roof form at each location before use.
 
 | Area | Observed character | Suggested model |
 | --- | --- | --- |

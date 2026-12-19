@@ -1,4 +1,4 @@
-"""Run in Blender with ssb-dt812-tango-interior.blend open.
+"""Run in Blender with blender/vehicles/ssb-dt812-tango-interior.blend open.
 
 Exports one reversible DT8.12 unit. Coordinates are metres, with Y up
 and Z along the track. Only the two cars and their gangway are included.

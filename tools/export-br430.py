@@ -1,4 +1,4 @@
-"""Export the Stuttgart BR 430 asset from the open db-br430-stuttgart.blend.
+"""Export the Stuttgart BR 430 asset from the open blender/vehicles/db-br430-stuttgart.blend.
 
 Run with Blender in background mode and pass the raw GLB path after "--".
 Pass that GLB and the destination gzip path to tools/pack-dt812.mjs.

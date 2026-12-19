@@ -1,6 +1,6 @@
 """Export the open executive saloon scene for ambient road traffic.
 
-Blender -b executive-saloon-refined.blend --python-exit-code 1 \
+Blender -b blender/traffic/executive-saloon-refined.blend --python-exit-code 1 \
     --python tools/export-executive-saloon.py
 """
 import gzip

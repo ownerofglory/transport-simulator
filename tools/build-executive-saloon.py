@@ -468,7 +468,7 @@ scene.cycles.use_denoising = True
 scene.render.resolution_x = 1440
 scene.render.resolution_y = 915
 scene.render.resolution_percentage = 100
-scene.render.filepath = str(Path.cwd()/'executive-saloon-refined-preview.png')
+scene.render.filepath = str(Path.cwd()/'blender/traffic/executive-saloon-refined-preview.png')
 for obj in bpy.context.selected_objects:
     obj.select_set(False)
 root.select_set(True)
@@ -479,5 +479,5 @@ for screen_layout in bpy.data.screens:
             area.spaces.active.region_3d.view_perspective = 'CAMERA'
             area.spaces.active.overlay.show_overlays = False
 bpy.context.preferences.filepaths.save_version = 0
-bpy.ops.wm.save_as_mainfile(filepath=str(Path.cwd()/'executive-saloon-refined.blend'),compress=True)
+bpy.ops.wm.save_as_mainfile(filepath=str(Path.cwd()/'blender/traffic/executive-saloon-refined.blend'),compress=True)
 bpy.ops.render.render(write_still=True)
