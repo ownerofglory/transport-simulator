@@ -13,6 +13,8 @@ import { schlossplatzTrack } from '../stations/styles/vvs/schlossplatzLayout';
 import { conformSchlossplatzToRoute, loadSchlossplatzModel } from '../stations/styles/vvs/schlossplatzModel';
 import { charlottenplatzLevel, charlottenplatzTrack } from '../stations/styles/vvs/charlottenplatzLayout';
 import { conformCharlottenplatzToRoute, loadCharlottenplatzModel } from '../stations/styles/vvs/charlottenplatzModel';
+import { isRotebuehlplatzStadtbahn, rotebuehlplatzTrack } from '../stations/styles/vvs/rotebuehlplatzLayout';
+import { conformRotebuehlplatzToRoute, loadRotebuehlplatzModel } from '../stations/styles/vvs/rotebuehlplatzModel';
 import { disposeStationModel } from '../stations/StationModelGeometry';
 
 /** Builds platforms, canopies, signage, and stops for every guideway type. */
@@ -81,6 +83,10 @@ export class StationLayer {
           const track = charlottenplatzTrack(this.ctx.route);
           if (track) this.installModel(loadCharlottenplatzModel(charlottenplatzLevel(track)), fallback.root,
             model => conformCharlottenplatzToRoute(model, this.ctx, placement, track));
+        } else if (isRotebuehlplatzStadtbahn(station.name)) {
+          const track = rotebuehlplatzTrack(this.ctx.route);
+          if (track) this.installModel(loadRotebuehlplatzModel(), fallback.root,
+            model => conformRotebuehlplatzToRoute(model, this.ctx, placement, track));
         } else if (station.name === 'Schlossplatz') {
           const track = schlossplatzTrack(this.ctx.route);
           if (track) this.installModel(loadSchlossplatzModel(), fallback.root,

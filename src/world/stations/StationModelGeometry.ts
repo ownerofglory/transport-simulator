@@ -47,6 +47,18 @@ export function alignStationModelToRoute(
   warpStationModel(model, sample, orientation, offsetX, 0.2 - railTopM);
 }
 
+export function curveStationModel(model: THREE.Group, lateralAt: (along: number) => number): void {
+  const lateral = new THREE.Vector3(1, 0, 0);
+  const samples = new Map<number, { center: THREE.Vector3; lateral: THREE.Vector3 }>();
+  warpStationModel(model, z => {
+    const cached = samples.get(z);
+    if (cached) return cached;
+    const frame = { center: new THREE.Vector3(lateralAt(z), 0, z), lateral };
+    samples.set(z, frame);
+    return frame;
+  }, 1, x => x, 0);
+}
+
 /** Deforms the exported track-relative mesh, preserving small sign and trim offsets. */
 export function warpStationModel(
   model: THREE.Group,

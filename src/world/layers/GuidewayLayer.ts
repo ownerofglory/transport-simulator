@@ -1,11 +1,10 @@
-import { charlottenplatzHallExtents } from '../stations/styles/vvs/charlottenplatzLayout';
+import { vvsStationHallExtents } from '../stations/styles/vvs/vvsStationHallExtents';
 import { buildOverheadLines } from '../scenery/OverheadLines';
 import { buildStreetSection } from '../scenery/StreetSection';
 import { APPROACH_M, type DetailSection } from '../scenery/detailSection';
 import * as THREE from 'three';
 import type { GuidewayKind } from '../../domain/transport';
 import { BuilderRegistry } from '../../engine/builders/BuilderRegistry';
-import { schlossplatzHallExtents } from '../stations/styles/vvs/schlossplatzLayout';
 import { undergroundHallHalfLengthM } from '../stations/hallExtent';
 import { buildTunnelBore, createTunnelMaterials, type TunnelMaterials } from '../tunnels/tunnelSection';
 import type { WorldLayerContext } from './WorldLayerContext';
@@ -378,8 +377,7 @@ export class GuidewayLayer {
         // actually built: a stop the route keeps on the surface, even one just
         // outside the bore mouth, takes the plain extent.
         const styleId = this.ctx.stationIsUnderground(t) ? this.ctx.stationStyleId : undefined;
-        const extents = schlossplatzHallExtents(this.ctx.route, station.name, styleId)
-          ?? charlottenplatzHallExtents(this.ctx.route, station.name, styleId);
+        const extents = vvsStationHallExtents(this.ctx.route, station.name, styleId);
         const halfM = undergroundHallHalfLengthM(this.ctx.guidewayKind, station.name, styleId);
         return {
           startT: t + ((extents?.startM ?? -halfM) + 3) / routeLengthM,
