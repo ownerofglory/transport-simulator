@@ -14,7 +14,8 @@ type Options = {
   hall: Span;
   rails?: Span;
   lateralAt?: (along: number) => number;
-  trackX(route: StationRoute): number | undefined;
+  terminalExtensionM?: number;
+  trackX(route: StationRoute, along: number): number | undefined;
   load(): Promise<THREE.Group>;
 };
 
@@ -50,7 +51,7 @@ export class LiveStationModel {
   get ready(): boolean { return !!this.model; }
 
   handles(route: StationRoute): boolean {
-    return this.options.trackX(route) !== undefined;
+    return this.options.trackX(route, 0) !== undefined;
   }
 
   update(focus: THREE.Vector3, underground: boolean, terrainRevision: number): void {
@@ -78,12 +79,12 @@ export class LiveStationModel {
    * blend ends outside the hall, with the original timetable/matching intact.
    */
   conform(points: THREE.Vector3[], route: StationRoute): THREE.Vector3[] {
-    const trackX = this.options.trackX(route);
-    if (trackX === undefined) return points;
+    if (!this.handles(route)) return points;
     for (const point of points) {
       const along = this.along(point.x, point.z);
       const weight = this.weight(along);
-      if (weight === 0) continue;
+      const trackX = this.options.trackX(route, along);
+      if (weight === 0 || trackX === undefined) continue;
       const x = this.lateral(point.x, point.z);
       if (Math.abs(x) > APPROACH_WIDTH_M) continue;
       const correction = (trackX + (this.options.lateralAt?.(along) ?? 0) - x) * weight;
@@ -96,6 +97,11 @@ export class LiveStationModel {
   affects(x: number, z: number, route: StationRoute): boolean {
     return Math.abs(this.lateral(x, z)) < APPROACH_WIDTH_M &&
       this.weight(this.along(x, z), this.options.depthBlendM) > 0 && this.handles(route);
+  }
+
+  terminalExtensionAt(x: number, z: number, route: StationRoute): number {
+    const extension = this.options.terminalExtensionM ?? 0;
+    return extension && this.ready && Math.abs(this.along(x, z)) < 8 && this.affects(x, z, route) ? extension : 0;
   }
 
   referenceGroundAt(x: number, z: number, route: StationRoute | null): number {

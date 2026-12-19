@@ -26,7 +26,7 @@ const MAX_SPEED_MPS = 45;
 const MAX_CATCH_UP_MPS = 6;
 const CORRECTION_HORIZON_S = 4;
 
-type Geom = { xs: Float64Array; zs: Float64Array; cum: Float64Array; total: number };
+type Geom = { route: TunnelRoute; xs: Float64Array; zs: Float64Array; cum: Float64Array; total: number };
 // `corrMps` is the current along-track speed correction (+ catch up, − ease off),
 // recomputed on each server fix and held until the next one.
 type State = { s: number; lastFixMs: number; seg: number; dir: 1 | -1; serverS: number; corrMps: number };
@@ -82,8 +82,22 @@ export class LiveTrackMotion {
     const st = this.states.get(runId);
     const geom = this.runGeom.get(runId);
     if (!st || !geom) return null;
-    const s = Math.max(0, Math.min(st.s + st.dir * offsetM, geom.total));
-    return this.pointAtWorld(geom, s, st.dir);
+    const requested = st.s + st.dir * offsetM;
+    const s = Math.max(0, Math.min(requested, geom.total));
+    const pose = this.pointAtWorld(geom, s, st.dir);
+    if (s !== requested) {
+      // The GTFS shape stops at the boarding position. The terminating
+      // vehicle can still extend into the modeled buffer track.
+      let extension = 0;
+      for (const station of this.stations) {
+        extension = station.terminalExtensionAt(pose.x, pose.z, geom.route);
+        if (extension) break;
+      }
+      const beyond = Math.max(-extension, Math.min(extension, requested - s)) * st.dir;
+      pose.x -= Math.sin(pose.bearing * DEG) * beyond;
+      pose.z += Math.cos(pose.bearing * DEG) * beyond;
+    }
+    return pose;
   }
 
   private advance(v: TrackedVehicle, geom: Geom, dtSec: number): Resolved | null {
@@ -147,7 +161,7 @@ export class LiveTrackMotion {
       zs[i] = points[i].z;
       if (i > 0) cum[i] = cum[i - 1] + Math.hypot(xs[i] - xs[i - 1], zs[i] - zs[i - 1]);
     }
-    const geom: Geom = { xs, zs, cum, total: cum[n - 1] };
+    const geom: Geom = { route, xs, zs, cum, total: cum[n - 1] };
     this.geoms.set(route.id, geom);
     return geom;
   }

@@ -920,7 +920,7 @@
       "archetype": "terminus",
       "platform": {
         "layout": "island",
-        "lengthM": 80,
+        "lengthM": 120,
         "widthM": 9.5,
         "heightM": 0.8,
         "curved": true

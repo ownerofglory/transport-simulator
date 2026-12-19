@@ -15,6 +15,8 @@ import { charlottenplatzLevel, charlottenplatzTrack } from '../stations/styles/v
 import { conformCharlottenplatzToRoute, loadCharlottenplatzModel } from '../stations/styles/vvs/charlottenplatzModel';
 import { isRotebuehlplatzStadtbahn, rotebuehlplatzTrack } from '../stations/styles/vvs/rotebuehlplatzLayout';
 import { conformRotebuehlplatzToRoute, loadRotebuehlplatzModel } from '../stations/styles/vvs/rotebuehlplatzModel';
+import { killesbergDirection } from '../stations/styles/vvs/killesbergLayout';
+import { conformKillesbergToRoute, loadKillesbergModel } from '../stations/styles/vvs/killesbergModel';
 import { disposeStationModel } from '../stations/StationModelGeometry';
 
 /** Builds platforms, canopies, signage, and stops for every guideway type. */
@@ -87,6 +89,10 @@ export class StationLayer {
           const track = rotebuehlplatzTrack(this.ctx.route);
           if (track) this.installModel(loadRotebuehlplatzModel(), fallback.root,
             model => conformRotebuehlplatzToRoute(model, this.ctx, placement, track));
+        } else if (station.name === 'Killesberg') {
+          const direction = killesbergDirection(this.ctx.route);
+          if (direction) this.installModel(loadKillesbergModel(), fallback.root,
+            model => conformKillesbergToRoute(model, this.ctx, placement, direction));
         } else if (station.name === 'Schlossplatz') {
           const track = schlossplatzTrack(this.ctx.route);
           if (track) this.installModel(loadSchlossplatzModel(), fallback.root,

@@ -151,10 +151,17 @@ export class LiveTunnelIndex {
     // A route id/line can have both directions. Pick the alignment closest to
     // the live fix, which also handles feeds whose shapeId is not exposed.
     let best: RouteHit | null = null;
+    let destinationMatch: RouteHit | null = null;
+    const destination = v.direction?.trim().toLowerCase();
     for (const route of candidates) {
       const hit = this.nearestPoint(route, vehicle.render);
       if (!best || hit.distanceM < best.distanceM) best = hit;
+      if (destination && route.stations?.at(-1)?.name.toLowerCase() === destination &&
+          (!destinationMatch || hit.distanceM < destinationMatch.distanceM)) destinationMatch = hit;
     }
+    // Opposite trips can share the same GTFS points at a terminus. Prefer a
+    // matching destination only when the two geographic matches are tied.
+    if (best && destinationMatch && destinationMatch.distanceM <= best.distanceM + 1) best = destinationMatch;
     if (!best) return null;
     this.locks.set(vehicle.runId, { route: best.route, shapeId: v.shapeId, consecutiveFar: 0 });
     return best;
