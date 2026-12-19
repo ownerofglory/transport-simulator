@@ -12,8 +12,9 @@ import { daylightAt } from './liveDaylight';
 import { LiveTunnelIndex } from './LiveTunnelIndex';
 import { LiveTunnelLayer } from './LiveTunnelLayer';
 import { LiveTrackLayer } from './LiveTrackLayer';
-import { hauptbahnhofTrack } from '../../world/stations/styles/vvs/hauptbahnhofLayout';
 import { LiveHauptbahnhof } from './LiveHauptbahnhof';
+import { LiveSchlossplatz } from './LiveSchlossplatz';
+import type { LiveStationModel } from './LiveStationModel';
 import { LiveTrackMotion } from './LiveTrackMotion';
 import { ALL_LIVE_MODES, modeColor, type LiveMode } from './liveTypes';
 import type { BBox } from './viewport';
@@ -109,7 +110,7 @@ export class Live3DScene {
   // camera input cancels it so the user is never fighting the animation.
   private flight: CameraFlight | null = null;
   private readonly tunnels: LiveTunnelLayer;
-  private readonly hauptbahnhof?: LiveHauptbahnhof;
+  private readonly stationModels: LiveStationModel[] = [];
   private readonly tracks: LiveTrackLayer;
   // Snaps matched rail vehicles onto their route and moves them along it.
   private readonly trackMotion: LiveTrackMotion;
@@ -253,14 +254,15 @@ export class Live3DScene {
     this.models = new LiveVehicleModels(this.scene, this.projection, opts.city);
     const groundHeight = (x: number, z: number) => this.terrain.heightAt(x, z);
     if (opts.city?.id === 'stuttgart') {
-      this.hauptbahnhof = new LiveHauptbahnhof(this.projection, groundHeight);
-      this.scene.add(this.hauptbahnhof.root);
+      this.stationModels.push(new LiveHauptbahnhof(this.projection, groundHeight),
+        new LiveSchlossplatz(this.projection, groundHeight));
+      for (const station of this.stationModels) this.scene.add(station.root);
     }
-    this.tunnels = new LiveTunnelLayer(this.projection, this.tunnelIndex, groundHeight, this.hauptbahnhof);
+    this.tunnels = new LiveTunnelLayer(this.projection, this.tunnelIndex, groundHeight, this.stationModels);
     this.scene.add(this.tunnels.group);
-    this.tracks = new LiveTrackLayer(this.projection, this.tunnelIndex, groundHeight, this.hauptbahnhof);
+    this.tracks = new LiveTrackLayer(this.projection, this.tunnelIndex, groundHeight, this.stationModels);
     this.scene.add(this.tracks.group, this.tracks.tunnelGroup);
-    this.trackMotion = new LiveTrackMotion(this.projection, this.tunnelIndex, this.hauptbahnhof);
+    this.trackMotion = new LiveTrackMotion(this.projection, this.tunnelIndex, this.stationModels);
     this.scene.add(this.stationMarker.group);
 
     this.attachControls();
@@ -281,7 +283,7 @@ export class Live3DScene {
     this.models.dispose();
     this.stationMarker.dispose();
     this.tunnels.dispose();
-    this.hauptbahnhof?.dispose();
+    for (const station of this.stationModels) station.dispose();
     this.tracks.dispose();
     this.streamer.dispose();
     for (const mesh of this.meshes.values()) {
@@ -409,8 +411,9 @@ export class Live3DScene {
     // Snap matched rail vehicles onto their route before anything reads positions.
     this.trackMotion.tick(vehicles, dt);
     const followRoute = this.followedRoute();
-    this.hauptbahnhof?.update(this.target, this.underground && !!followRoute && !!hauptbahnhofTrack(followRoute),
-      this.terrain.revision);
+    for (const station of this.stationModels) {
+      station.update(this.target, this.underground && !!followRoute && station.handles(followRoute), this.terrain.revision);
+    }
     this.tunnels.update(vehicles, this.terrain.revision, {
       altitudeM: this.altitudeM,
       focus: this.target,
@@ -515,8 +518,10 @@ export class Live3DScene {
   }
 
   private vehicleGroundHeight(x: number, z: number, vehicle: TrackedVehicle): number {
-    if (this.hauptbahnhof && this.tunnelIndex.isInTunnel(vehicle)) {
-      return this.hauptbahnhof.referenceGroundAt(x, z, this.tunnelIndex.routeFor(vehicle));
+    if (this.stationModels.length && this.tunnelIndex.isInTunnel(vehicle)) {
+      const route = this.tunnelIndex.routeFor(vehicle);
+      const station = route && this.stationModels.find(model => model.affects(x, z, route));
+      if (station) return station.referenceGroundAt(x, z, route);
     }
     return this.terrain.heightAt(x, z);
   }

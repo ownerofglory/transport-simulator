@@ -4,6 +4,7 @@ import { APPROACH_M, type DetailSection } from '../scenery/detailSection';
 import * as THREE from 'three';
 import type { GuidewayKind } from '../../domain/transport';
 import { BuilderRegistry } from '../../engine/builders/BuilderRegistry';
+import { schlossplatzHallExtents } from '../stations/styles/vvs/schlossplatzLayout';
 import { undergroundHallHalfLengthM } from '../stations/hallExtent';
 import { buildTunnelBore, createTunnelMaterials, type TunnelMaterials } from '../tunnels/tunnelSection';
 import type { WorldLayerContext } from './WorldLayerContext';
@@ -376,18 +377,20 @@ export class GuidewayLayer {
         // actually built: a stop the route keeps on the surface, even one just
         // outside the bore mouth, takes the plain extent.
         const styleId = this.ctx.stationIsUnderground(t) ? this.ctx.stationStyleId : undefined;
+        const extents = schlossplatzHallExtents(this.ctx.route, station.name, styleId);
+        const halfM = undergroundHallHalfLengthM(this.ctx.guidewayKind, station.name, styleId);
         return {
-          t,
-          halfT: (undergroundHallHalfLengthM(this.ctx.guidewayKind, station.name, styleId) - 3) / routeLengthM
+          startT: t + ((extents?.startM ?? -halfM) + 3) / routeLengthM,
+          endT: t + ((extents?.endM ?? halfM) - 3) / routeLengthM
         };
       })
-      .filter((stop) => stop.t > startT - stop.halfT && stop.t < endT + stop.halfT)
-      .sort((a, b) => a.t - b.t);
+      .filter(stop => stop.endT > startT && stop.startT < endT)
+      .sort((a, b) => a.startT - b.startT);
 
     let cursor = startT;
     for (const stop of stops) {
-      if (stop.t - stop.halfT > cursor) spans.push([cursor, Math.min(stop.t - stop.halfT, endT)]);
-      cursor = Math.max(cursor, stop.t + stop.halfT);
+      if (stop.startT > cursor) spans.push([cursor, Math.min(stop.startT, endT)]);
+      cursor = Math.max(cursor, stop.endT);
     }
     if (cursor < endT) spans.push([cursor, endT]);
 

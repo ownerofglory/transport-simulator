@@ -1,3 +1,4 @@
+import { schlossplatzHallExtents } from './schlossplatzLayout';
 import * as THREE from 'three';
 import type { WeatherKind } from '../../../weather';
 import { createStationScaffold, disposeStation } from '../../StationFactory';
@@ -216,8 +217,14 @@ export class VvsStadtbahnStationProvider implements StationStyleProvider {
       undergroundHallHalfLengthM(context.layer.guidewayKind, station.name, context.layer.stationStyleId) * 2;
     const ceilingHeightM = hall?.heightM ?? DEFAULT_CEILING_HEIGHT_M;
     if (underground) {
-      buildVvsUndergroundHall(scaffold.local, materials, {
-        lengthM: hallLengthM,
+      const extents = schlossplatzHallExtents(context.layer.route, station.name, context.layer.stationStyleId);
+      const shell = extents ? new THREE.Group() : scaffold.local;
+      if (extents) {
+        shell.position.z = (extents.startM + extents.endM) / 2;
+        scaffold.local.add(shell);
+      }
+      buildVvsUndergroundHall(shell, materials, {
+        lengthM: extents ? extents.endM - extents.startM : hallLengthM,
         widthM: hall?.widthM,
         heightM: ceilingHeightM,
         ceiling: hall?.ceiling,

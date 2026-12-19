@@ -4,8 +4,7 @@ import { buildTunnelBore, createTunnelMaterials, type TunnelMaterials } from '..
 import { TrackOccupancy } from './liveOccupancy';
 import type { Projection } from './liveProjection';
 import type { TrackedVehicle } from './LiveVehicleStore';
-import type { LiveHauptbahnhof } from './LiveHauptbahnhof';
-import { hauptbahnhofTrack } from '../../world/stations/styles/vvs/hauptbahnhofLayout';
+import type { LiveStationModel } from './LiveStationModel';
 import { LiveTunnelIndex, type TunnelRoute } from './LiveTunnelIndex';
 
 const TUNNEL_DEPTH_M = 5;
@@ -85,7 +84,7 @@ export class LiveTunnelLayer {
   // Stretches already lined, so a shared corridor is drawn once.
   private readonly occupancy = new TrackOccupancy(DEDUP);
   private terrainRevision = -1;
-  private stationReady = false;
+  private readyStations = 0;
   private followRouteId: string | null = null;
   // Where the current set of bores was built around, so panning across the city
   // cannot accumulate every tunnel it ever passed.
@@ -102,7 +101,7 @@ export class LiveTunnelLayer {
     private readonly projection: Projection,
     private readonly index: LiveTunnelIndex,
     private readonly groundHeightAt: (x: number, z: number) => number = () => 0,
-    private readonly station?: LiveHauptbahnhof
+    private readonly stations: readonly LiveStationModel[] = []
   ) {
     this.group.name = 'Live route tunnel linings';
   }
@@ -112,8 +111,9 @@ export class LiveTunnelLayer {
     // placeholder (revision 0) and rebuild once the terrain changes — otherwise
     // the bore sits at y≈-5 while the train rides real terrain metres away.
     if (terrainRevision === 0) return;
-    if (terrainRevision !== this.terrainRevision || !!this.station?.ready !== this.stationReady) {
-      this.stationReady = !!this.station?.ready;
+    const readyStations = this.stations.reduce((count, station) => count + Number(station.ready), 0);
+    if (terrainRevision !== this.terrainRevision || readyStations !== this.readyStations) {
+      this.readyStations = readyStations;
       this.terrainRevision = terrainRevision;
       this.clear();
     }
@@ -214,14 +214,18 @@ export class LiveTunnelLayer {
     if (curvePoints.length < 2 || !nearFocus(curvePoints, view.focus, BUILD_RADIUS_M)) return;
     // A GTFS tunnel range can span kilometres. Clip geometry to the camera's
     // neighbourhood before creating the expensive lining/services meshes.
-    const station = this.station && hauptbahnhofTrack(route) ? this.station : undefined;
+    const stations = this.stations.filter(station => station.handles(route));
     for (const raw of nearFocusRuns(curvePoints, view.focus, GEOMETRY_RADIUS_M)) {
-      const local = station ? station.conform(resampleTrackXZ(raw), route) : raw;
+      const local = stations.length ? resampleTrackXZ(raw) : raw;
+      for (const station of stations) station.conform(local, route);
       for (const point of local) {
+        const station = stations.find(model => model.affects(point.x, point.z, route));
         const ground = station ? station.referenceGroundAt(point.x, point.z, route) : this.groundHeightAt(point.x, point.z);
         point.y = ground - TUNNEL_DEPTH_M;
       }
-      for (const span of station?.cut(local, route) ?? [local]) {
+      let visible = [local];
+      for (const station of stations) visible = visible.flatMap(span => station.cut(span, route, 'bore'));
+      for (const span of visible) {
         for (const run of this.occupancy.claimRuns(span)) this.buildBore(run, detail);
       }
     }

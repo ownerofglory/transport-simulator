@@ -8,7 +8,10 @@ import type { WorldLayerContext } from './WorldLayerContext';
 import type { WeatherKind } from '../weather';
 import { unpack } from '../scenery/SurveyModels';
 import { HAUPTBAHNHOF_STYLE, hauptbahnhofTrack, isHauptbahnhofStadtbahn } from '../stations/styles/vvs/hauptbahnhofLayout';
-import { conformHauptbahnhofToRoute, disposeHauptbahnhofModel, loadHauptbahnhofModel } from '../stations/styles/vvs/hauptbahnhofModel';
+import { conformHauptbahnhofToRoute, loadHauptbahnhofModel } from '../stations/styles/vvs/hauptbahnhofModel';
+import { schlossplatzTrack } from '../stations/styles/vvs/schlossplatzLayout';
+import { conformSchlossplatzToRoute, loadSchlossplatzModel } from '../stations/styles/vvs/schlossplatzModel';
+import { disposeStationModel } from '../stations/StationModelGeometry';
 
 /** Builds platforms, canopies, signage, and stops for every guideway type. */
 export class StationLayer {
@@ -67,17 +70,16 @@ export class StationLayer {
       const placement = resolveStationPlacement(station, index, this.ctx);
       const definition = style.resolve(station, { layer: this.ctx, placement });
       const fallback = style.build(definition, placement, buildContext);
-      if (placement.underground && this.ctx.stationStyleId === HAUPTBAHNHOF_STYLE && isHauptbahnhofStadtbahn(station.name)) {
-        const track = hauptbahnhofTrack(this.ctx.route);
-        if (track) void loadHauptbahnhofModel().then(model => {
-          if (this.disposed) {
-            disposeHauptbahnhofModel(model);
-            return;
-          }
-          conformHauptbahnhofToRoute(model, this.ctx, placement, track);
-          fallback.root.visible = false;
-          this.root.add(model);
-        }).catch(error => console.warn('Hauptbahnhof model unavailable. Using the station fallback.', error));
+      if (placement.underground && this.ctx.stationStyleId === HAUPTBAHNHOF_STYLE) {
+        if (isHauptbahnhofStadtbahn(station.name)) {
+          const track = hauptbahnhofTrack(this.ctx.route);
+          if (track) this.installModel(loadHauptbahnhofModel(), fallback.root,
+            model => conformHauptbahnhofToRoute(model, this.ctx, placement, track));
+        } else if (station.name === 'Schlossplatz') {
+          const track = schlossplatzTrack(this.ctx.route);
+          if (track) this.installModel(loadSchlossplatzModel(), fallback.root,
+            model => conformSchlossplatzToRoute(model, this.ctx, placement, track));
+        }
       }
 
       const model = this.ctx.survey?.data.stations?.[station.name];
@@ -105,6 +107,25 @@ export class StationLayer {
         this.root.add(group);
       }
     });
+  }
+
+  private installModel(
+    loading: Promise<THREE.Group>, fallback: THREE.Object3D, align: (model: THREE.Group) => void
+  ): void {
+    void loading.then(model => {
+      if (this.disposed) {
+        disposeStationModel(model);
+        return;
+      }
+      try {
+        align(model);
+        fallback.visible = false;
+        this.root.add(model);
+      } catch (error) {
+        disposeStationModel(model);
+        throw error;
+      }
+    }).catch(error => console.warn('Station model unavailable. Using the station fallback.', error));
   }
 
   private buildSbahnStations(): void {

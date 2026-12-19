@@ -1,7 +1,7 @@
 import type { Projection } from './liveProjection';
 import type { TrackedVehicle } from './LiveVehicleStore';
 import type { LiveTunnelIndex, TunnelRoute } from './LiveTunnelIndex';
-import type { LiveHauptbahnhof } from './LiveHauptbahnhof';
+import type { LiveStationModel } from './LiveStationModel';
 import { buildSmoothTrackXZ } from './liveTrackGeometry';
 
 // Along-track motion for matched rail vehicles (concept §7 "along-track dead
@@ -41,7 +41,7 @@ export class LiveTrackMotion {
   constructor(
     private readonly projection: Projection,
     private readonly index: LiveTunnelIndex,
-    private readonly station?: LiveHauptbahnhof
+    private readonly stations: readonly LiveStationModel[] = []
   ) {}
 
   /** Advances every matched vehicle along its route; call once per frame. */
@@ -137,7 +137,7 @@ export class LiveTrackMotion {
     // the vehicle glides along curves instead of stepping between straight segments.
     const projected = geoPoints.map(([lat, lon]) => this.projection.project(lat, lon));
     const points = buildSmoothTrackXZ(projected);
-    this.station?.conform(points, route);
+    for (const station of this.stations) station.conform(points, route);
     const n = points.length;
     const xs = new Float64Array(n);
     const zs = new Float64Array(n);
