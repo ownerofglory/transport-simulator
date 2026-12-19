@@ -1,13 +1,26 @@
-import { describe, expect, it } from 'vitest';
+import { describe, expect, it, vi } from 'vitest';
 import * as THREE from 'three';
-import { buildPedestrian, poseStanding } from './pedestrianMesh';
+import { animatePedestrian, buildPedestrian, poseStanding } from './pedestrianMesh';
 
 function hairOf(rig: ReturnType<typeof buildPedestrian>): THREE.Mesh[] {
   return rig.head.children.filter((child): child is THREE.Mesh => child.name === 'Hair');
 }
 
+function makeCrowd() {
+  let seed = 41;
+  const random = vi.spyOn(Math, 'random').mockImplementation(() => {
+    seed = (Math.imul(seed, 1664525) + 1013904223) >>> 0;
+    return seed / 2 ** 32;
+  });
+  try {
+    return Array.from({ length: 80 }, () => buildPedestrian());
+  } finally {
+    random.mockRestore();
+  }
+}
+
 describe('pedestrian hair', () => {
-  const crowd = Array.from({ length: 60 }, () => buildPedestrian());
+  const crowd = makeCrowd();
 
   it('gives most of a crowd hair, and hangs it off the head', () => {
     const withHair = crowd.filter((rig) => hairOf(rig).length > 0);
@@ -19,13 +32,15 @@ describe('pedestrian hair', () => {
   it('varies colour and length across the crowd', () => {
     const colours = new Set(crowd.flatMap((rig) => hairOf(rig).map((hair) => (hair.material as THREE.MeshStandardMaterial).color.getHex())));
     expect(colours.size).toBeGreaterThan(3);
+    const styles = new Set(crowd.map(rig => hairOf(rig)[0]?.userData.style));
+    expect(styles.size).toBe(8);
     const longFalls = crowd.flatMap((rig) => hairOf(rig).filter((hair) => hair.scale.y !== 1));
     expect(new Set(longFalls.map((hair) => hair.scale.y)).size).toBeGreaterThan(1);
   });
 
   it('shares hair geometry and materials rather than building them per rig', () => {
     const hair = crowd.flatMap(hairOf);
-    expect(new Set(hair.map((mesh) => mesh.geometry)).size).toBeLessThanOrEqual(4);
+    expect(new Set(hair.map((mesh) => mesh.geometry)).size).toBe(7);
     expect(new Set(hair.map((mesh) => mesh.material)).size).toBeLessThanOrEqual(13);
   });
 
@@ -92,4 +107,26 @@ describe('pedestrian assembly', () => {
     // Shoulder-to-shoulder stays in human range for a ~1.65 m figure.
     expect(torso.max.x - torso.min.x).toBeLessThan(0.44);
   });
+});
+
+it('combines multiple garment silhouettes and skin tones on the shared walking rig', () => {
+  const crowd = makeCrowd();
+  const names = ['Hoodie', 'Utility jacket', 'Track jacket', 'Knit sweater', 'Pocket tee', 'Striped tee'];
+  const walks = new Map<string, Set<string>>();
+  const shells = new Set<THREE.BufferGeometry>();
+  for (const rig of crowd) {
+    const outfit = rig.body.children.find(child => names.includes(child.name))!;
+    const head = rig.head as THREE.Mesh<THREE.BufferGeometry, THREE.MeshStandardMaterial>;
+    const tone = head.material.map!.name.match(/face (\d+)/)![1];
+    const tones = walks.get(outfit.name) ?? new Set<string>();
+    tones.add(tone);
+    walks.set(outfit.name, tones);
+    shells.add((rig.body.getObjectByName('Torso') as THREE.Mesh).geometry);
+    animatePedestrian(rig, 0.31);
+    expect(rig.legs[0].rotation.x).toBeCloseTo(-rig.legs[1].rotation.x);
+  }
+  expect(walks.size).toBe(names.length);
+  for (const tones of walks.values()) expect(tones.size).toBeGreaterThan(2);
+  expect(new Set([...walks.values()].flatMap(tones => [...tones])).size).toBe(8);
+  expect(shells.size).toBe(4);
 });

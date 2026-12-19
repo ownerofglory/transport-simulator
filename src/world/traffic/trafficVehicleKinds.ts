@@ -1,7 +1,9 @@
 import * as THREE from 'three';
 import { mergeGeometries } from 'three/addons/utils/BufferGeometryUtils.js';
-import { axleCylinder, extrudeProfile, pick } from './trafficMeshUtils';
+import { axleCylinder, pick } from './trafficMeshUtils';
 import type { WeatherKind } from '../weather';
+import { roadCarGeometries } from './roadCarGeometry';
+import { roadTruckGeometry, TRUCK_WHEEL_RADIUS_M, truckWheelPositions } from './roadTruckGeometry';
 
 export type TrafficKind = 'car' | 'truck' | 'cyclist';
 
@@ -63,199 +65,9 @@ export function setTrafficWeather(kind: WeatherKind): void {
   glassMaterial.roughness = wet ? 0.07 : 0.12;
 }
 
-// Deep enough to straddle the body surface: the extrude bevel pushes the shell
-// a few centimetres past the raw profile, so a shallow lamp sitting on the
-// profile edge ends up buried inside it.
-const lampGeometry = new THREE.BoxGeometry(0.3, 0.13, 0.16);
-const carDetailGeometry = new THREE.BoxGeometry(1, 1, 1);
-
-// ---------------------------------------------------------------------------
-// Car — four body variants sharing one builder, so traffic isn't the same
-// silhouette in different paint. Each variant is a side-view profile (nose at
-// +z after extrudeProfile's rotation), a matching glazing band, its own wheel
-// size/spacing, and lamp positions chosen where that profile is full-depth.
-
-type CarVariantDef = {
-  name: string;
-  body: [number, number][];
-  glass: [number, number][];
-  widthM: number;
-  skirt: { widthM: number; heightM: number; lengthM: number; yM: number };
-  wheelRadiusM: number;
-  wheelWidthM: number;
-  wheelPositions: [number, number][];
-  headlamp: [number, number, number];
-  taillamp: [number, number, number];
-};
-
-const CAR_VARIANT_DEFS: CarVariantDef[] = [
-  {
-    // Saloon: long bonnet and boot either side of a low, raked greenhouse.
-    name: 'sedan',
-    body: [
-      [2.12, 0.4],
-      [2.16, 0.82],
-      [1.74, 0.96],
-      [0.88, 1.0],
-      [0.42, 1.42],
-      [-0.68, 1.45],
-      [-1.26, 1.06],
-      [-1.96, 1.0],
-      [-2.16, 0.84],
-      [-2.12, 0.4]
-    ],
-    glass: [
-      [0.46, 1.36],
-      [-0.68, 1.39],
-      [-1.2, 1.07],
-      [0.9, 1.03]
-    ],
-    widthM: 1.78,
-    skirt: { widthM: 1.7, heightM: 0.18, lengthM: 3.9, yM: 0.38 },
-    wheelRadiusM: 0.33,
-    wheelWidthM: 0.22,
-    wheelPositions: [
-      [0.85, 1.42],
-      [-0.85, 1.42],
-      [0.85, -1.4],
-      [-0.85, -1.4]
-    ],
-    headlamp: [0.58, 0.84, 2.12],
-    taillamp: [0.6, 0.92, -2.08]
-  },
-  {
-    // Hatchback: shorter overall, near-vertical tailgate instead of a boot.
-    name: 'hatchback',
-    body: [
-      [1.62, 0.4],
-      [1.66, 0.78],
-      [1.32, 0.92],
-      [0.6, 0.96],
-      [0.18, 1.4],
-      [-0.5, 1.44],
-      [-0.94, 1.42],
-      [-1.5, 1.06],
-      [-1.62, 0.42]
-    ],
-    glass: [
-      [0.22, 1.34],
-      [-0.5, 1.38],
-      [-1.36, 1.08],
-      [0.66, 1.0]
-    ],
-    widthM: 1.72,
-    skirt: { widthM: 1.64, heightM: 0.17, lengthM: 3.1, yM: 0.38 },
-    wheelRadiusM: 0.31,
-    wheelWidthM: 0.21,
-    wheelPositions: [
-      [0.82, 1.12],
-      [-0.82, 1.12],
-      [0.82, -1.1],
-      [-0.82, -1.1]
-    ],
-    headlamp: [0.56, 0.82, 1.62],
-    taillamp: [0.58, 0.9, -1.58]
-  },
-  {
-    // SUV/crossover: higher ride height, boxier and taller than the others.
-    name: 'suv',
-    body: [
-      [2.0, 0.52],
-      [2.06, 1.0],
-      [1.7, 1.16],
-      [0.86, 1.22],
-      [0.5, 1.68],
-      [-0.62, 1.72],
-      [-1.3, 1.4],
-      [-1.9, 1.32],
-      [-2.08, 1.02],
-      [-2.0, 0.52]
-    ],
-    glass: [
-      [0.54, 1.62],
-      [-0.62, 1.66],
-      [-1.24, 1.36],
-      [0.92, 1.28]
-    ],
-    widthM: 1.88,
-    skirt: { widthM: 1.8, heightM: 0.22, lengthM: 3.9, yM: 0.5 },
-    wheelRadiusM: 0.38,
-    wheelWidthM: 0.25,
-    wheelPositions: [
-      [0.9, 1.32],
-      [-0.9, 1.32],
-      [0.9, -1.3],
-      [-0.9, -1.3]
-    ],
-    headlamp: [0.62, 1.0, 2.0],
-    taillamp: [0.64, 1.08, -1.96]
-  },
-  {
-    // Estate/wagon: sedan front, roofline extended flat back to a vertical tailgate.
-    name: 'wagon',
-    body: [
-      [2.12, 0.4],
-      [2.16, 0.82],
-      [1.74, 0.96],
-      [0.88, 1.0],
-      [0.42, 1.42],
-      [-1.0, 1.46],
-      [-1.72, 1.44],
-      [-2.02, 1.0],
-      [-2.18, 0.84],
-      [-2.12, 0.4]
-    ],
-    glass: [
-      [0.46, 1.36],
-      [-1.0, 1.4],
-      [-1.66, 1.36],
-      [-1.94, 1.02],
-      [0.9, 1.03]
-    ],
-    widthM: 1.78,
-    skirt: { widthM: 1.7, heightM: 0.18, lengthM: 4.2, yM: 0.38 },
-    wheelRadiusM: 0.33,
-    wheelWidthM: 0.22,
-    wheelPositions: [
-      [0.85, 1.42],
-      [-0.85, 1.42],
-      [0.85, -1.5],
-      [-0.85, -1.5]
-    ],
-    headlamp: [0.58, 0.84, 2.12],
-    taillamp: [0.62, 0.92, -2.1]
-  }
-];
-
 const carBodyMaterials = [0xb4b8bd, 0x1c1f26, 0x8b1e1e, 0x27436b, 0xe8e2d0, 0x4a4f57, 0x2f5d4a, 0xc9a227].map(
   (color) => new THREE.MeshPhysicalMaterial({ color, roughness: 0.3, metalness: 0.25, clearcoat: 0.65, clearcoatRoughness: 0.23 })
 );
-
-type CarVariant = CarVariantDef & {
-  bodyGeometry: THREE.BufferGeometry;
-  glassGeometry: THREE.BufferGeometry;
-  skirtGeometry: THREE.BufferGeometry;
-  tyreGeometry: THREE.BufferGeometry;
-  rimGeometry: THREE.BufferGeometry;
-  darkDetails: THREE.BufferGeometry;
-  chromeDetails: THREE.BufferGeometry;
-  plates: THREE.BufferGeometry;
-  windscreen: THREE.BufferGeometry;
-};
-
-function carWindscreen(def: CarVariantDef): THREE.BufferGeometry {
-  const [topZ, topY] = def.glass[0];
-  const [bottomZ, bottomY] = def.glass[def.glass.length - 1];
-  const half = def.widthM * 0.41;
-  const geometry = new THREE.BufferGeometry();
-  geometry.setAttribute('position', new THREE.Float32BufferAttribute([
-    -half, bottomY, bottomZ + 0.085, half, bottomY, bottomZ + 0.085,
-    half * 0.92, topY, topZ + 0.085, -half * 0.92, topY, topZ + 0.085
-  ], 3));
-  geometry.setIndex([0, 1, 2, 0, 2, 3]);
-  geometry.computeVertexNormals();
-  return geometry;
-}
 
 function alloyWheel(radius: number, width: number): THREE.BufferGeometry {
   const parts: THREE.BufferGeometry[] = [axleCylinder(radius * 0.19, width + 0.025, 12)];
@@ -271,50 +83,10 @@ function alloyWheel(radius: number, width: number): THREE.BufferGeometry {
   return result;
 }
 
-function carDetails(def: CarVariantDef, finish: 'dark' | 'chrome' | 'plate'): THREE.BufferGeometry {
-  const parts: THREE.BufferGeometry[] = [];
-  const box = (size: [number, number, number], position: [number, number, number]) => {
-    parts.push(new THREE.BoxGeometry(...size).translate(...position));
-  };
-  const front = def.headlamp[2] + 0.09;
-  const rear = def.taillamp[2] - 0.09;
-  if (finish === 'plate') {
-    for (const z of [front + 0.015, rear - 0.015]) box([0.46, 0.095, 0.018], [0, 0.66, z]);
-  } else if (finish === 'dark') {
-    box([0.85, 0.13, 0.04], [0, def.headlamp[1] - 0.12, front]);
-    box([def.widthM * 0.74, 0.065, 0.04], [0, def.skirt.yM + 0.05, front]);
-    for (const side of [-1, 1]) {
-      const x = side * (def.widthM / 2 + 0.028);
-      box([0.018, 0.44, 0.009], [x, def.skirt.yM + 0.39, -0.08]);
-      box([0.022, 0.026, 1.8], [x, def.skirt.yM + 0.63, -0.25]);
-    }
-  } else {
-    for (let i = 0; i < 4; i++) box([0.76, 0.008, 0.012], [0, def.headlamp[1] - 0.165 + i * 0.03, front + 0.025]);
-    for (const side of [-1, 1]) for (const z of [0.24, -0.65]) {
-      box([0.028, 0.025, 0.16], [side * (def.widthM / 2 + 0.035), def.skirt.yM + 0.56, z]);
-    }
-    box([0.075, 0.055, 0.015], [0, def.taillamp[1], rear]);
-  }
-  const result = mergeGeometries(parts, false)!;
-  parts.forEach(part => part.dispose());
-  return result;
-}
-
-// Each variant's geometry is built once at module load, same as every other
-// shared shape in this file — buildCar only ever wraps them in a fresh Group.
-const CAR_VARIANTS: CarVariant[] = CAR_VARIANT_DEFS.map((def) => ({
-  ...def,
-  bodyGeometry: extrudeProfile(def.body, def.widthM, 0.06),
-  // The glazing is a hair wider than the shell so it reads as a dark band
-  // wrapping the cabin instead of z-fighting with the body sides.
-  glassGeometry: extrudeProfile(def.glass, def.widthM + 0.04, 0.02),
-  skirtGeometry: new THREE.BoxGeometry(def.skirt.widthM, def.skirt.heightM, def.skirt.lengthM),
-  tyreGeometry: axleCylinder(def.wheelRadiusM, def.wheelWidthM, 14),
-  rimGeometry: alloyWheel(def.wheelRadiusM, def.wheelWidthM),
-  darkDetails: carDetails(def, 'dark'),
-  chromeDetails: carDetails(def, 'chrome'),
-  plates: carDetails(def, 'plate'),
-  windscreen: carWindscreen(def)
+const CAR_VARIANTS = roadCarGeometries.map(geometry => ({
+  ...geometry,
+  tyreGeometry: axleCylinder(geometry.wheelRadiusM, geometry.wheelWidthM, 20),
+  rimGeometry: alloyWheel(geometry.wheelRadiusM, geometry.wheelWidthM),
 }));
 
 function makeWheel(tyre: THREE.BufferGeometry, rim: THREE.BufferGeometry): THREE.Group {
@@ -328,65 +100,19 @@ function buildCar(): TrafficRig {
   const root = new THREE.Group();
   root.name = `Traffic car (${variant.name})`;
 
-  const body = new THREE.Mesh(variant.bodyGeometry, pick(carBodyMaterials));
-  body.castShadow = true;
-  const glass = new THREE.Mesh(variant.glassGeometry, glassMaterial);
-  const skirt = new THREE.Mesh(variant.skirtGeometry, trimMaterial);
-  skirt.position.y = variant.skirt.yM;
-  root.add(body, glass, skirt);
-  const windscreen = new THREE.Mesh(variant.windscreen, glassMaterial);
-  windscreen.name = 'Raked front windscreen';
-  root.add(windscreen);
   for (const [geometry, material, name] of [
-    [variant.darkDetails, trimMaterial, 'Grille, lower intake and door seams'],
-    [variant.chromeDetails, rimMaterial, 'Grille slats, door handles and rear badge'],
-    [variant.plates, plateMaterial, 'Front and rear registration plates']
+    [variant.paint, pick(carBodyMaterials), 'Painted body, fenders and mirrors'],
+    [variant.glass, glassMaterial, 'Curved windscreen and side glazing'],
+    [variant.trim, trimMaterial, 'Grilles, seams and wheel well trim'],
+    [variant.metal, rimMaterial, 'Grille slats, mirror faces and handles'],
+    [variant.plate, plateMaterial, 'Blank registration plates'],
+    [variant.headlamps, headlampMaterial, 'Headlamp lenses'],
+    [variant.taillamps, taillampMaterial, 'Tail lamp lenses'],
   ] as const) {
-    const detail = new THREE.Mesh(geometry, material);
-    detail.name = name;
-    root.add(detail);
-  }
-
-  // Mirrors, number-plate holders and glazing pillars share one unit cube and
-  // one instanced draw call. They sharpen the silhouette without multiplying
-  // the per-car mesh count.
-  const details = new THREE.InstancedMesh(carDetailGeometry, trimMaterial, 6);
-  const matrix = new THREE.Matrix4();
-  const quaternion = new THREE.Quaternion();
-  const position = new THREE.Vector3();
-  const scale = new THREE.Vector3();
-  let detailIndex = 0;
-  for (const side of [-1, 1]) {
-    position.set(side * (variant.widthM / 2 + 0.07), 1.12, 0.52);
-    scale.set(0.13, 0.1, 0.24);
-    matrix.compose(position, quaternion, scale);
-    details.setMatrixAt(detailIndex++, matrix);
-  }
-  for (const z of [variant.headlamp[2] + 0.02, variant.taillamp[2] - 0.02]) {
-    position.set(0, 0.66, z);
-    scale.set(0.52, 0.12, 0.035);
-    matrix.compose(position, quaternion, scale);
-    details.setMatrixAt(detailIndex++, matrix);
-  }
-  for (const side of [-1, 1]) {
-    position.set(side * (variant.widthM / 2 + 0.025), variant.name === 'suv' ? 1.49 : 1.22, -0.15);
-    scale.set(0.025, 0.36, 0.085);
-    matrix.compose(position, quaternion, scale);
-    details.setMatrixAt(detailIndex++, matrix);
-  }
-  details.name = 'Traffic car mirrors, plates and window pillars';
-  details.instanceMatrix.needsUpdate = true;
-  root.add(details);
-
-  for (const [[x, y, z], material] of [
-    [variant.headlamp, headlampMaterial],
-    [[-variant.headlamp[0], variant.headlamp[1], variant.headlamp[2]], headlampMaterial],
-    [variant.taillamp, taillampMaterial],
-    [[-variant.taillamp[0], variant.taillamp[1], variant.taillamp[2]], taillampMaterial]
-  ] as [[number, number, number], THREE.Material][]) {
-    const lamp = new THREE.Mesh(lampGeometry, material);
-    lamp.position.set(x, y, z);
-    root.add(lamp);
+    const mesh = new THREE.Mesh(geometry, material);
+    mesh.name = name;
+    mesh.castShadow = geometry === variant.paint || geometry === variant.glass;
+    root.add(mesh);
   }
 
   const wheels: THREE.Object3D[] = [];
@@ -402,108 +128,42 @@ function buildCar(): TrafficRig {
 // ---------------------------------------------------------------------------
 // Truck
 
-const TRUCK_WHEEL_RADIUS_M = 0.46;
-// Cab-over profile: steep grille, tall raked screen, flat roof.
-const truckCabGeometry = extrudeProfile(
-  [
-    [1.12, 0.62],
-    [1.16, 1.3],
-    [1.06, 1.62],
-    [0.92, 2.56],
-    [-1.1, 2.62],
-    [-1.1, 0.62]
-  ],
-  2.24,
-  0.06
-);
-const truckGlassGeometry = extrudeProfile(
-  [
-    [0.88, 2.46],
-    [-0.34, 2.5],
-    [-0.34, 1.74],
-    [1.0, 1.7]
-  ],
-  2.28,
-  0.02
-);
-const truckBoxGeometry = new THREE.BoxGeometry(2.36, 2.1, 5.1);
-const truckChassisGeometry = new THREE.BoxGeometry(2.1, 0.26, 7.2);
-const truckTyreGeometry = axleCylinder(TRUCK_WHEEL_RADIUS_M, 0.3, 14);
-const truckRimGeometry = axleCylinder(0.24, 0.315, 10);
-function truckDetailGeometry(): THREE.BufferGeometry {
-  const parts: THREE.BufferGeometry[] = [];
-  const box = (size: [number, number, number], at: [number, number, number]) =>
-    parts.push(new THREE.BoxGeometry(...size).translate(...at));
-  // Cargo side stiffeners and rear double doors keep the box legible from a distance.
-  for (const side of [-1, 1]) {
-    for (const z of [-3.4, -2.45, -1.5, -0.55, 0.4, 1.2])
-      box([0.025, 1.98, 0.035], [side * 1.2, 1.85, z]);
-    box([0.035, 0.045, 5.05], [side * 1.2, 0.86, -1.15]);
-    box([0.035, 0.045, 5.05], [side * 1.2, 2.84, -1.15]);
-    box([0.025, 1.85, 0.03], [side * 0.59, 1.85, -3.72]);
-    box([0.025, 0.1, 0.17], [side * 1.19, 2.05, 2.86]); // mirrors
-  }
-  box([2.3, 0.035, 0.035], [0, 2.85, -3.72]);
-  box([2.3, 0.035, 0.035], [0, 0.83, -3.72]);
-  box([0.025, 1.9, 0.035], [0, 1.85, -3.72]);
-  for (let i = 0; i < 5; i++) box([0.88, 0.018, 0.025], [0, 1.05 + i * 0.075, 3.69]);
-  const result = mergeGeometries(parts, false)!;
-  parts.forEach(part => part.dispose());
-  return result;
-}
-const truckDetailsGeometry = truckDetailGeometry();
-const truckCabMaterials = [0xd0d3d6, 0x2b3a4a, 0xb0783c, 0x8f2222, 0x336655].map(
+const truckCabMaterials = [0xc8d1d8, 0x385676, 0xba7c39, 0x923138, 0x3e665c].map(
   (color) => new THREE.MeshStandardMaterial({ color, roughness: 0.45, metalness: 0.3 })
 );
-const truckBoxMaterials = [0xe9e9e3, 0xd8d2c4, 0xc4ccd4].map(
+const truckBoxMaterials = [0x46525e, 0x82858a, 0xc8cdd2].map(
   (color) => new THREE.MeshStandardMaterial({ color, roughness: 0.72 })
 );
 
-// Front axle under the cab, then a twin rear axle under the box.
-const TRUCK_WHEEL_POSITIONS: [number, number][] = [
-  [1.06, 2.5],
-  [-1.06, 2.5],
-  [1.06, -1.2],
-  [-1.06, -1.2],
-  [1.06, -2.3],
-  [-1.06, -2.3]
-];
+const truckAccentMaterial = new THREE.MeshStandardMaterial({ color: 0x4e8ca9, metalness: .34, roughness: .42 });
 
 function buildTruck(): TrafficRig {
   const root = new THREE.Group();
-  root.name = 'Traffic truck';
-
-  const cab = new THREE.Mesh(truckCabGeometry, pick(truckCabMaterials));
-  cab.castShadow = true;
-  cab.position.z = 2.5;
-  const glass = new THREE.Mesh(truckGlassGeometry, glassMaterial);
-  glass.position.z = 2.5;
-  const box = new THREE.Mesh(truckBoxGeometry, pick(truckBoxMaterials));
-  box.castShadow = true;
-  box.position.set(0, 1.85, -1.15); // abuts the cab exactly, leaving no slit
-  const chassis = new THREE.Mesh(truckChassisGeometry, trimMaterial);
-  chassis.position.y = 0.7;
-  root.add(cab, glass, box, chassis);
-  root.add(new THREE.Mesh(truckDetailsGeometry, rimMaterial));
-
-  for (const x of [0.62, -0.62]) {
-    const lamp = new THREE.Mesh(lampGeometry, headlampMaterial);
-    lamp.position.set(x, 1.02, 3.68);
-    root.add(lamp);
-  }
-  for (const x of [0.72, -0.72]) {
-    const lamp = new THREE.Mesh(lampGeometry, taillampMaterial);
-    lamp.position.set(x, 1.05, -3.72);
-    root.add(lamp);
+  root.name = 'Traffic truck (aerodynamic cab-over)';
+  const model = roadTruckGeometry;
+  for (const [geometry, material, name] of [
+    [model.cab, pick(truckCabMaterials), 'Sculpted cab and roof fairing'],
+    [model.cargo, pick(truckBoxMaterials), 'Framed cargo body'],
+    [model.glass, glassMaterial, 'Raked cab glass'],
+    [model.trim, trimMaterial, 'Grille, chassis and cargo door panels'],
+    [model.metal, rimMaterial, 'Grille slats, steps and cargo hardware'],
+    [model.accent, truckAccentMaterial, 'Cab and cargo accent strip'],
+    [model.plates, plateMaterial, 'Blank registration plates'],
+    [model.headlamps, headlampMaterial, 'Truck headlamp lenses'],
+    [model.taillamps, taillampMaterial, 'Truck tail lamp lenses'],
+  ] as const) {
+    const mesh = new THREE.Mesh(geometry, material);
+    mesh.name = name;
+    mesh.castShadow = geometry === model.cab || geometry === model.cargo;
+    root.add(mesh);
   }
 
-  const wheels: THREE.Object3D[] = [];
-  for (const [x, z] of TRUCK_WHEEL_POSITIONS) {
-    const wheel = makeWheel(truckTyreGeometry, truckRimGeometry);
+  const wheels = truckWheelPositions.map(([x, z]) => {
+    const wheel = makeWheel(model.tyre, model.rim);
     wheel.position.set(x, TRUCK_WHEEL_RADIUS_M, z);
     root.add(wheel);
-    wheels.push(wheel);
-  }
+    return wheel;
+  });
   return { root, wheels, wheelRadiusM: TRUCK_WHEEL_RADIUS_M, cranks: [] };
 }
 
