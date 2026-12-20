@@ -14,6 +14,7 @@ import { LiveTunnelLayer } from './LiveTunnelLayer';
 import { LiveTrackLayer } from './LiveTrackLayer';
 import { LiveHauptbahnhof } from './LiveHauptbahnhof';
 import { LiveCharlottenplatz } from './LiveCharlottenplatz';
+import { LiveDegerloch } from './LiveDegerloch';
 import { LiveKillesberg } from './LiveKillesberg';
 import { LiveRotebuehlplatz } from './LiveRotebuehlplatz';
 import { LiveSchlossplatz } from './LiveSchlossplatz';
@@ -262,7 +263,8 @@ export class Live3DScene {
         new LiveCharlottenplatz(this.projection, groundHeight, 'upper'),
         new LiveCharlottenplatz(this.projection, groundHeight, 'lower'),
         new LiveRotebuehlplatz(this.projection, groundHeight),
-        new LiveKillesberg(this.projection, groundHeight));
+        new LiveKillesberg(this.projection, groundHeight),
+        new LiveDegerloch(this.projection, groundHeight));
       for (const station of this.stationModels) this.scene.add(station.root);
     }
     this.tunnels = new LiveTunnelLayer(this.projection, this.tunnelIndex, groundHeight, this.stationModels);

@@ -17,6 +17,8 @@ import { isRotebuehlplatzStadtbahn, rotebuehlplatzTrack } from '../stations/styl
 import { conformRotebuehlplatzToRoute, loadRotebuehlplatzModel } from '../stations/styles/vvs/rotebuehlplatzModel';
 import { killesbergDirection } from '../stations/styles/vvs/killesbergLayout';
 import { conformKillesbergToRoute, loadKillesbergModel } from '../stations/styles/vvs/killesbergModel';
+import { degerlochTrack } from '../stations/styles/vvs/degerlochLayout';
+import { conformDegerlochToRoute, loadDegerlochModel } from '../stations/styles/vvs/degerlochModel';
 import { disposeStationModel } from '../stations/StationModelGeometry';
 
 /** Builds platforms, canopies, signage, and stops for every guideway type. */
@@ -93,6 +95,10 @@ export class StationLayer {
           const direction = killesbergDirection(this.ctx.route);
           if (direction) this.installModel(loadKillesbergModel(), fallback.root,
             model => conformKillesbergToRoute(model, this.ctx, placement, direction));
+        } else if (station.name === 'Degerloch') {
+          const track = degerlochTrack(this.ctx.route);
+          if (track) this.installModel(loadDegerlochModel(), fallback.root,
+            model => conformDegerlochToRoute(model, this.ctx, placement, track));
         } else if (station.name === 'Schlossplatz') {
           const track = schlossplatzTrack(this.ctx.route);
           if (track) this.installModel(loadSchlossplatzModel(), fallback.root,
