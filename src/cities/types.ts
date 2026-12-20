@@ -72,6 +72,7 @@ export type CityDefinition = CityCatalogEntry & {
   // Optional procedural landmark layer and OSM-building exclusion zones.
   corridorAsset?: (route: DemoRoute) => { url: string; attribution: string };
   routeProfile?: (route: DemoRoute, curve: THREE.CatmullRomCurve3) => THREE.CatmullRomCurve3;
+  prepareRoute?: (route: DemoRoute) => DemoRoute;
   detailSection?: (route: DemoRoute) => DetailSection | undefined;
   sceneryBuildingModels?: (route: DemoRoute, lat: number, lon: number, height?: number) => readonly string[] | undefined;
   mappedSceneryModels?: (route: DemoRoute) => readonly MappedSceneryModel[];

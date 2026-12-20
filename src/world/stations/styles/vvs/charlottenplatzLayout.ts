@@ -9,6 +9,8 @@ const upperLines = new Set(['U5', 'U6', 'U7', 'U12', 'U15']);
 const lowerLines = new Set(['U2', 'U4', 'U11', 'U14']);
 
 export const CHARLOTTENPLATZ_DEPTH_BLEND_M = 190;
+// Low bay spans 36.62–65.5 m in the export, whose upper frame starts at -5 m.
+export const CHARLOTTENPLATZ_HERITAGE_STOP_M = 56;
 
 export const CHARLOTTENPLATZ_LEVELS = {
   upper: {
@@ -34,7 +36,7 @@ export const CHARLOTTENPLATZ_LOWER_YAW = 111 * Math.PI / 180;
 export const CHARLOTTENPLATZ_LOWER_Z = 23.3;
 export const CHARLOTTENPLATZ_TRACK_HALF_SPACING_M = 1.89;
 
-type StationRoute = Pick<DemoRoute, 'line' | 'stations'>;
+type StationRoute = Pick<DemoRoute, 'line' | 'stations' | 'transportMode'>;
 const tracks = new WeakMap<StationRoute, CharlottenplatzTrack | undefined>();
 
 export function charlottenplatzTrack(route: StationRoute): CharlottenplatzTrack | undefined {
@@ -43,6 +45,10 @@ export function charlottenplatzTrack(route: StationRoute): CharlottenplatzTrack 
 }
 
 function resolveTrack(route: StationRoute): CharlottenplatzTrack | undefined {
+  if (route.transportMode === 'oldtimer') {
+    if (route.line === '21') return 2;
+    if (route.line === '23') return route.stations[0]?.name === 'Straßenbahnmuseum' ? 3 : 4;
+  }
   const index = route.stations.findIndex(stop => stop.name === stationName);
   if (index < 0) return undefined;
   const previous = route.stations[index - 1]?.name;

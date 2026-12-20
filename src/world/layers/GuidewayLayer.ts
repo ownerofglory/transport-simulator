@@ -369,7 +369,7 @@ export class GuidewayLayer {
     // open sky between the two, and a few metres of overlap reads as the tunnel
     // mouth at the platform end.
     const spans: Array<[number, number]> = [];
-    const stops = this.ctx.route.stations
+    const stops = (this.ctx.route.sceneryStations ?? this.ctx.route.stations)
       .map((station) => {
         const t = station.distanceM / routeLengthM;
         // An island box is longer than a side one, because its tracks are still

@@ -31,6 +31,7 @@ export class RouteRepository {
     const cached = this.routes.get(key);
     if (cached) return { routes: cached, attribution: manifest.attribution };
     const loaded = await loadRoutesForMode(mode, manifest, city.demoRoutesFallback, city.routeManifestFallback.attribution);
+    if (city.prepareRoute) loaded.routes = loaded.routes.map(city.prepareRoute);
     this.routes.set(key, loaded.routes);
     return loaded;
   }

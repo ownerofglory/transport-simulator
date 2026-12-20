@@ -31,6 +31,7 @@ export function overheadSpans(length: number, underground: (t: number) => boolea
 export function buildOverheadLines(ctx: WorldLayerContext, root: THREE.Group, section?: DetailSection) {
   const length = ctx.route.routeLengthM;
   if (!(length > 0)) return;
+  const contactHeight = ctx.overheadContactHeightM ?? CONTACT_HEIGHT_M;
   const cells = new Map<string, THREE.Matrix4[]>();
   const forward = new THREE.Vector3(0, 0, 1);
   const point = (d: number, lateral: number, height: number) => {
@@ -70,7 +71,7 @@ export function buildOverheadLines(ctx: WorldLayerContext, root: THREE.Group, se
       }
       for (const lane of lanes) {
         const x = ctx.laneOffsetAtT(d / length, lane);
-        beam(point(d, x, CONTACT_HEIGHT_M), point(d, x, 6.6), 0.055);
+        beam(point(d, x, contactHeight), point(d, x, 6.6), 0.055);
       }
     }
     for (const lane of lanes) {
@@ -79,9 +80,9 @@ export function buildOverheadLines(ctx: WorldLayerContext, root: THREE.Group, se
       for (let i = 0; i < parts; i++) {
         const a = THREE.MathUtils.lerp(start, end, i / parts), b = THREE.MathUtils.lerp(start, end, (i + 1) / parts);
         const sag = (j: number) => 6.6 - 0.54 * Math.sin(Math.PI * j / parts);
-        beam(at(a, CONTACT_HEIGHT_M), at(b, CONTACT_HEIGHT_M), 0.045);
+        beam(at(a, contactHeight), at(b, contactHeight), 0.045);
         beam(at(a, sag(i)), at(b, sag(i + 1)), 0.035);
-        if (i === Math.floor(parts / 2)) beam(at(a, CONTACT_HEIGHT_M), at(a, sag(i)), 0.035);
+        if (i === Math.floor(parts / 2)) beam(at(a, contactHeight), at(a, sag(i)), 0.035);
       }
     }
   }

@@ -45,6 +45,7 @@ export type TransportModeDefinition = {
   interiorCameraProfile: InteriorCameraProfile;
   simulatedOpposingTraffic?: boolean;
   railGaugeM?: number;
+  overheadContactHeightM?: number;
   passengerOffsetM?: number; // route-forward offset for fallback passenger camera placement
   lineAccentColor?: string; // CSS/canvas color used for vehicle displays and route accents
   vehicleDesignId?: string; // optional explicit vehicle registry id, overrides vehicleFamily/vehicleKind resolution

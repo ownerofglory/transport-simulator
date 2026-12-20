@@ -35,7 +35,10 @@ export function conformCharlottenplatzToRoute(
   if (level === 'upper') {
     const historicShift = ctx.railGaugeM / 2 - 1 + .2825 * spacingScale;
     for (const [name, side] of [['MeterRail3', 1], ['MeterRail4', -1]] as const) {
-      model.getObjectByName(name)?.traverse(object => {
+      const meterRail = model.getObjectByName(name);
+      if (!meterRail) continue;
+      meterRail.visible = ctx.railGaugeM !== 1;
+      meterRail.traverse(object => {
         if (object instanceof THREE.Mesh) object.geometry.translate(side * historicShift / spacingScale, .03, 0);
       });
     }

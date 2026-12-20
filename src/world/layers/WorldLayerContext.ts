@@ -18,6 +18,7 @@ export type WorldLayerContext = {
   route: DemoRoute;
   guidewayKind: GuidewayKind;
   overheadLines?: boolean;
+  overheadContactHeightM?: number;
   // Station style provider id for the active mode; undefined uses the legacy
   // per-guideway station builders.
   stationStyleId?: string;

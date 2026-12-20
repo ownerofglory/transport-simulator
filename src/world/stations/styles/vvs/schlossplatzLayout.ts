@@ -10,8 +10,9 @@ export const SCHLOSSPLATZ_HALL = { startM: -42, endM: 82 };
 export const SCHLOSSPLATZ_RAILS = { startM: -45, endM: 83 };
 export const SCHLOSSPLATZ_CURVE = 0.00245;
 export const SCHLOSSPLATZ_TRACK_X = { 1: -2.1, 2: 2.1 };
+export const SCHLOSSPLATZ_HERITAGE_STOP_M = 60;
 
-type StationRoute = Pick<DemoRoute, 'line' | 'stations'>;
+type StationRoute = Pick<DemoRoute, 'line' | 'stations' | 'transportMode'>;
 const tracks = new WeakMap<StationRoute, 1 | 2 | undefined>();
 
 export function schlossplatzTrack(route: StationRoute): 1 | 2 | undefined {
@@ -20,6 +21,9 @@ export function schlossplatzTrack(route: StationRoute): 1 | 2 | undefined {
 }
 
 function resolveTrack(route: StationRoute): 1 | 2 | undefined {
+  if (route.transportMode === 'oldtimer' && route.line === '23') {
+    return route.stations[0]?.name === 'Straßenbahnmuseum' ? 1 : 2;
+  }
   if (!/^U\d+$/i.test(route.line)) return undefined;
   const index = route.stations.findIndex(stop => stop.name === 'Schlossplatz');
   if (index < 0) return undefined;

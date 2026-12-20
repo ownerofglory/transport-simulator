@@ -1,7 +1,7 @@
 import type { DemoRoute } from '../../../../route';
 
 export type HauptbahnhofTrack = 1 | 2 | 3 | 4;
-export type HauptbahnhofRoute = Pick<DemoRoute, 'line' | 'stations'>;
+export type HauptbahnhofRoute = Pick<DemoRoute, 'line' | 'stations' | 'transportMode'>;
 
 export const HAUPTBAHNHOF_STYLE = 'vvs-stadtbahn';
 export const HAUPTBAHNHOF_HALF_LENGTH_M = 56;
@@ -22,7 +22,7 @@ export const HAUPTBAHNHOF_CENTER = { lat: 48.78316, lon: 9.18112 };
 export const HAUPTBAHNHOF_HEADING = Math.atan2(0.835, 0.550);
 
 export function isHauptbahnhofStadtbahn(name: string): boolean {
-  return /^Haupt(?:bahnhof|bf)(?:\s*\([^)]*Klett[^)]*\))$/i.test(name.trim());
+  return /^Haupt(?:bahnhof|bf)\s*\([^)]*Klett[^)]*\)(?:\s+Gleis\s+[1-4])?$/i.test(name.trim());
 }
 
 export function hauptbahnhofTrackX(track: HauptbahnhofTrack): number {
@@ -41,6 +41,10 @@ export function hauptbahnhofTrack(route: HauptbahnhofRoute): HauptbahnhofTrack |
 }
 
 function resolveTrack(route: HauptbahnhofRoute): HauptbahnhofTrack | undefined {
+  if (route.transportMode === 'oldtimer') {
+    if (route.line === '21') return 2;
+    if (route.line === '23') return route.stations[0]?.name === 'Straßenbahnmuseum' ? 4 : 3;
+  }
   if (!/^U\d+$/i.test(route.line)) return undefined;
   const index = route.stations.findIndex(station => isHauptbahnhofStadtbahn(station.name));
   if (index < 0) return undefined;

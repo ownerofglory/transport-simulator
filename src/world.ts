@@ -144,7 +144,7 @@ export class TransitWorld {
     // any track geometry, vehicle placement, or camera anchor is built.
     this.trackSpread = new TrackSpreadProfile(
       islandSpreadZones(
-        this.route.stations,
+        this.route.sceneryStations ?? this.route.stations,
         this.guidewayKind,
         this.oppositeLaneOffsetM,
         this.modeDefinition?.stationStyleId
@@ -527,7 +527,9 @@ export class TransitWorld {
       curve: this.curve,
       route: this.route,
       guidewayKind: this.guidewayKind,
-      overheadLines: this.city?.id === 'stuttgart' && ['stadtbahn', 's-bahn', 'zacke'].includes(this.guidewayKind),
+      overheadLines: this.modeDefinition?.overheadContactHeightM !== undefined ||
+        (this.city?.id === 'stuttgart' && ['stadtbahn', 's-bahn', 'zacke'].includes(this.guidewayKind)),
+      overheadContactHeightM: this.modeDefinition?.overheadContactHeightM,
       stationStyleId: this.modeDefinition?.stationStyleId,
       activeLaneOffsetM: this.activeLaneOffsetM,
       oppositeLaneOffsetM: this.oppositeLaneOffsetM,

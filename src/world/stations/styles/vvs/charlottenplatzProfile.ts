@@ -5,7 +5,8 @@ import { CHARLOTTENPLATZ_DEPTH_BLEND_M, CHARLOTTENPLATZ_LEVELS, charlottenplatzD
 export function charlottenplatzProfile(route: DemoRoute, curve: THREE.CatmullRomCurve3): THREE.CatmullRomCurve3 {
   const track = charlottenplatzTrack(route);
   if (track !== 1 && track !== 2) return curve;
-  const station = route.stations.find(stop => stop.name === 'Charlottenplatz')!;
+  const station = (route.sceneryStations ?? route.stations).find(stop => stop.name === 'Charlottenplatz');
+  if (!station) return curve;
   return new LowerPlatformCurve(curve, station.distanceM, route.routeLengthM, charlottenplatzDirection(track));
 }
 

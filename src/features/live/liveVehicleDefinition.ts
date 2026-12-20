@@ -1,5 +1,6 @@
 import type { CityDefinition } from '../../cities';
 import type { VehicleKind } from '../../domain/transport';
+import { isStuttgartOldtimerRouteId } from '../../domain/heritage';
 import {
   BW_MIREO_DESIGN_ID,
   defaultInteriorCameraProfile,
@@ -33,7 +34,7 @@ function liveModeToKind(mode: LiveMode | undefined): VehicleKind {
  */
 export function resolveLiveVehicleDefinition(vehicle: LiveVehicle, city: CityDefinition | undefined): VehicleDefinition {
   // Identify heritage runs by their feed IDs even when the realtime feed marks them as buses.
-  const heritageMode = city?.id === 'stuttgart' && /^de:vvs:6202[13]_:$/.test(vehicle.routeId ?? '')
+  const heritageMode = city?.id === 'stuttgart' && isStuttgartOldtimerRouteId(vehicle.routeId)
     ? city.transportModes.find(mode => mode.id === 'oldtimer') : undefined;
   const kind = heritageMode?.vehicleKind ?? stuttgartMountainRailway(vehicle, city) ?? liveModeToKind(vehicle.mode);
   const preferredMode = vehicle.mode === 'light-rail' ? 'stadtbahn' : vehicle.mode;

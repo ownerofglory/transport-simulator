@@ -7,7 +7,7 @@ export const ROTEBUEHLPLATZ_HALL = { startM: -64, endM: 64 };
 export const ROTEBUEHLPLATZ_RAILS = { startM: -69, endM: 69 };
 export const ROTEBUEHLPLATZ_TRACK_HALF_SPACING_M = 1.98;
 
-type StationRoute = Pick<DemoRoute, 'line' | 'stations'>;
+type StationRoute = Pick<DemoRoute, 'line' | 'stations' | 'transportMode'>;
 export type RotebuehlplatzTrack = 1 | 2;
 const tracks = new WeakMap<StationRoute, RotebuehlplatzTrack | undefined>();
 
@@ -21,6 +21,7 @@ export function rotebuehlplatzTrack(route: StationRoute): RotebuehlplatzTrack | 
 }
 
 function resolveTrack(route: StationRoute): RotebuehlplatzTrack | undefined {
+  if (route.transportMode === 'oldtimer' && route.line === '21') return 1;
   if (!/^U\d+$/i.test(route.line.trim())) return undefined;
   const index = route.stations.findIndex(stop => isRotebuehlplatzStadtbahn(stop.name));
   if (index < 0) return undefined;

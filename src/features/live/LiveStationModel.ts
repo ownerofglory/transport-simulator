@@ -3,7 +3,7 @@ import type { DemoRoute } from '../../route';
 import { disposeStationModel } from '../../world/stations/StationModelGeometry';
 import type { LatLon, Projection } from './liveProjection';
 
-type StationRoute = Pick<DemoRoute, 'line' | 'stations'>;
+type StationRoute = Pick<DemoRoute, 'line' | 'stations' | 'transportMode'>;
 type Span = { startM: number; endM: number };
 type Options = {
   center: LatLon;

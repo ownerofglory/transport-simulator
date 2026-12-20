@@ -1,8 +1,10 @@
 import { charlottenplatzProfile } from '../world/stations/styles/vvs/charlottenplatzProfile';
+import { prepareOldtimerStations } from '../world/stations/styles/vvs/oldtimerStations';
 import { betweenStops } from '../world/scenery/detailSection';
 import { createStuttgartLandmarks } from '../landmarks';
 import { routePackages, type RouteFeedManifest } from '../route';
 import type { TransportModeDefinition } from '../domain/transport';
+import { STUTTGART_OLDTIMER_WIRE_HEIGHT_M } from '../domain/heritage';
 import type { CityDefinition, MappedSceneryModel } from './types';
 import { SSB_GT4_DESIGN_ID } from '../vehicles/VehicleDefinition';
 
@@ -72,6 +74,8 @@ const stuttgartTransportModes: TransportModeDefinition[] = [
     vehicleDesignId: SSB_GT4_DESIGN_ID,
     guidewayKind: 'stadtbahn',
     railGaugeM: 1,
+    overheadContactHeightM: STUTTGART_OLDTIMER_WIRE_HEIGHT_M,
+    stationStyleId: 'vvs-stadtbahn',
     interiorCameraProfile: 'tram',
     lineAccentColor: '#f6b906'
   }
@@ -121,6 +125,7 @@ export const stuttgartCity: CityDefinition = {
     attribution: 'DGM1 / LoD2 bearbeitet. Datenquelle: LGL, www.lgl-bw.de, dl-de/by-2-0. Gleise und Straßen © OpenStreetMap contributors (ODbL).'
   }),
   routeProfile: charlottenplatzProfile,
+  prepareRoute: prepareOldtimerStations,
   detailSection: route => {
     if (route.line === 'U15') return betweenStops(route, 'Olgaeck', 'Stelle');
     if (route.line === 'U7') {

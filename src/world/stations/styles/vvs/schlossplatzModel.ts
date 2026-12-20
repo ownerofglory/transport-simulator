@@ -17,5 +17,8 @@ export function conformSchlossplatzToRoute(
   alignStationModelToRoute(model, ctx, placement.station.distanceM, 1, direction,
     x => ctx.activeLaneOffsetM + (x - SCHLOSSPLATZ_TRACK_X[track]) * direction, SCHLOSSPLATZ_RAIL_TOP_M);
   const meterRails = model.getObjectByName('ExploreMeterRails');
-  if (meterRails) meterRails.position.y = 0.10;
+  if (meterRails) {
+    meterRails.visible = ctx.railGaugeM !== 1;
+    meterRails.position.y = 0.10;
+  }
 }

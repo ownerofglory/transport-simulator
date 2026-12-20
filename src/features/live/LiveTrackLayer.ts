@@ -6,6 +6,7 @@ import { resampleTrackXZ, smoothTrackXZ } from './liveTrackGeometry';
 import { TrackOccupancy } from './liveOccupancy';
 import type { LiveStationModel } from './LiveStationModel';
 import { TUNNEL_DEPTH_M } from './LiveTunnelLayer';
+import { STUTTGART_OLDTIMER_WIRE_HEIGHT_M } from '../../domain/heritage';
 
 // Running rails for the live rail network (Stadtbahn / S-Bahn / rail), so vehicles
 // don't float on bare terrain. Mirrors the Explore GuidewayLayer look — a ballast
@@ -44,6 +45,7 @@ export class LiveTrackLayer {
   // rails claim separately: a surface line above a bore must not suppress them.
   private readonly occupancy = new TrackOccupancy(DEDUP);
   private readonly tunnelOccupancy = new TrackOccupancy(DEDUP);
+  private readonly heritageWireOccupancy = new TrackOccupancy(DEDUP);
   private terrainRevision = -1;
   private readyStations = 0;
   private vehicleSignature = -1;
@@ -124,6 +126,7 @@ export class LiveTrackLayer {
 
   private buildRoute(route: TunnelRoute, focus?: THREE.Vector3): void {
     const geo = route.geoPoints!;
+    const heritage = route.transportMode === 'oldtimer';
     const mask = route.tunnelMask ?? [];
     const stations = this.stations.filter(station => station.handles(route));
     // Project + smooth the whole route once. Smoothing preserves the point count,
@@ -154,6 +157,9 @@ export class LiveTrackLayer {
         }
         for (const span of visible) {
           for (const run of occupancy.claimRuns(span)) this.buildRun(run, target);
+          if (heritage && !inTunnel) {
+            for (const run of this.heritageWireOccupancy.claimRuns(span)) this.buildHeritageWire(run, yOffset);
+          }
         }
       }
     }
@@ -171,6 +177,7 @@ export class LiveTrackLayer {
     this.built.clear();
     this.occupancy.clear();
     this.tunnelOccupancy.clear();
+    this.heritageWireOccupancy.clear();
     this.vehicleSignature = -1;
     this.queuedIndexVersion = -1;
     this.pending = [];
@@ -194,6 +201,13 @@ export class LiveTrackLayer {
     target.add(new THREE.Mesh(ribbonGeometry(centers, laterals, BALLAST_HALF_WIDTH_M, -0.06), this.ballastMaterial));
   }
 
+  private buildHeritageWire(centers: THREE.Vector3[], railOffsetM: number): void {
+    const height = STUTTGART_OLDTIMER_WIRE_HEIGHT_M - railOffsetM;
+    const wire = new THREE.CatmullRomCurve3(centers.map(p => new THREE.Vector3(p.x, p.y + height, p.z)));
+    const mesh = new THREE.Mesh(new THREE.TubeGeometry(wire, Math.max(8, centers.length * 2), 0.023, 4), this.railMaterial);
+    mesh.name = 'Live Oltimer contact wire';
+    this.group.add(mesh);
+  }
 }
 
 function horizontalDistance(a: THREE.Vector3, b: THREE.Vector3): number {

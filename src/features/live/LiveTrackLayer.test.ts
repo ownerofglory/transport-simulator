@@ -7,7 +7,7 @@ import type { TrackedVehicle } from './LiveVehicleStore';
 
 const ORIGIN = { lat: 48.78, lon: 9.18 };
 
-type Route = { id: string; geoPoints: [number, number][]; tunnelMask?: boolean[] };
+type Route = { id: string; geoPoints: [number, number][]; tunnelMask?: boolean[]; transportMode?: string };
 
 // A straight north-south alignment, optionally shifted east by `lonOffset`.
 function line(id: string, lonOffset = 0): Route {
@@ -37,6 +37,21 @@ describe('LiveTrackLayer de-duplication', () => {
     const afterFirst = layer.group.children.length;
     layer.update([vehicle('b')], 500, 1);
     expect(layer.group.children.length).toBe(afterFirst);
+  });
+
+  it('adds heritage contact wire over shared surface rails only once', () => {
+    const layer = makeLayer({
+      modern: line('modern'),
+      heritage: { ...line('heritage'), transportMode: 'oldtimer' },
+      reverse: { ...line('reverse'), transportMode: 'oldtimer' }
+    });
+    try {
+      layer.update([vehicle('modern')], 500, 1);
+      expect(layer.group.getObjectByName('Live Oltimer contact wire')).toBeUndefined();
+      layer.update([vehicle('heritage')], 500, 1);
+      layer.update([vehicle('reverse')], 500, 1);
+      expect(layer.group.getObjectsByProperty('name', 'Live Oltimer contact wire')).toHaveLength(1);
+    } finally { layer.dispose(); }
   });
 
   it('still draws a genuinely separate parallel track', () => {

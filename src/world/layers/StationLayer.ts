@@ -72,7 +72,7 @@ export class StationLayer {
   // visual definition per stop, then let the provider build it.
   private buildStyledStations(style: StationStyleProvider): void {
     const buildContext = { layer: this.ctx, root: this.root };
-    this.ctx.route.stations.forEach((station, index) => {
+    (this.ctx.route.sceneryStations ?? this.ctx.route.stations).forEach((station, index) => {
       const placement = resolveStationPlacement(station, index, this.ctx);
       const definition = style.resolve(station, { layer: this.ctx, placement });
       const fallback = style.build(definition, placement, buildContext);

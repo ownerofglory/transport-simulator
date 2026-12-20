@@ -136,6 +136,7 @@ export class VvsStadtbahnStationProvider implements StationStyleProvider {
         ...(!underground && this.style.surfacePlatformLengthM ? { lengthM: this.style.surfacePlatformLengthM } : {})
       } : {}),
       ...override?.platform,
+      ...(context.layer?.route?.transportMode === 'oldtimer' ? { heightM: DEFAULT_DECK_TOP_M } : {}),
       // A stop can be marked as an island by either field; the layout is the one
       // switch the builders (and the world's track spread) read afterwards.
       ...(isIslandLayout(override?.platform, override?.archetype) ? { layout: 'island' as const } : {})
