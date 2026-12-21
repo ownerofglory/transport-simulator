@@ -10,6 +10,7 @@ type Options = {
   heading: number;
   railTopM: number;
   depthOffsetM?: number;
+  daylightHalfLengthM?: number;
   depthBlendM?: number;
   hall: Span;
   rails?: Span;
@@ -92,6 +93,12 @@ export class LiveStationModel {
       point.z -= this.forwardX * correction;
     }
     return points;
+  }
+
+  admitsDaylight(x: number, z: number, route: StationRoute): boolean {
+    const halfLengthM = this.options.daylightHalfLengthM;
+    return halfLengthM !== undefined && this.ready && Math.abs(this.along(x, z)) < halfLengthM &&
+      this.affects(x, z, route);
   }
 
   affects(x: number, z: number, route: StationRoute): boolean {

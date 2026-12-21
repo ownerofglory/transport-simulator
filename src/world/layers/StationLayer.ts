@@ -19,6 +19,8 @@ import { killesbergDirection } from '../stations/styles/vvs/killesbergLayout';
 import { conformKillesbergToRoute, loadKillesbergModel } from '../stations/styles/vvs/killesbergModel';
 import { degerlochTrack } from '../stations/styles/vvs/degerlochLayout';
 import { conformDegerlochToRoute, loadDegerlochModel } from '../stations/styles/vvs/degerlochModel';
+import { WALDAU_PORTAL_M, waldauDirection, type WaldauDirection } from '../stations/styles/vvs/waldauLayout';
+import { conformWaldauToRoute, loadWaldauModel } from '../stations/styles/vvs/waldauModel';
 import { disposeStationModel } from '../stations/StationModelGeometry';
 
 /** Builds platforms, canopies, signage, and stops for every guideway type. */
@@ -30,6 +32,7 @@ export class StationLayer {
   private readonly styleRegistry = createStationStyleRegistry();
   private activeStyle: StationStyleProvider | undefined;
   private disposed = false;
+  private waldauOpening?: { centerM: number; direction: WaldauDirection };
   // Per-guideway station builders; unmapped kinds fall back to rail stations.
   private readonly builders = new BuilderRegistry<GuidewayKind, () => void>()
     .register('bus', () => this.buildBusStops())
@@ -53,6 +56,13 @@ export class StationLayer {
 
   dispose(): void {
     this.disposed = true;
+  }
+
+  enclosureAt(distanceM: number): number | undefined {
+    const opening = this.waldauOpening;
+    if (!opening || Math.abs(distanceM - opening.centerM) >= WALDAU_PORTAL_M) return undefined;
+    // The north track has a concrete slab overhead and shares daylight from the south opening.
+    return opening.direction === 1 ? 0 : 0.32;
   }
 
   setWeather(kind: WeatherKind): void {
@@ -99,6 +109,12 @@ export class StationLayer {
           const track = degerlochTrack(this.ctx.route);
           if (track) this.installModel(loadDegerlochModel(), fallback.root,
             model => conformDegerlochToRoute(model, this.ctx, placement, track));
+        } else if (station.name === 'Waldau') {
+          const direction = waldauDirection(this.ctx.route);
+          if (direction) this.installModel(loadWaldauModel(), fallback.root, model => {
+            conformWaldauToRoute(model, this.ctx, placement, direction);
+            this.waldauOpening = { centerM: station.distanceM, direction };
+          });
         } else if (station.name === 'Schlossplatz') {
           const track = schlossplatzTrack(this.ctx.route);
           if (track) this.installModel(loadSchlossplatzModel(), fallback.root,

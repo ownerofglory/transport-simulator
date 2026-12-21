@@ -15,6 +15,7 @@ import { LiveTrackLayer } from './LiveTrackLayer';
 import { LiveHauptbahnhof } from './LiveHauptbahnhof';
 import { LiveCharlottenplatz } from './LiveCharlottenplatz';
 import { LiveDegerloch } from './LiveDegerloch';
+import { LiveWaldau } from './LiveWaldau';
 import { LiveKillesberg } from './LiveKillesberg';
 import { LiveRotebuehlplatz } from './LiveRotebuehlplatz';
 import { LiveSchlossplatz } from './LiveSchlossplatz';
@@ -131,6 +132,7 @@ export class Live3DScene {
   // bore read as earth instead of bright daylight.
   private readonly skyColor = new THREE.Color(0x9fc6e8);
   private underground = false;
+  private belowGrade = false;
   private lastLightingMs = 0;
   private followRunId: string | null = null;
   // Follow camera reuses Explore's rigs so chase/passenger/driver match that view.
@@ -264,7 +266,8 @@ export class Live3DScene {
         new LiveCharlottenplatz(this.projection, groundHeight, 'lower'),
         new LiveRotebuehlplatz(this.projection, groundHeight),
         new LiveKillesberg(this.projection, groundHeight),
-        new LiveDegerloch(this.projection, groundHeight));
+        new LiveDegerloch(this.projection, groundHeight),
+        new LiveWaldau(this.projection, groundHeight));
       for (const station of this.stationModels) this.scene.add(station.root);
     }
     this.tunnels = new LiveTunnelLayer(this.projection, this.tunnelIndex, groundHeight, this.stationModels);
@@ -382,11 +385,12 @@ export class Live3DScene {
     }
   }
 
-  /** Applies underground presentation (hidden surface + dark enclosure). */
-  private setUnderground(underground: boolean): void {
-    this.ground.visible = !underground;
-    this.streamer.group.visible = !underground;
-    this.tracks.setUnderground(underground);
+  /** A sunken cutting still uses the subsurface tracks and its own ground meshes. */
+  private setUnderground(underground: boolean, belowGrade = underground): void {
+    this.belowGrade = belowGrade;
+    this.ground.visible = !belowGrade;
+    this.streamer.group.visible = !belowGrade;
+    this.tracks.setUnderground(belowGrade);
     if (underground === this.underground) return;
     this.underground = underground;
     this.skyEnvironment.update('summer', new Date().getHours() + new Date().getMinutes() / 60, underground ? 1 : 0, this.weather);
@@ -421,7 +425,7 @@ export class Live3DScene {
     this.trackMotion.tick(vehicles, dt);
     const followRoute = this.followedRoute();
     for (const station of this.stationModels) {
-      station.update(this.target, this.underground && !!followRoute && station.handles(followRoute), this.terrain.revision);
+      station.update(this.target, this.belowGrade && !!followRoute && station.handles(followRoute), this.terrain.revision);
     }
     this.tunnels.update(vehicles, this.terrain.revision, {
       altitudeM: this.altitudeM,
@@ -880,7 +884,9 @@ export class Live3DScene {
       this.camera.up.lerp(pose.up, 0.32).normalize();
     }
     this.camera.lookAt(pose.target);
-    this.setUnderground(underground);
+    const route = underground ? this.tunnelIndex.routeFor(vehicle) : null;
+    const daylight = route && this.stationModels.some(station => station.admitsDaylight(px, pz, route));
+    this.setUnderground(underground && !daylight, underground);
 
     // Keep orbit state consistent with the rig camera for viewport + hand-off.
     this.target.set(px, baseY + 2, pz);

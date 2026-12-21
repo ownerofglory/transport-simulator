@@ -332,6 +332,7 @@ export class TransitWorld {
   updateTrain(distanceM: number, doorsOpen = false, deltaSeconds = 1 / 60, nextStation = ''): void {
     const t = THREE.MathUtils.clamp(distanceM / this.route.routeLengthM, 0, 1);
     const underground = this.stationIsUnderground(t);
+    const enclosure = this.stationLayer.enclosureAt(distanceM) ?? Number(underground);
     const tangent = this.curve.getTangentAt(t).normalize();
     const normal = this.normalAt(t);
     const position = this.curve.getPointAt(t).add(normal.clone().multiplyScalar(this.activeLaneOffsetM));
@@ -344,7 +345,8 @@ export class TransitWorld {
     this.pedestrians?.setVisible(!underground);
     this.transitPassengers?.update(distanceM, this.route.stations, doorsOpen, underground, deltaSeconds);
     const weight = detailWeight(this.detailSection, distanceM);
-    this.lightingSystem.updateUnderground(underground, position, tangent, deltaSeconds, weight, this.city?.id === 'stuttgart' ? 1 : weight);
+    this.lightingSystem.updateUnderground(enclosure, position, tangent, deltaSeconds, weight,
+      this.city?.id === 'stuttgart' ? 1 : weight);
     this.updateVehicleLighting();
     this.activeVehicle.updateDoors(doorsOpen, deltaSeconds);
     this.activeVehicle.updateInteriorDisplay(nextStation, doorsOpen);

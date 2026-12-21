@@ -104,15 +104,14 @@ export class LightingSystem implements EngineSystem {
    * Called every frame: the controller only re-applies when the blended factor
    * has actually moved, since applying rebuilds the sky/fog values.
    */
-  updateUnderground(underground: boolean, vehiclePosition: THREE.Vector3, tangent: THREE.Vector3, deltaSeconds: number, detailWeight = 0, skyDetailWeight = detailWeight): void {
+  updateUnderground(enclosure: number, vehiclePosition: THREE.Vector3, tangent: THREE.Vector3, deltaSeconds: number, detailWeight = 0, skyDetailWeight = detailWeight): void {
     this.weatherSky.advance(deltaSeconds, this.weather, vehiclePosition, skyDetailWeight);
     this.controller.setDetailWeight(detailWeight);
     this.controller.setFocus(vehiclePosition);
-    const target = underground ? 1 : 0;
     // ~0.6 s portal transition, frame-rate independent.
     const step = THREE.MathUtils.clamp(deltaSeconds / 0.6, 0, 1);
-    this.undergroundFactor += (target - this.undergroundFactor) * step;
-    if (Math.abs(target - this.undergroundFactor) < 0.002) this.undergroundFactor = target;
+    this.undergroundFactor += (enclosure - this.undergroundFactor) * step;
+    if (Math.abs(enclosure - this.undergroundFactor) < 0.002) this.undergroundFactor = enclosure;
 
     if (Math.abs(this.undergroundFactor - this.appliedUndergroundFactor) > 0.01) {
       this.appliedUndergroundFactor = this.undergroundFactor;
