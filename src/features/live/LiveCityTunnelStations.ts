@@ -1,14 +1,13 @@
 import { curveStationModel } from '../../world/stations/StationModelGeometry';
 import { loadCityTunnelStation } from '../../world/stations/styles/vvs/cityTunnelStationModels';
 import {
-  CITY_TUNNEL_STATIONS, cityTunnelLateralAt, cityTunnelService, cityTunnelTrackX, type CityTunnelStation
+  CITY_TUNNEL_STATIONS, cityTunnelLateralAt, cityTunnelService, cityTunnelStationNames, cityTunnelTrackX
 } from '../../world/stations/styles/vvs/cityTunnelStations';
 import { LiveStationModel } from './LiveStationModel';
 import type { Projection } from './liveProjection';
 
 export function liveCityTunnelStations(projection: Projection, groundHeight: (x: number, z: number) => number) {
-  const names: CityTunnelStation[] = ['Börsenplatz', 'Rathaus'];
-  return names.map(name => {
+  return cityTunnelStationNames.map(name => {
     const { center, heading, hall } = CITY_TUNNEL_STATIONS[name];
     const lateralAt = (along: number) => cityTunnelLateralAt(name, along);
     return new LiveStationModel(projection, groundHeight, {

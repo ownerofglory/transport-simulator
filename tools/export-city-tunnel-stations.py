@@ -1,4 +1,4 @@
-"""Export Börsenplatz or Rathaus from the open .blend as a track-relative GLB."""
+"""Export a Stuttgart city tunnel station from the open .blend as a track-relative GLB."""
 import gzip
 import math
 import operator
@@ -9,18 +9,36 @@ import bpy
 
 ROOT = Path(__file__).resolve().parents[1]
 source = bpy.context.scene
-is_rathaus = source.name == 'Rathaus · Stadtbahn'
-assert is_rathaus or source.name == 'Börsenplatz · Stadtbahn'
-asset = 'rathaus' if is_rathaus else 'boersenplatz'
-limit = 96 if is_rathaus else 72
+STATIONS = {
+    'Börsenplatz · Stadtbahn': ('boersenplatz', -72, 72),
+    'Rathaus · Stadtbahn': ('rathaus', -96, 96),
+    'Österreichischer Platz · Stadtbahn': ('oesterreichischer-platz', -65, 65),
+    'Marienplatz · Stadtbahn': ('marienplatz', -65, 65),
+    'Neckartor · Stadtbahn': ('neckartor', -57, 91),
+}
+asset, start, end = STATIONS[source.name]
+is_rathaus = asset == 'rathaus'
 
 RAILS = ('Flanged rail web', 'Polished rail head', 'Wooden sleepers', 'Baseplates',
          'Grey granite grains', 'Oxidised rail webs', 'Polished rail heads', 'Track sleepers',
-         'Rail fastenings', 'Ballast surface aggregate', 'Track formation')
-DETAIL = ('Grey granite grains', 'Ballast surface aggregate')
+         'Rail fastenings', 'Ballast surface aggregate', 'Track formation',
+         'Rail web', 'Weathered sleepers', 'Angular aggregate stones')
+DETAIL = ('Grey granite grains', 'Ballast surface aggregate', 'Angular aggregate stones')
 
 
 def authored_center(y):
+    # Reverse the baked curve before attaching the scene to a route.
+    if asset == 'neckartor':
+        u = max(-58, min(67, y + 11))
+        return .00262 * u * u + .035 * u + (y + 11 - u) * (.00524 * u + .035)
+    if asset in {'marienplatz', 'oesterreichischer-platz'}:
+        approach = max(0, abs(y) - 36)
+        if asset == 'marienplatz':
+            north, south, base = -1.32, .44, .00018
+        else:
+            north, south, base = 1, -.65, .00034
+        bend = (north if y > 0 else south) * (.00165 * min(approach, 56) ** 2 + .1848 * max(0, approach - 56))
+        return base * max(-46, min(46, y)) ** 2 + bend
     shifted = y + 8 if is_rathaus else y
     u = min(66, max(-66, shifted))
     curve, slope = (.0032, .006) if is_rathaus else (.004, .034)
@@ -29,7 +47,8 @@ def authored_center(y):
 
 def track_centers(y):
     if not is_rathaus:
-        return (-2, 2)
+        half_gap = 2 if asset == 'boersenplatz' else 2.1
+        return (-half_gap, half_gap)
     if y < -60:
         offsets = (-12.5, -4.7, 1.9)
         t = (min(66, -y - 60) / 66) ** 2
@@ -83,7 +102,10 @@ depsgraph = bpy.context.evaluated_depsgraph_get()
 for obj in source.objects:
     if obj.type not in {'MESH', 'CURVE', 'FONT'} or any(c.name.startswith('07') for c in obj.users_collection):
         continue
-    if obj.name.startswith(('Tunnel depth backdrop', 'Shadow at end of modelled bore')):
+    # Marienplatz's illustrative plaza shares space with the app's georeferenced surface and Zacke.
+    if asset == 'marienplatz' and any(c.name.startswith('08') for c in obj.users_collection):
+        continue
+    if obj.name.startswith(('Tunnel depth backdrop', 'Shadow at end of modelled bore', 'Distant tunnel shadows')):
         continue
     rails = obj.name.startswith(RAILS) or ' · ballast bed' in obj.name or ' · Ballast' in obj.name
     evaluated = obj.evaluated_get(depsgraph)
@@ -101,7 +123,7 @@ for obj in source.objects:
             section = f'Track{track}'
         material = mesh.materials[face.material_index]
         vertices, faces, smooth, known = batches.setdefault((section, material), ([], [], [], {}))
-        for part in sections(polygon, -limit, limit):
+        for part in sections(polygon, start, end):
             indices = []
             for p in part:
                 coords = coordinates(p)
@@ -131,7 +153,7 @@ for (section, material), (vertices, faces, smooth, _) in batches.items():
     for socket in [bsdf.inputs['Base Color'], bsdf.inputs['Normal']]:
         for link in list(socket.links):
             links.remove(link)
-    if 'glazing' in material.name.lower():
+    if any(term in material.name.lower() for term in ('glazing', 'lift safety glass')):
         bsdf.inputs['Transmission Weight'].default_value = 0
         bsdf.inputs['Alpha'].default_value = .24
     mesh = bpy.data.meshes.new(section + ' · ' + material.name)
@@ -140,7 +162,7 @@ for (section, material), (vertices, faces, smooth, _) in batches.items():
     mesh.polygons.foreach_set('use_smooth', smooth)
     mesh.validate(verbose=False)
     mesh.update()
-    if any(key in material.name.lower() for key in ['concrete', 'ballast', 'granite', 'platform flags']):
+    if any(key in material.name.lower() for key in ['concrete', 'ballast', 'granite', 'platform flags', 'terracotta floor', 'square stone tiles']):
         colors = mesh.color_attributes.new(name='Surface variation', type='BYTE_COLOR', domain='POINT')
         rgb = []
         for x, y, z in vertices:

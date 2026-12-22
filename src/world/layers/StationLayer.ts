@@ -1,4 +1,4 @@
-import { CITY_TUNNEL_STATIONS, cityTunnelService, isCityTunnelStation } from '../stations/styles/vvs/cityTunnelStations';
+import { cityTunnelHallSpan, cityTunnelService, isCityTunnelStation } from '../stations/styles/vvs/cityTunnelStations';
 import { conformCityTunnelStation, loadCityTunnelStation } from '../stations/styles/vvs/cityTunnelStationModels';
 import {
   FENSTER_DAYLIGHT, FENSTER_HALL, FENSTER_OFFSET_M, STAATSGALERIE_DAYLIGHT, STAATSGALERIE_HALL,
@@ -152,7 +152,7 @@ export class StationLayer {
           const service = cityTunnelService(this.ctx.route, name);
           if (service) this.installModel(loadCityTunnelStation(name), fallback.root, model => {
             conformCityTunnelStation(model, this.ctx, name, station.distanceM, service);
-            this.replaceTunnelSpan?.(station.distanceM, CITY_TUNNEL_STATIONS[name].hall);
+            this.replaceTunnelSpan?.(station.distanceM, cityTunnelHallSpan(name, service.direction));
           });
         } else if (isHauptbahnhofStadtbahn(station.name)) {
           const track = hauptbahnhofTrack(this.ctx.route);

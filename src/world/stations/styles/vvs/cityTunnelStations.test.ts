@@ -10,12 +10,13 @@ import type { WorldLayerContext } from '../../../layers/WorldLayerContext';
 import { TrackSpreadProfile } from '../../../trackSpread';
 import { disposeStationModel } from '../../StationModelGeometry';
 import { conformCityTunnelStation } from './cityTunnelStationModels';
-import { CITY_TUNNEL_STATIONS, cityTunnelLateralAt, cityTunnelService, cityTunnelTrackSpread, cityTunnelTrackX } from './cityTunnelStations';
+import { vvsStationHallExtents } from './vvsStationHallExtents';
+import { CITY_TUNNEL_STATIONS, cityTunnelLateralAt, cityTunnelService, cityTunnelStationNames, cityTunnelTrackSpread, cityTunnelTrackX } from './cityTunnelStations';
 
 const { routes } = JSON.parse(readFileSync('public/data/routes-stadtbahn.json', 'utf8')) as GtfsRouteFeed;
-const names = ['Börsenplatz', 'Rathaus'] as const;
+const names = cityTunnelStationNames;
 
-describe('Börsenplatz and Rathaus', () => {
+describe('Stuttgart city tunnel models', () => {
   it('resolves every bundled route and isolated boarding stop to the same physical track', () => {
     for (const name of names) {
       const tracks = new Set<number>();
@@ -33,7 +34,18 @@ describe('Börsenplatz and Rathaus', () => {
     }
   });
 
-  it('aligns Live shapes to the corresponding curved tracks through both stations', () => {
+  it('places the longer Neckartor approach at the Stöckach end in both route directions', () => {
+    const serving = routes.filter(route => route.stations.some(stop => stop.name === 'Neckartor'));
+    for (const route of serving) {
+      const index = route.stations.findIndex(stop => stop.name === 'Neckartor');
+      const toStoeckach = route.stations[index + 1]?.name === 'Stöckach';
+      const span = vvsStationHallExtents(route, 'Neckartor', 'vvs-stadtbahn');
+      expect(span).toEqual(toStoeckach ? { startM: -57, endM: 91 } : { startM: -91, endM: 57 });
+      expect(vvsStationHallExtents(route, 'Neckartor', 'kvv-stadtbahn')).toBeUndefined();
+    }
+  });
+
+  it('aligns Live shapes to the corresponding curved tracks through each station', () => {
     const projection = makeProjection(CITY_TUNNEL_STATIONS.Rathaus.center);
     const models = liveCityTunnelStations(projection, () => 270);
     try {
@@ -45,7 +57,7 @@ describe('Börsenplatz and Rathaus', () => {
         for (const route of routes) {
           const service = cityTunnelService(route, name);
           if (!service) continue;
-          for (const along of [-60, 0, 60, 165]) {
+          for (const along of [-50, 0, 60, 165]) {
             const point = origin.clone().addScaledVector(forward, along);
             models[index].conform([point], route);
             const expected = along === 165 ? 0
@@ -76,7 +88,9 @@ describe('Börsenplatz and Rathaus', () => {
       } as unknown as WorldLayerContext;
       const { scene } = await new GLTFLoader().parseAsync(bytes.buffer, '');
       try {
-        expect(new Box3().setFromObject(scene).max.z).toBeCloseTo(hall.endM);
+        const bounds = new Box3().setFromObject(scene);
+        expect(bounds.min.z).toBeCloseTo(hall.startM);
+        expect(bounds.max.z).toBeCloseTo(hall.endM);
         conformCityTunnelStation(scene, ctx, name, stop.distanceM, service);
         for (const number of name === 'Rathaus' ? [1, 2, 3] : [1, 2]) {
           const runningWay = scene.getObjectByName(`Track${number}`)!;
@@ -84,7 +98,7 @@ describe('Börsenplatz and Rathaus', () => {
           if (runningWay.visible) continue;
           const rail = runningWay.children.find(obj => obj instanceof Mesh && obj.name.includes('Polished')) as Mesh;
           const points = rail.geometry.getAttribute('position');
-          for (const along of [-60, 0, 60]) {
+          for (const along of [-50, 0, 60]) {
             const z = stop.distanceM + service.direction * along;
             const x = spread.laneOffsetAt(z, number === track ? -2.1 : 2.1);
             const near: number[] = [];
