@@ -1747,9 +1747,9 @@
     "Pragsattel": {
       "archetype": "cutting",
       "platform": {
-        "layout": "mixed",
-        "lengthM": 80,
-        "widthM": 8,
+        "layout": "island",
+        "lengthM": 108,
+        "widthM": 7.28,
         "heightM": 0.8,
         "curved": true
       },

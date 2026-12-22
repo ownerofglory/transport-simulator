@@ -4,6 +4,12 @@ import {
   WEINSTEIGE_CENTER, WEINSTEIGE_DAYLIGHT, WEINSTEIGE_HALL, WEINSTEIGE_HEADING,
   staatsgalerieService, staatsgalerieTrackX, weinsteigeDirection
 } from '../../world/stations/styles/vvs/cuttingStations';
+import {
+  ENBW_CITY_CENTER, ENBW_CITY_DAYLIGHT, ENBW_CITY_HALL, ENBW_CITY_HEADING, enbwCityDirection, enbwCityTrackX
+} from '../../world/stations/styles/vvs/enbwCityLayout';
+import {
+  PRAGSATTEL_CENTER, PRAGSATTEL_DAYLIGHT, PRAGSATTEL_HALL, PRAGSATTEL_HEADING, pragsattelDirection, pragsattelTrackX
+} from '../../world/stations/styles/vvs/pragsattelLayout';
 import { loadCuttingModel } from '../../world/stations/styles/vvs/cuttingStationModels';
 import { LiveStationModel } from './LiveStationModel';
 import type { Projection } from './liveProjection';
@@ -46,6 +52,32 @@ export function liveCuttingStations(projection: Projection, groundHeight: (x: nu
         return service && staatsgalerieTrackX(service.track, along);
       },
       load: () => loadCuttingModel('staatsgalerie-stadtbahn', 'Staatsgalerie · Stadtbahn')
+    }),
+    new LiveStationModel(projection, groundHeight, {
+      center: ENBW_CITY_CENTER,
+      heading: ENBW_CITY_HEADING,
+      railTopM: 0,
+      hall: ENBW_CITY_HALL,
+      daylightSpan: ENBW_CITY_DAYLIGHT,
+      replacesSurface: true,
+      trackX(route, along) {
+        const direction = enbwCityDirection(route);
+        return direction && enbwCityTrackX(direction, along);
+      },
+      load: () => loadCuttingModel('enbw-city-stadtbahn', 'EnBW City · Stadtbahn')
+    }),
+    new LiveStationModel(projection, groundHeight, {
+      center: PRAGSATTEL_CENTER,
+      heading: PRAGSATTEL_HEADING,
+      railTopM: 0,
+      hall: PRAGSATTEL_HALL,
+      daylightSpan: PRAGSATTEL_DAYLIGHT,
+      replacesSurface: true,
+      trackX(route, along) {
+        const direction = pragsattelDirection(route);
+        return direction && pragsattelTrackX(direction, along);
+      },
+      load: () => loadCuttingModel('pragsattel-stadtbahn', 'Pragsattel · Stadtbahn')
     })
   ];
 }

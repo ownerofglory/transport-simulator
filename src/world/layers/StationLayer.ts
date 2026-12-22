@@ -4,7 +4,11 @@ import {
   FENSTER_DAYLIGHT, FENSTER_HALL, FENSTER_OFFSET_M, STAATSGALERIE_DAYLIGHT, STAATSGALERIE_HALL,
   WEINSTEIGE_DAYLIGHT, WEINSTEIGE_HALL, insideSpan, staatsgalerieService, weinsteigeDirection, type StationSpan
 } from '../stations/styles/vvs/cuttingStations';
-import { conformStaatsgalerie, conformWeinsteige, loadCuttingModel } from '../stations/styles/vvs/cuttingStationModels';
+import {
+  ENBW_CITY_DAYLIGHT, ENBW_CITY_HALL, enbwCityDirection
+} from '../stations/styles/vvs/enbwCityLayout';
+import { PRAGSATTEL_DAYLIGHT, PRAGSATTEL_HALL, pragsattelDirection } from '../stations/styles/vvs/pragsattelLayout';
+import { conformEnbwCity, conformPragsattel, conformStaatsgalerie, conformWeinsteige, loadCuttingModel } from '../stations/styles/vvs/cuttingStationModels';
 import * as THREE from 'three';
 import { makeLabelTexture } from '../../labels';
 import type { GuidewayKind } from '../../domain/transport';
@@ -28,6 +32,8 @@ import { degerlochTrack } from '../stations/styles/vvs/degerlochLayout';
 import { conformDegerlochToRoute, loadDegerlochModel } from '../stations/styles/vvs/degerlochModel';
 import { WALDAU_PORTAL_M, waldauDirection, type WaldauDirection } from '../stations/styles/vvs/waldauLayout';
 import { conformWaldauToRoute, loadWaldauModel } from '../stations/styles/vvs/waldauModel';
+import { STAMMSTRECKE_STYLE, isStammstreckeStation, stammstreckeDirection } from '../stations/styles/db/stammstreckeStations';
+import { conformStammstreckeStation, loadStammstreckeStation } from '../stations/styles/db/stammstreckeModels';
 import { disposeStationModel } from '../stations/StationModelGeometry';
 
 /** Builds platforms, canopies, signage, and stops for every guideway type. */
@@ -145,6 +151,23 @@ export class StationLayer {
               service.track === 3 ? 0.32 : 0);
           });
         }
+      } else if (this.ctx.stationStyleId === HAUPTBAHNHOF_STYLE && station.name === 'EnBW City') {
+        const direction = enbwCityDirection(this.ctx.route);
+        if (direction) {
+          this.installModel(loadCuttingModel('enbw-city-stadtbahn', 'EnBW City · Stadtbahn'), fallback.root, model => {
+            conformEnbwCity(model, this.ctx, station.distanceM, direction);
+            // Daylight falls through the central slot, with the shells still covering both tracks.
+            this.addCutting(station.distanceM, direction, ENBW_CITY_HALL, ENBW_CITY_DAYLIGHT, 0.25);
+          });
+        }
+      } else if (this.ctx.stationStyleId === HAUPTBAHNHOF_STYLE && station.name === 'Pragsattel') {
+        const direction = pragsattelDirection(this.ctx.route);
+        if (direction) {
+          this.installModel(loadCuttingModel('pragsattel-stadtbahn', 'Pragsattel · Stadtbahn'), fallback.root, model => {
+            conformPragsattel(model, this.ctx, station.distanceM, direction);
+            this.addCutting(station.distanceM, direction, PRAGSATTEL_HALL, PRAGSATTEL_DAYLIGHT);
+          });
+        }
       }
       if (placement.underground && this.ctx.stationStyleId === HAUPTBAHNHOF_STYLE) {
         if (isCityTunnelStation(station.name)) {
@@ -185,6 +208,12 @@ export class StationLayer {
           if (track) this.installModel(loadSchlossplatzModel(), fallback.root,
             model => conformSchlossplatzToRoute(model, this.ctx, placement, track));
         }
+      }
+
+      if (placement.underground && this.ctx.stationStyleId === STAMMSTRECKE_STYLE && isStammstreckeStation(station.name)) {
+        const direction = stammstreckeDirection(this.ctx.route, station.name);
+        if (direction) this.installModel(loadStammstreckeStation(station.name), fallback.root,
+          model => conformStammstreckeStation(model, this.ctx, station.distanceM, direction));
       }
 
       const model = this.ctx.survey?.data.stations?.[station.name];
