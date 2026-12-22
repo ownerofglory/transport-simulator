@@ -4,7 +4,10 @@ import {
   FENSTER_DAYLIGHT, FENSTER_HALL, FENSTER_OFFSET_M, STAATSGALERIE_DAYLIGHT, STAATSGALERIE_HALL,
   WEINSTEIGE_DAYLIGHT, WEINSTEIGE_HALL, insideSpan, staatsgalerieService, weinsteigeDirection, type StationSpan
 } from '../stations/styles/vvs/cuttingStations';
-import { conformStaatsgalerie, conformWeinsteige, loadCuttingModel } from '../stations/styles/vvs/cuttingStationModels';
+import {
+  ENBW_CITY_DAYLIGHT, ENBW_CITY_HALL, enbwCityDirection
+} from '../stations/styles/vvs/enbwCityLayout';
+import { conformEnbwCity, conformStaatsgalerie, conformWeinsteige, loadCuttingModel } from '../stations/styles/vvs/cuttingStationModels';
 import * as THREE from 'three';
 import { makeLabelTexture } from '../../labels';
 import type { GuidewayKind } from '../../domain/transport';
@@ -143,6 +146,15 @@ export class StationLayer {
             conformStaatsgalerie(model, this.ctx, station.distanceM, service);
             this.addCutting(station.distanceM, service.direction, STAATSGALERIE_HALL, STAATSGALERIE_DAYLIGHT,
               service.track === 3 ? 0.32 : 0);
+          });
+        }
+      } else if (this.ctx.stationStyleId === HAUPTBAHNHOF_STYLE && station.name === 'EnBW City') {
+        const direction = enbwCityDirection(this.ctx.route);
+        if (direction) {
+          this.installModel(loadCuttingModel('enbw-city-stadtbahn', 'EnBW City · Stadtbahn'), fallback.root, model => {
+            conformEnbwCity(model, this.ctx, station.distanceM, direction);
+            // Daylight falls through the central slot, with the shells still covering both tracks.
+            this.addCutting(station.distanceM, direction, ENBW_CITY_HALL, ENBW_CITY_DAYLIGHT, 0.25);
           });
         }
       }

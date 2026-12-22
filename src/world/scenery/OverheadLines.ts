@@ -1,5 +1,6 @@
 import * as THREE from 'three';
 import type { WorldLayerContext } from '../layers/WorldLayerContext';
+import { enbwCityRouteSpan } from '../stations/styles/vvs/enbwCityLayout';
 import { APPROACH_M, type DetailSection } from './detailSection';
 
 const SPAN_M = 27;
@@ -48,7 +49,11 @@ export function buildOverheadLines(ctx: WorldLayerContext, root: THREE.Group, se
       new THREE.Quaternion().setFromUnitVectors(forward, direction.clone().normalize()),
       new THREE.Vector3(thickness, thickness, direction.length())));
   };
-  const spans = overheadSpans(length, ctx.stationIsUnderground, section, ctx.guidewayKind === 's-bahn' ? 45 : SPAN_M);
+  // The feed keeps this sunken stop at grade. Its model brings its own contact line.
+  const cutting = enbwCityRouteSpan(ctx.route, ctx.stationStyleId);
+  const enclosed = (t: number) => ctx.stationIsUnderground(t)
+    || (!!cutting && t * length >= cutting.startM && t * length <= cutting.endM);
+  const spans = overheadSpans(length, enclosed, section, ctx.guidewayKind === 's-bahn' ? 45 : SPAN_M);
   const singleTrack = ctx.guidewayKind === 'zacke';
   const lanes = singleTrack ? [0] : [ctx.activeLaneOffsetM, ctx.oppositeLaneOffsetM];
   const masts = new Set<number>();

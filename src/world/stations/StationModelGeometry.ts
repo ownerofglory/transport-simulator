@@ -15,6 +15,7 @@ export async function loadStationModel(url: string, name: string): Promise<THREE
       // the browser. Preserve the stronger emission on luminaires and displays.
       if (material instanceof THREE.MeshStandardMaterial && material.emissive.getHex() === 0) {
         material.emissive.copy(material.color).multiplyScalar(0.34);
+        material.emissiveMap = material.map;
       }
     }
   });
@@ -23,6 +24,12 @@ export async function loadStationModel(url: string, name: string): Promise<THREE
 
 export function disposeStationModel(model: THREE.Group): void {
   model.removeFromParent();
+  model.traverse(object => {
+    if (!(object instanceof THREE.Mesh)) return;
+    for (const material of Array.isArray(object.material) ? object.material : [object.material]) {
+      if (material instanceof THREE.MeshStandardMaterial) material.map?.dispose();
+    }
+  });
   disposeStation(model, new Set());
 }
 
