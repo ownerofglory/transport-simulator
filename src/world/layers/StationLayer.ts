@@ -7,7 +7,8 @@ import {
 import {
   ENBW_CITY_DAYLIGHT, ENBW_CITY_HALL, enbwCityDirection
 } from '../stations/styles/vvs/enbwCityLayout';
-import { conformEnbwCity, conformStaatsgalerie, conformWeinsteige, loadCuttingModel } from '../stations/styles/vvs/cuttingStationModels';
+import { PRAGSATTEL_DAYLIGHT, PRAGSATTEL_HALL, pragsattelDirection } from '../stations/styles/vvs/pragsattelLayout';
+import { conformEnbwCity, conformPragsattel, conformStaatsgalerie, conformWeinsteige, loadCuttingModel } from '../stations/styles/vvs/cuttingStationModels';
 import * as THREE from 'three';
 import { makeLabelTexture } from '../../labels';
 import type { GuidewayKind } from '../../domain/transport';
@@ -157,6 +158,14 @@ export class StationLayer {
             conformEnbwCity(model, this.ctx, station.distanceM, direction);
             // Daylight falls through the central slot, with the shells still covering both tracks.
             this.addCutting(station.distanceM, direction, ENBW_CITY_HALL, ENBW_CITY_DAYLIGHT, 0.25);
+          });
+        }
+      } else if (this.ctx.stationStyleId === HAUPTBAHNHOF_STYLE && station.name === 'Pragsattel') {
+        const direction = pragsattelDirection(this.ctx.route);
+        if (direction) {
+          this.installModel(loadCuttingModel('pragsattel-stadtbahn', 'Pragsattel · Stadtbahn'), fallback.root, model => {
+            conformPragsattel(model, this.ctx, station.distanceM, direction);
+            this.addCutting(station.distanceM, direction, PRAGSATTEL_HALL, PRAGSATTEL_DAYLIGHT);
           });
         }
       }

@@ -25,6 +25,13 @@ export function conformEnbwCity(
   alignStationModelToRoute(model, ctx, centerM, 1, direction, x => x * direction, 0);
 }
 
+export function conformPragsattel(
+  model: Group, ctx: WorldLayerContext, centerM: number, direction: Direction
+): void {
+  model.getObjectByName('RunningWay')!.visible = false;
+  alignStationModelToRoute(model, ctx, centerM, 1, direction, x => x * direction, 0);
+}
+
 export function conformStaatsgalerie(
   model: Group, ctx: WorldLayerContext, centerM: number, service: StaatsgalerieService
 ): void {
