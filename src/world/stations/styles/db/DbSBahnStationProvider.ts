@@ -18,6 +18,7 @@ import { buildStammstreckeInterior } from './stammstreckeInterior';
  * station's own colour: Hauptbahnhof red, Stadtmitte green, Feuersee blue,
  * Schwabstraße yellow. All four share the authored interior; only the colour,
  * the name on the frieze and the track number change between them.
+ * It is what riders see until the detailed model from `stammstreckeModels` loads.
  */
 export function createDbSBahnStationProvider(): VvsStadtbahnStationProvider {
   return new VvsStadtbahnStationProvider(new VvsStationCatalog(dbSBahnStations as never), {

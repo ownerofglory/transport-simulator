@@ -31,6 +31,8 @@ import { degerlochTrack } from '../stations/styles/vvs/degerlochLayout';
 import { conformDegerlochToRoute, loadDegerlochModel } from '../stations/styles/vvs/degerlochModel';
 import { WALDAU_PORTAL_M, waldauDirection, type WaldauDirection } from '../stations/styles/vvs/waldauLayout';
 import { conformWaldauToRoute, loadWaldauModel } from '../stations/styles/vvs/waldauModel';
+import { STAMMSTRECKE_STYLE, isStammstreckeStation, stammstreckeDirection } from '../stations/styles/db/stammstreckeStations';
+import { conformStammstreckeStation, loadStammstreckeStation } from '../stations/styles/db/stammstreckeModels';
 import { disposeStationModel } from '../stations/StationModelGeometry';
 
 /** Builds platforms, canopies, signage, and stops for every guideway type. */
@@ -197,6 +199,12 @@ export class StationLayer {
           if (track) this.installModel(loadSchlossplatzModel(), fallback.root,
             model => conformSchlossplatzToRoute(model, this.ctx, placement, track));
         }
+      }
+
+      if (placement.underground && this.ctx.stationStyleId === STAMMSTRECKE_STYLE && isStammstreckeStation(station.name)) {
+        const direction = stammstreckeDirection(this.ctx.route, station.name);
+        if (direction) this.installModel(loadStammstreckeStation(station.name), fallback.root,
+          model => conformStammstreckeStation(model, this.ctx, station.distanceM, direction));
       }
 
       const model = this.ctx.survey?.data.stations?.[station.name];
