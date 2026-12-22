@@ -16,6 +16,7 @@ import { LiveHauptbahnhof } from './LiveHauptbahnhof';
 import { LiveCharlottenplatz } from './LiveCharlottenplatz';
 import { LiveDegerloch } from './LiveDegerloch';
 import { LiveWaldau } from './LiveWaldau';
+import { liveCuttingStations } from './LiveCuttingStations';
 import { LiveKillesberg } from './LiveKillesberg';
 import { LiveRotebuehlplatz } from './LiveRotebuehlplatz';
 import { LiveSchlossplatz } from './LiveSchlossplatz';
@@ -267,7 +268,8 @@ export class Live3DScene {
         new LiveRotebuehlplatz(this.projection, groundHeight),
         new LiveKillesberg(this.projection, groundHeight),
         new LiveDegerloch(this.projection, groundHeight),
-        new LiveWaldau(this.projection, groundHeight));
+        new LiveWaldau(this.projection, groundHeight),
+        ...liveCuttingStations(this.projection, groundHeight));
       for (const station of this.stationModels) this.scene.add(station.root);
     }
     this.tunnels = new LiveTunnelLayer(this.projection, this.tunnelIndex, groundHeight, this.stationModels);
@@ -425,7 +427,9 @@ export class Live3DScene {
     this.trackMotion.tick(vehicles, dt);
     const followRoute = this.followedRoute();
     for (const station of this.stationModels) {
-      station.update(this.target, this.belowGrade && !!followRoute && station.handles(followRoute), this.terrain.revision);
+      const active = !!followRoute && (station.containsCutting(this.target.x, this.target.z, followRoute) ||
+        (this.belowGrade && station.handles(followRoute)));
+      station.update(this.target, active, this.terrain.revision);
     }
     this.tunnels.update(vehicles, this.terrain.revision, {
       altitudeM: this.altitudeM,
@@ -531,9 +535,11 @@ export class Live3DScene {
   }
 
   private vehicleGroundHeight(x: number, z: number, vehicle: TrackedVehicle): number {
-    if (this.stationModels.length && this.tunnelIndex.isInTunnel(vehicle)) {
+    if (this.stationModels.length) {
+      const underground = this.tunnelIndex.isInTunnel(vehicle);
       const route = this.tunnelIndex.routeFor(vehicle);
-      const station = route && this.stationModels.find(model => model.affects(x, z, route));
+      const station = route && this.stationModels.find(model => model.affects(x, z, route) &&
+        (underground || (model.ready && model.containsCutting(x, z, route))));
       if (station) return station.referenceGroundAt(x, z, route);
     }
     return this.terrain.heightAt(x, z);
@@ -831,7 +837,9 @@ export class Live3DScene {
 
     const px = this.followTarget.x;
     const pz = this.followTarget.z;
-    const underground = this.tunnelIndex.isInTunnel(vehicle);
+    const route = this.tunnelIndex.routeFor(vehicle);
+    const underground = this.tunnelIndex.isInTunnel(vehicle) ||
+      (!!route && this.stationModels.some(station => station.ready && station.containsCutting(px, pz, route)));
     const baseY = this.vehicleGroundHeight(px, pz, vehicle) + followBaseOffset(underground);
     const position = this._followPos.set(px, baseY, pz);
     // Track-forward unit vector from bearing (model forward = (-sinβ, 0, cosβ)).
@@ -884,8 +892,7 @@ export class Live3DScene {
       this.camera.up.lerp(pose.up, 0.32).normalize();
     }
     this.camera.lookAt(pose.target);
-    const route = underground ? this.tunnelIndex.routeFor(vehicle) : null;
-    const daylight = route && this.stationModels.some(station => station.admitsDaylight(px, pz, route));
+    const daylight = underground && route && this.stationModels.some(station => station.admitsDaylight(px, pz, route));
     this.setUnderground(underground && !daylight, underground);
 
     // Keep orbit state consistent with the rig camera for viewport + hand-off.

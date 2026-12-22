@@ -1,3 +1,8 @@
+import {
+  FENSTER_DAYLIGHT, FENSTER_HALL, FENSTER_OFFSET_M, STAATSGALERIE_DAYLIGHT, STAATSGALERIE_HALL,
+  WEINSTEIGE_DAYLIGHT, WEINSTEIGE_HALL, insideSpan, staatsgalerieService, weinsteigeDirection, type StationSpan
+} from '../stations/styles/vvs/cuttingStations';
+import { conformStaatsgalerie, conformWeinsteige, loadCuttingModel } from '../stations/styles/vvs/cuttingStationModels';
 import * as THREE from 'three';
 import { makeLabelTexture } from '../../labels';
 import type { GuidewayKind } from '../../domain/transport';
@@ -32,6 +37,7 @@ export class StationLayer {
   private readonly styleRegistry = createStationStyleRegistry();
   private activeStyle: StationStyleProvider | undefined;
   private disposed = false;
+  private readonly cuttings: { hall: StationSpan; daylight: StationSpan; light: number }[] = [];
   private waldauOpening?: { centerM: number; direction: WaldauDirection };
   // Per-guideway station builders; unmapped kinds fall back to rail stations.
   private readonly builders = new BuilderRegistry<GuidewayKind, () => void>()
@@ -42,7 +48,10 @@ export class StationLayer {
     .register('zacke', () => this.buildMountainRailwayStops())
     .register('seilbahn', () => this.buildMountainRailwayStops());
 
-  constructor(private readonly ctx: WorldLayerContext) {}
+  constructor(
+    private readonly ctx: WorldLayerContext,
+    private readonly replaceTunnelSpan?: (centerM: number, span: StationSpan) => void
+  ) {}
 
   build(): void {
     const style = this.resolveStationStyle();
@@ -59,10 +68,32 @@ export class StationLayer {
   }
 
   enclosureAt(distanceM: number): number | undefined {
+    for (const cutting of this.cuttings) {
+      if (insideSpan(distanceM, cutting.hall)) return insideSpan(distanceM, cutting.daylight) ? cutting.light : 1;
+    }
     const opening = this.waldauOpening;
     if (!opening || Math.abs(distanceM - opening.centerM) >= WALDAU_PORTAL_M) return undefined;
     // The north track has a concrete slab overhead and shares daylight from the south opening.
     return opening.direction === 1 ? 0 : 0.32;
+  }
+
+  hasCuttingAt(distanceM: number): boolean {
+    return this.cuttings.some(cutting => insideSpan(distanceM, cutting.hall));
+  }
+
+  private addCutting(centerM: number, direction: number, hall: StationSpan, daylight: StationSpan, light = 0): void {
+    const orient = (span: StationSpan): StationSpan => ({
+      startM: Math.min(span.startM * direction, span.endM * direction),
+      endM: Math.max(span.startM * direction, span.endM * direction)
+    });
+    const relativeHall = orient(hall);
+    const relativeDaylight = orient(daylight);
+    this.replaceTunnelSpan?.(centerM, relativeHall);
+    this.cuttings.push({
+      hall: { startM: centerM + relativeHall.startM, endM: centerM + relativeHall.endM },
+      daylight: { startM: centerM + relativeDaylight.startM, endM: centerM + relativeDaylight.endM },
+      light
+    });
   }
 
   setWeather(kind: WeatherKind): void {
@@ -88,6 +119,31 @@ export class StationLayer {
       const placement = resolveStationPlacement(station, index, this.ctx);
       const definition = style.resolve(station, { layer: this.ctx, placement });
       const fallback = style.build(definition, placement, buildContext);
+      if (this.ctx.stationStyleId === HAUPTBAHNHOF_STYLE && station.name === 'Weinsteige') {
+        const direction = weinsteigeDirection(this.ctx.route);
+        if (direction) {
+          this.installModel(loadCuttingModel('weinsteige-stadtbahn', 'Weinsteige · Stadtbahn'), fallback.root, model => {
+            conformWeinsteige(model, this.ctx, station.distanceM, direction);
+            this.addCutting(station.distanceM, direction, WEINSTEIGE_HALL, WEINSTEIGE_DAYLIGHT);
+          });
+          const center = station.distanceM + direction * FENSTER_OFFSET_M;
+          if (center > 0 && center < this.ctx.route.routeLengthM) {
+            this.installModel(loadCuttingModel('weinsteige-fenster', 'Weinsteige · Wernhaldenklinge'), undefined, model => {
+              conformWeinsteige(model, this.ctx, center, direction);
+              this.addCutting(center, direction, FENSTER_HALL, FENSTER_DAYLIGHT);
+            });
+          }
+        }
+      } else if (this.ctx.stationStyleId === HAUPTBAHNHOF_STYLE && station.name === 'Staatsgalerie') {
+        const service = staatsgalerieService(this.ctx.route);
+        if (service) {
+          this.installModel(loadCuttingModel('staatsgalerie-stadtbahn', 'Staatsgalerie · Stadtbahn'), fallback.root, model => {
+            conformStaatsgalerie(model, this.ctx, station.distanceM, service);
+            this.addCutting(station.distanceM, service.direction, STAATSGALERIE_HALL, STAATSGALERIE_DAYLIGHT,
+              service.track === 3 ? 0.32 : 0);
+          });
+        }
+      }
       if (placement.underground && this.ctx.stationStyleId === HAUPTBAHNHOF_STYLE) {
         if (isHauptbahnhofStadtbahn(station.name)) {
           const track = hauptbahnhofTrack(this.ctx.route);
@@ -150,7 +206,7 @@ export class StationLayer {
   }
 
   private installModel(
-    loading: Promise<THREE.Group>, fallback: THREE.Object3D, align: (model: THREE.Group) => void
+    loading: Promise<THREE.Group>, fallback: THREE.Object3D | undefined, align: (model: THREE.Group) => void
   ): void {
     void loading.then(model => {
       if (this.disposed) {
@@ -159,7 +215,7 @@ export class StationLayer {
       }
       try {
         align(model);
-        fallback.visible = false;
+        if (fallback) fallback.visible = false;
         this.root.add(model);
       } catch (error) {
         disposeStationModel(model);

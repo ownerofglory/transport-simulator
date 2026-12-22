@@ -11,6 +11,8 @@ type Options = {
   railTopM: number;
   depthOffsetM?: number;
   daylightHalfLengthM?: number;
+  daylightSpan?: Span;
+  replacesSurface?: boolean;
   depthBlendM?: number;
   hall: Span;
   rails?: Span;
@@ -48,6 +50,8 @@ export class LiveStationModel {
     this.root.rotation.y = options.heading;
     this.root.visible = false;
   }
+
+  get replacesSurface(): boolean { return this.options.replacesSurface === true; }
 
   get ready(): boolean { return !!this.model; }
 
@@ -95,10 +99,18 @@ export class LiveStationModel {
     return points;
   }
 
+  containsCutting(x: number, z: number, route: StationRoute): boolean {
+    if (!this.replacesSurface || Math.abs(this.lateral(x, z)) >= APPROACH_WIDTH_M) return false;
+    const along = this.along(x, z);
+    return along >= this.options.hall.startM && along <= this.options.hall.endM && this.handles(route);
+  }
+
   admitsDaylight(x: number, z: number, route: StationRoute): boolean {
-    const halfLengthM = this.options.daylightHalfLengthM;
-    return halfLengthM !== undefined && this.ready && Math.abs(this.along(x, z)) < halfLengthM &&
-      this.affects(x, z, route);
+    if (!this.ready || !this.affects(x, z, route)) return false;
+    const along = this.along(x, z);
+    const { daylightHalfLengthM, daylightSpan } = this.options;
+    if (daylightSpan) return along >= daylightSpan.startM && along <= daylightSpan.endM;
+    return daylightHalfLengthM !== undefined && Math.abs(along) < daylightHalfLengthM;
   }
 
   affects(x: number, z: number, route: StationRoute): boolean {

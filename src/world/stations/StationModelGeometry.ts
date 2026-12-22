@@ -28,7 +28,7 @@ export function disposeStationModel(model: THREE.Group): void {
 
 export function alignStationModelToRoute(
   model: THREE.Group, ctx: WorldLayerContext, centerM: number, spanScale: number,
-  orientation: number, offsetX: (x: number) => number, railTopM: number
+  orientation: number, offsetX: (x: number, along: number) => number, railTopM: number
 ): void {
   const length = ctx.route.routeLengthM;
   const samples = new Map<number, { center: THREE.Vector3; lateral: THREE.Vector3 }>();
@@ -63,7 +63,7 @@ export function curveStationModel(model: THREE.Group, lateralAt: (along: number)
 export function warpStationModel(
   model: THREE.Group,
   sample: (z: number) => { center: THREE.Vector3; lateral: THREE.Vector3 },
-  orientation: number, offsetX: (x: number) => number, heightOffsetM: number,
+  orientation: number, offsetX: (x: number, along: number) => number, heightOffsetM: number,
 ): void {
   model.updateMatrixWorld(true);
   model.traverse(object => {
@@ -80,7 +80,7 @@ export function warpStationModel(
       const after = sample((lower + 1) / 4);
       const lateralX = THREE.MathUtils.lerp(before.lateral.x, after.lateral.x, mix);
       const lateralZ = THREE.MathUtils.lerp(before.lateral.z, after.lateral.z, mix);
-      const x = offsetX(positions.getX(i));
+      const x = offsetX(positions.getX(i), z / 4);
       positions.setXYZ(i,
         THREE.MathUtils.lerp(before.center.x, after.center.x, mix) + x * lateralX,
         THREE.MathUtils.lerp(before.center.y, after.center.y, mix) + positions.getY(i) + heightOffsetM,

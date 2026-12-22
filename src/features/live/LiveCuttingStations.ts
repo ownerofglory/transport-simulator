@@ -1,0 +1,51 @@
+import {
+  FENSTER_CENTER, FENSTER_DAYLIGHT, FENSTER_HALL, FENSTER_HEADING,
+  STAATSGALERIE_CENTER, STAATSGALERIE_DAYLIGHT, STAATSGALERIE_HALL, STAATSGALERIE_HEADING,
+  WEINSTEIGE_CENTER, WEINSTEIGE_DAYLIGHT, WEINSTEIGE_HALL, WEINSTEIGE_HEADING,
+  staatsgalerieService, staatsgalerieTrackX, weinsteigeDirection
+} from '../../world/stations/styles/vvs/cuttingStations';
+import { loadCuttingModel } from '../../world/stations/styles/vvs/cuttingStationModels';
+import { LiveStationModel } from './LiveStationModel';
+import type { Projection } from './liveProjection';
+
+export function liveCuttingStations(projection: Projection, groundHeight: (x: number, z: number) => number) {
+  const weinsteigeTrack = (route: Parameters<typeof weinsteigeDirection>[0]) => {
+    const direction = weinsteigeDirection(route);
+    return direction === undefined ? undefined : -direction * 2.08;
+  };
+  return [
+    new LiveStationModel(projection, groundHeight, {
+      center: WEINSTEIGE_CENTER,
+      heading: WEINSTEIGE_HEADING,
+      railTopM: 0,
+      hall: WEINSTEIGE_HALL,
+      daylightSpan: WEINSTEIGE_DAYLIGHT,
+      replacesSurface: true,
+      trackX: weinsteigeTrack,
+      load: () => loadCuttingModel('weinsteige-stadtbahn', 'Weinsteige · Stadtbahn')
+    }),
+    new LiveStationModel(projection, groundHeight, {
+      center: FENSTER_CENTER,
+      heading: FENSTER_HEADING,
+      railTopM: 0,
+      hall: FENSTER_HALL,
+      daylightSpan: FENSTER_DAYLIGHT,
+      replacesSurface: true,
+      trackX: weinsteigeTrack,
+      load: () => loadCuttingModel('weinsteige-fenster', 'Weinsteige · Wernhaldenklinge')
+    }),
+    new LiveStationModel(projection, groundHeight, {
+      center: STAATSGALERIE_CENTER,
+      heading: STAATSGALERIE_HEADING,
+      railTopM: 0,
+      hall: STAATSGALERIE_HALL,
+      daylightSpan: STAATSGALERIE_DAYLIGHT,
+      replacesSurface: true,
+      trackX(route, along) {
+        const service = staatsgalerieService(route);
+        return service && staatsgalerieTrackX(service.track, along);
+      },
+      load: () => loadCuttingModel('staatsgalerie-stadtbahn', 'Staatsgalerie · Stadtbahn')
+    })
+  ];
+}

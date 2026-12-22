@@ -1,3 +1,4 @@
+import type { StationSpan } from '../stations/styles/vvs/cuttingStations';
 import { vvsStationHallExtents } from '../stations/styles/vvs/vvsStationHallExtents';
 import { buildOverheadLines } from '../scenery/OverheadLines';
 import { buildStreetSection } from '../scenery/StreetSection';
@@ -23,6 +24,8 @@ export class GuidewayLayer {
 
   // Shared across every bore on the route so the concrete texture is built
   // once; TransitWorld disposes it with the rest of the scene graph.
+  private readonly tunnelRoot = new THREE.Group();
+  private readonly replacementSpans = new Map<number, StationSpan>();
   private tunnelMaterials: TunnelMaterials | null = null;
   // Lazily built arc-length parameter per control point.
   private controlPointArcT: number[] | null = null;
@@ -31,9 +34,19 @@ export class GuidewayLayer {
 
   build(): void {
     this.buildTrack();
+    this.root.add(this.tunnelRoot);
     this.buildTunnels();
     if (this.section) buildStreetSection(this.ctx, this.section, this.root);
     if (this.ctx.overheadLines) buildOverheadLines(this.ctx, this.root, this.section);
+  }
+
+  replaceTunnelSpan(centerM: number, span: StationSpan): void {
+    this.replacementSpans.set(centerM, span);
+    this.tunnelRoot.traverse(object => {
+      if (object instanceof THREE.Mesh) object.geometry.dispose();
+    });
+    this.tunnelRoot.clear();
+    this.buildTunnels();
   }
 
   private buildTrack(): void {
@@ -294,13 +307,18 @@ export class GuidewayLayer {
     if (!mask || !mask.some(Boolean)) return;
 
     this.tunnelMaterials ??= createTunnelMaterials();
+    const length = this.ctx.route.routeLengthM;
+    const customPortals = new Set<number>();
+    for (const [center, span] of this.replacementSpans) {
+      customPortals.add((center + span.startM + 3) / length);
+      customPortals.add((center + span.endM - 3) / length);
+    }
 
     for (const [start, end] of this.ctx.maskRanges(mask)) {
       if (end - start < 1) continue;
       // Mask indices address control points, so they must be converted to the
       // curve's arc-length parameter before they can be compared with station
       // distances or sampled with getPointAt.
-      const length = this.ctx.route.routeLengthM;
       const from = this.arcTAtControlIndex(start - 1), to = this.arcTAtControlIndex(end + 1);
       const mapped = this.ctx.survey?.tunnels.find(t => t.startM < to * length && t.endM > from * length);
       const rangeStartT = mapped ? mapped.startM / length : from;
@@ -320,16 +338,16 @@ export class GuidewayLayer {
         for (let i = 0; i <= sampleCount; i++) {
           points.push(this.ctx.curve.getPointAt(startT + ((endT - startT) * i) / sampleCount));
         }
-        this.root.add(
+        this.tunnelRoot.add(
           buildTunnelBore({
             curve: new THREE.CatmullRomCurve3(points, false, 'centripetal'),
             lengthM,
             guidewayKind: this.ctx.guidewayKind,
             materials: this.tunnelMaterials,
             // Real tunnel mouths get a portal headwall; ends cut for a station
-            // get a full-width bulkhead sealing the bore against the hall.
-            portalStart: startT === rangeStartT ? 'portal' : 'bulkhead',
-            portalEnd: endT === rangeEndT ? 'portal' : 'bulkhead'
+            // get a bulkhead unless the station model supplies its own portal.
+            portalStart: customPortals.has(startT) ? 'none' : startT === rangeStartT ? 'portal' : 'bulkhead',
+            portalEnd: customPortals.has(endT) ? 'none' : endT === rangeEndT ? 'portal' : 'bulkhead'
           })
         );
       }
@@ -370,6 +388,7 @@ export class GuidewayLayer {
     // mouth at the platform end.
     const spans: Array<[number, number]> = [];
     const stops = (this.ctx.route.sceneryStations ?? this.ctx.route.stations)
+      .filter(station => !this.replacementSpans.has(station.distanceM))
       .map((station) => {
         const t = station.distanceM / routeLengthM;
         // An island box is longer than a side one, because its tracks are still
@@ -384,6 +403,10 @@ export class GuidewayLayer {
           endT: t + ((extents?.endM ?? halfM) - 3) / routeLengthM
         };
       })
+      .concat([...this.replacementSpans.entries()].map(([center, span]) => ({
+        startT: (center + span.startM + 3) / routeLengthM,
+        endT: (center + span.endM - 3) / routeLengthM
+      })))
       .filter(stop => stop.endT > startT && stop.startT < endT)
       .sort((a, b) => a.startT - b.startT);
 

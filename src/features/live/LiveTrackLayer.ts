@@ -152,8 +152,8 @@ export class LiveTrackLayer {
           c.y = ground + yOffset;
         }
         let visible = [centers];
-        if (inTunnel) {
-          for (const station of stations) visible = visible.flatMap(span => station.cut(span, route, 'rails'));
+        for (const station of stations) {
+          if (inTunnel || station.replacesSurface) visible = visible.flatMap(span => station.cut(span, route, 'rails'));
         }
         for (const span of visible) {
           for (const run of occupancy.claimRuns(span)) this.buildRun(run, target);

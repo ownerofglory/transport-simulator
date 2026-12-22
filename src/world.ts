@@ -29,6 +29,7 @@ import { PedestrianSystem } from './world/traffic/PedestrianSystem';
 import { TransitPassengerSystem } from './world/traffic/TransitPassengerSystem';
 import { TrackSpreadProfile } from './world/trackSpread';
 import { islandSpreadZones } from './world/stations/trackLayout';
+import { staatsgalerieTrackSpread } from './world/stations/styles/vvs/cuttingStations';
 type GeoPoint = { lat: number; lon: number };
 
 const EARTH_M_PER_DEG_LAT = 111_320;
@@ -142,14 +143,15 @@ export class TransitWorld {
 
     // Island stops move the running tracks, so the profile has to exist before
     // any track geometry, vehicle placement, or camera anchor is built.
-    this.trackSpread = new TrackSpreadProfile(
-      islandSpreadZones(
+    this.trackSpread = new TrackSpreadProfile([
+      ...islandSpreadZones(
         this.route.sceneryStations ?? this.route.stations,
         this.guidewayKind,
         this.oppositeLaneOffsetM,
         this.modeDefinition?.stationStyleId
-      )
-    );
+      ),
+      ...staatsgalerieTrackSpread(this.route, this.modeDefinition?.stationStyleId)
+    ]);
 
     // Scene layers build their meshes from shared route geometry; TransitWorld
     // coordinates them and owns the vehicle, scenery streaming, and frame loop.
@@ -164,7 +166,7 @@ export class TransitWorld {
     }
     const guidewayLayer = new GuidewayLayer(layerContext, this.detailSection?.streetRunning === false ? undefined : this.detailSection);
     guidewayLayer.build();
-    this.stationLayer = new StationLayer(layerContext);
+    this.stationLayer = new StationLayer(layerContext, (center, span) => guidewayLayer.replaceTunnelSpan(center, span));
     this.stationLayer.build();
     if (survey && routeLayer.terrain && streetSurface) {
       const replaced = buildSurveyModels(ground, survey, routeLayer.terrain, streetSurface);
@@ -331,11 +333,10 @@ export class TransitWorld {
 
   updateTrain(distanceM: number, doorsOpen = false, deltaSeconds = 1 / 60, nextStation = ''): void {
     const t = THREE.MathUtils.clamp(distanceM / this.route.routeLengthM, 0, 1);
-    const underground = this.stationIsUnderground(t);
+    const underground = this.stationIsUnderground(t) || this.stationLayer.hasCuttingAt(distanceM);
     const enclosure = this.stationLayer.enclosureAt(distanceM) ?? Number(underground);
     const tangent = this.curve.getTangentAt(t).normalize();
-    const normal = this.normalAt(t);
-    const position = this.curve.getPointAt(t).add(normal.clone().multiplyScalar(this.activeLaneOffsetM));
+    const position = this.routePointAtDistance(distanceM, this.activeLaneOffsetM);
 
     this.environment.updateStreaming(this.geoPointAt(t));
     this.environment.setUnderground(underground);
