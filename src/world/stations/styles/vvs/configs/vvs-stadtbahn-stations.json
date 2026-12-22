@@ -77,7 +77,7 @@
       "archetype": "underground-side",
       "platform": {
         "layout": "side",
-        "lengthM": 80,
+        "lengthM": 120,
         "widthM": 8,
         "heightM": 0.8,
         "curved": true

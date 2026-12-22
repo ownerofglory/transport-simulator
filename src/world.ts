@@ -29,6 +29,7 @@ import { PedestrianSystem } from './world/traffic/PedestrianSystem';
 import { TransitPassengerSystem } from './world/traffic/TransitPassengerSystem';
 import { TrackSpreadProfile } from './world/trackSpread';
 import { islandSpreadZones } from './world/stations/trackLayout';
+import { cityTunnelTrackSpread } from './world/stations/styles/vvs/cityTunnelStations';
 import { staatsgalerieTrackSpread } from './world/stations/styles/vvs/cuttingStations';
 type GeoPoint = { lat: number; lon: number };
 
@@ -150,7 +151,8 @@ export class TransitWorld {
         this.oppositeLaneOffsetM,
         this.modeDefinition?.stationStyleId
       ),
-      ...staatsgalerieTrackSpread(this.route, this.modeDefinition?.stationStyleId)
+      ...staatsgalerieTrackSpread(this.route, this.modeDefinition?.stationStyleId),
+      ...cityTunnelTrackSpread(this.route, this.modeDefinition?.stationStyleId)
     ]);
 
     // Scene layers build their meshes from shared route geometry; TransitWorld

@@ -1,3 +1,5 @@
+import { CITY_TUNNEL_STATIONS, cityTunnelService, isCityTunnelStation } from '../stations/styles/vvs/cityTunnelStations';
+import { conformCityTunnelStation, loadCityTunnelStation } from '../stations/styles/vvs/cityTunnelStationModels';
 import {
   FENSTER_DAYLIGHT, FENSTER_HALL, FENSTER_OFFSET_M, STAATSGALERIE_DAYLIGHT, STAATSGALERIE_HALL,
   WEINSTEIGE_DAYLIGHT, WEINSTEIGE_HALL, insideSpan, staatsgalerieService, weinsteigeDirection, type StationSpan
@@ -145,7 +147,14 @@ export class StationLayer {
         }
       }
       if (placement.underground && this.ctx.stationStyleId === HAUPTBAHNHOF_STYLE) {
-        if (isHauptbahnhofStadtbahn(station.name)) {
+        if (isCityTunnelStation(station.name)) {
+          const name = station.name;
+          const service = cityTunnelService(this.ctx.route, name);
+          if (service) this.installModel(loadCityTunnelStation(name), fallback.root, model => {
+            conformCityTunnelStation(model, this.ctx, name, station.distanceM, service);
+            this.replaceTunnelSpan?.(station.distanceM, CITY_TUNNEL_STATIONS[name].hall);
+          });
+        } else if (isHauptbahnhofStadtbahn(station.name)) {
           const track = hauptbahnhofTrack(this.ctx.route);
           if (track) this.installModel(loadHauptbahnhofModel(), fallback.root,
             model => conformHauptbahnhofToRoute(model, this.ctx, placement, track));

@@ -1,3 +1,4 @@
+import { cityTunnelTrackSpread } from './cityTunnelStations';
 import { vvsStationHallExtents } from './vvsStationHallExtents';
 import * as THREE from 'three';
 import type { WeatherKind } from '../../../weather';
@@ -273,6 +274,11 @@ export class VvsStadtbahnStationProvider implements StationStyleProvider {
     // Staggered stops offset the two side platforms along the route.
     const staggerM = definition.platform?.staggerM ?? 0;
     const island = layout === 'island';
+    const trackSpreadM = underground && station.name === 'Rathaus'
+      ? cityTunnelTrackSpread(context.layer.route, context.layer.stationStyleId)[0]?.spreadM ?? 0 : 0;
+    const fallbackPlatform = trackSpreadM > 0 && definition.platform
+      ? { ...definition.platform, widthM: Math.min(definition.platform.widthM ?? 8, 10.1 - trackSpreadM) }
+      : definition.platform;
 
     if (island) {
       // One deck between the tracks. The world has already pulled the tracks
@@ -288,11 +294,12 @@ export class VvsStadtbahnStationProvider implements StationStyleProvider {
         context.layer,
         materials,
         station,
-        definition.platform,
+        fallbackPlatform,
         staggerM,
         underground,
         warmTileInterchange ? materials.painted('#bd7656') : undefined,
-        surfaceFinish
+        surfaceFinish,
+        trackSpreadM
       );
       // Mixed layouts add the narrow walkway that fits between two normal
       // tracks — not a platform: at 4.2 m centres there is no room for one.
@@ -313,7 +320,7 @@ export class VvsStadtbahnStationProvider implements StationStyleProvider {
     // Appearance from architecture data: platform width shifts furniture/canopy
     // outward; roof kind sets canopy length; accent color tints fascia/posts.
     const platformLengthM = definition.platform?.lengthM ?? 76;
-    const platformOffset = sidePlatformOffset(definition.platform?.widthM ?? 8);
+    const platformOffset = sidePlatformOffset(fallbackPlatform?.widthM ?? 8) + trackSpreadM;
     const lateral = platformOffset - 7.4;
     const roof = definition.architecture?.roof;
     const canopy = definition.architecture?.canopy;

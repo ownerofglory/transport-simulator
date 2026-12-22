@@ -88,11 +88,12 @@ export function buildVvsSidePlatforms(
   staggerM = 0,
   underground = false,
   platformMaterial?: THREE.Material,
-  surfaceFinish?: 'ssb' | 'db'
+  surfaceFinish?: 'ssb' | 'db',
+  trackSpreadM = 0
 ): void {
   const lengthM = platform?.lengthM ?? DEFAULT_LENGTH_M;
   const widthM = platform?.widthM ?? DEFAULT_WIDTH_M;
-  const offset = sidePlatformOffset(widthM);
+  const offset = sidePlatformOffset(widthM) + trackSpreadM;
   const finish = materials.surfaces(underground);
   // The deck's own height, previously hard-coded at the legacy tram kerb even
   // though the config carried it.
@@ -125,8 +126,8 @@ export function buildVvsSidePlatforms(
 
     const tactile = new THREE.Mesh(
       surfaceFinish
-        ? tilePlatformStrip(layer.makeRouteStrip(side * TACTILE_OFFSET_M, 0.72, startT, endT, 48, deckTopM + 0.025), 0.72, lengthM, 0.64)
-        : layer.makeRouteStrip(side * TACTILE_OFFSET_M, 0.72, startT, endT, 28, deckTopM + 0.025),
+        ? tilePlatformStrip(layer.makeRouteStrip(side * (TACTILE_OFFSET_M + trackSpreadM), 0.72, startT, endT, 48, deckTopM + 0.025), 0.72, lengthM, 0.64)
+        : layer.makeRouteStrip(side * (TACTILE_OFFSET_M + trackSpreadM), 0.72, startT, endT, 28, deckTopM + 0.025),
       surfaceFinish === 'db' ? materials.dbTactile : surfaceFinish === 'ssb' ? materials.surfaceTactile : finish.tactile
     );
     tactile.name = `Tactile platform edge ${station.name}`;
@@ -134,7 +135,7 @@ export function buildVvsSidePlatforms(
 
     if (surfaceFinish) {
       const safetyLine = new THREE.Mesh(
-        layer.makeRouteStrip(side * 4.18, 0.1, startT, endT, 48, deckTopM + 0.028),
+        layer.makeRouteStrip(side * (4.18 + trackSpreadM), 0.1, startT, endT, 48, deckTopM + 0.028),
         surfaceFinish === 'db' ? materials.dbSafetyLine : materials.surfaceSafetyLine
       );
       safetyLine.name = `Safety line ${station.name}`;
@@ -144,7 +145,7 @@ export function buildVvsSidePlatforms(
     if (deckTopM > FASCIA_THRESHOLD_M) {
       // Track face and outer face, so the deck reads as a solid structure.
       for (const [faceOffset, faceSide] of [
-        [INNER_EDGE_M, side],
+        [INNER_EDGE_M + trackSpreadM, side],
         [offset + widthM / 2, side]
       ] as const) {
         const fascia = new THREE.Mesh(
