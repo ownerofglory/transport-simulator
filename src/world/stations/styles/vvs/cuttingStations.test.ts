@@ -7,7 +7,7 @@ import type { GtfsRouteFeed } from '../../../../route';
 import type { WorldLayerContext } from '../../../layers/WorldLayerContext';
 import { TrackSpreadProfile } from '../../../trackSpread';
 import { disposeStationModel } from '../../StationModelGeometry';
-import { conformStaatsgalerie } from './cuttingStationModels';
+import { conformStaatsgalerie, conformWeinsteige } from './cuttingStationModels';
 import {
   FENSTER_DAYLIGHT, FENSTER_HALL, FENSTER_OFFSET_M, STAATSGALERIE_HALL, WEINSTEIGE_DAYLIGHT,
   staatsgalerieService, staatsgalerieTrackSpread, weinsteigeDirection, type StaatsgalerieTrack
@@ -73,6 +73,37 @@ describe('Weinsteige and Staatsgalerie', () => {
         }
         expect(STAATSGALERIE_HALL.endM).toBeGreaterThan(83);
       } finally { disposeStationModel(model); }
+    }
+  });
+
+  it.each(['weinsteige-stadtbahn', 'weinsteige-fenster'])('keeps the uphill terrain on the left toward Dürrlewang in %s', async asset => {
+    const centerM = 150;
+    const routeLengthM = centerM * 2;
+    const ctx = {
+      curve: new THREE.LineCurve3(new THREE.Vector3(), new THREE.Vector3(0, 0, routeLengthM)),
+      route: { routeLengthM },
+      normalAt: () => new THREE.Vector3(1, 0, 0)
+    } as unknown as WorldLayerContext;
+    const servingRoutes = routes.filter(route => route.line === 'U12' && route.stations.some(stop => stop.name === 'Weinsteige'));
+    expect(servingRoutes).toHaveLength(2);
+    for (const route of servingRoutes) {
+      const direction = weinsteigeDirection(route)!;
+      const model = await readModel(asset);
+      try {
+        expect(direction).toBe(route.destination === 'Dürrlewang' ? 1 : -1);
+        conformWeinsteige(model, ctx, centerM, direction);
+        model.updateMatrixWorld(true);
+        const terrainHeight = (x: number) => new THREE.Raycaster(
+          new THREE.Vector3(x, 35, centerM), new THREE.Vector3(0, -1, 0)
+        ).intersectObject(model).find(hit => hit.object.name.replace(/[^a-z]/gi, '').includes('Woodedslopeandlitter'))?.point.y;
+        const uphill = terrainHeight(26 * direction);
+        const downhill = terrainHeight(-26 * direction);
+        expect(uphill).toBeDefined();
+        expect(downhill).toBeDefined();
+        expect(uphill! - downhill!).toBeGreaterThan(5);
+      } finally {
+        disposeStationModel(model);
+      }
     }
   });
 
