@@ -174,11 +174,11 @@ export class StationLayer {
         const name = surfaceName;
         const direction = surfaceStationDirection(this.ctx.route, name);
         if (direction) {
-          const { asset, cutting, hall, ramp, tunnelEndM } = SURFACE_STATIONS[name];
+          const { asset, cutting, daylightShade, hall, ramp, tunnelEndM } = SURFACE_STATIONS[name];
           const centerM = surfaceStationCenterM(name, station.distanceM);
           this.installModel(loadCuttingModel(`${asset}-stadtbahn`, `${name} · Stadtbahn`), fallback.root, model => {
             conformSurfaceStation(model, this.ctx, name, centerM, direction, hasModelledOverhead(this.ctx.route, name));
-            if (cutting) this.addCutting(centerM, direction, hall, cutting);
+            if (cutting) this.addCutting(centerM, direction, hall, cutting, daylightShade);
             if (tunnelEndM !== undefined) this.replaceTunnelSpan?.(centerM, orientSpan(hall, direction));
           });
           if (ramp) this.installModel(loadCuttingModel(`${ramp.asset}-stadtbahn`, `${name} · Tunnelrampe`), undefined, model => {
