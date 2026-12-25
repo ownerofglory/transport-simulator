@@ -46,6 +46,8 @@ export type StationPlatformDefinition = {
   heightM: number;
   curved?: boolean;
   staggerM?: number;
+  /** Stretch over which island tracks stay apart, where more than the platform lies between them. */
+  spreadLengthM?: number;
   surfaceFinish?: StationSurfaceFinish;
 };
 

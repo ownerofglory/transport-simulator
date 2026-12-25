@@ -1,32 +1,41 @@
-"""Export one of the nine surface Stadtbahn stops as a route-relative GLB.
+"""Export a surface or cutting Stadtbahn stop as a route-relative GLB.
 
-blender -b blender/stations/stuttgart-<asset>-stadtbahn.blend --python tools/export-surface-stations.py
+blender -b blender/stations/stuttgart-<asset>-stadtbahn.blend --python tools/export-surface-stations.py [-- "<name in surface-stations.json>"]
 
 Every scene carries its surveyed tracks as `track_frame`: [north, left track x, right track x,
 rail height, street height above the rails] per metre. The export takes the bend and gradient out
 again, because the app bends each model along its own route, and moves both tracks to the spacing
 the app runs its trains on. Olgaeck also writes its tunnel ramp as a model of its own.
+
+Stops with a `cutting` lie below the street. The app hides its own ground there, so their model
+brings the streets, houses and trees of the whole scene. The two levels of Ruhbank share one scene.
 """
 import bisect
 import gzip
 import json
 import math
+import sys
 import tempfile
 from pathlib import Path
 
 import bpy
+from mathutils import Vector
 
 ROOT = Path(__file__).resolve().parents[1]
 STATIONS = ROOT / 'src/world/stations/styles/vvs'
 source = bpy.context.scene
-NAME = source.name.split(' · ')[0]
+NAME = sys.argv[sys.argv.index('--') + 1] if '--' in sys.argv else source.name.split(' · ')[0]
 layout = json.loads((STATIONS / 'configs/surface-stations.json').read_text())[NAME]
 catalog = json.loads((STATIONS / 'configs/vvs-stadtbahn-stations.json').read_text())['stations']
 frame = json.loads(source['track_frame'])
+if 'frameTracks' in layout:
+    left, right = ({row[0]: row for row in json.loads(source['tracks'])[track]} for track in layout['frameTracks'])
+    frame = [[y, left[y][1], right[y][1], left[y][2], 0] for y in sorted(left.keys() & right.keys())]
+CUTTING = layout.get('cutting')
 
 # Keep in step with trackLayout.ts.
 BASE_TRACK, CAR_HALF, END_CLEARANCE, TAPER = 2.1, 1.3, 4, 30
-platform = catalog[NAME]['platform']
+platform = catalog[layout.get('stop', NAME)]['platform']
 ISLAND = platform['layout'] == 'island'
 # Platform edge, coping and guidance strips keep their real size. Only the paving between them stretches.
 RIGID = 2.4 if ISLAND else 1.5
@@ -36,15 +45,19 @@ RUNNING_WAY = ('Rail foot', 'Rail web', 'Polished rail heads', 'Concrete sleeper
 OVERHEAD = ('Overhead line masts', 'Mast foundations', 'Cantilever', 'Insulators', 'Contact wire', 'Catenary wire', 'Dropper')
 # Hidden below the street, or finer than the browser can show.
 DROPPED = ('Subway floor', 'Subway ceiling', 'Subway walls', 'Subway light', 'Tunnel darkness', 'Tactile ribs', 'Street rail',
-           'Grass blades', 'Distant ground', 'Hedge leaves', 'Rail fastenings')
+           'Grass blades', 'Distant ground', 'Hedge leaves', 'Rail fastenings', 'GT4')
 # Nothing may show through the ground, so the outer faces of walls below the street are left out.
 RETAINING = ('Cutting walls', 'Ramp retaining walls', 'Tunnel walls', 'Stairwell walls', 'Stair side walls', 'Tunnel roof',
              'Portal deck', 'Subway stairs')
 TWO_SIDED = ('Lawns', 'Pavement', 'glazing', 'Glazed', 'soffit', 'Leaf', 'leaves', 'Street tree', 'wings', 'markings', 'asphalt', 'paving')
-THINNED = {'Ballast stones': (4, 7)}
+THINNED = {'Ballast stones': (4, 7), 'Climbing plant leaves': (1, 4), 'Meadow flowers': (6, 4)}
+FLOOR_HEIGHT = -.32
 VERTEX_TINT = ('concrete', 'pavers', 'pavement', 'ballast', 'façade', 'grass', 'slabs')
-DARKENED = ('White precast', 'White ribbed', 'Board-formed', 'Light grey', 'Modern', 'Historic', 'Pale', 'Crossing', 'Granite', 'Concrete')
+DARKENED = ('White precast', 'White granite', 'Red concrete', 'Rose', 'White ribbed', 'Board-formed', 'Light grey', 'Modern', 'Historic', 'Pale', 'Crossing', 'Granite', 'Concrete')
 LEAVES = ('Fresh', 'Leaf', 'Foliage')
+OTHER_TRACKS = layout.get('otherTracks', False)
+thinning = layout.get('treeThinning', 6)
+leaf_scale = 2.3 * math.sqrt(thinning / 6)
 
 ys = [row[0] for row in frame]
 centre = [(row[1] + row[2]) / 2 for row in frame]
@@ -71,7 +84,7 @@ def smoothstep(t):
 def track_offset(along):
     if not ISLAND:
         return BASE_TRACK
-    full = platform['lengthM'] / 2 + END_CLEARANCE
+    full = platform.get('spreadLengthM', platform['lengthM']) / 2 + END_CLEARANCE
     return BASE_TRACK + (platform['widthM'] / 2 + CAR_HALF - BASE_TRACK) * (1 - smoothstep((abs(along) - full) / TAPER))
 
 
@@ -153,7 +166,7 @@ def export(asset, start, end, ramp, surroundings):
                 smooth.append(use_smooth)
 
     depsgraph = bpy.context.evaluated_depsgraph_get()
-    pits = []
+    pits, torn = [], 0
     for obj in source.objects:
         if obj.type not in {'MESH', 'FONT'}:
             continue
@@ -165,14 +178,17 @@ def export(asset, start, end, ramp, surroundings):
             continue
         section = ('Surroundings' if is_street else 'RunningWay' if obj.name.startswith(RUNNING_WAY)
                    else 'Overhead' if obj.name.startswith(OVERHEAD) else 'Station')
-        tree = obj.name.startswith('Street tree')
-        retaining = obj.name.startswith(RETAINING)
+        tree = obj.name.startswith(('Street tree', 'Platform conifer'))
+        # Only the running way and the bores end where the app takes over. The street goes on above them.
+        bounded = not CUTTING or obj.name.startswith(('Tunnel', *RUNNING_WAY, *OVERHEAD))
+        # The short bores of a cutting are seen from inside only, so they stay complete and two-sided.
+        retaining = obj.name.startswith(RETAINING) and not (CUTTING and obj.name.startswith('Tunnel'))
         fold, keep = next((v for k, v in THINNED.items() if obj.name.startswith(k)), (1, 1))
         evaluated = obj.evaluated_get(depsgraph)
         mesh = evaluated.to_mesh()
         reach = 45 if surroundings else 0
         points = [obj.matrix_world @ v.co for v in mesh.vertices]
-        near = [start - 2 <= at(arc, p.y) <= end + 2 for p in points]
+        near = [CUTTING or start - 2 <= at(arc, p.y) <= end + 2 for p in points]
         if not any(near):
             evaluated.to_mesh_clear()
             continue
@@ -182,20 +198,33 @@ def export(asset, start, end, ramp, surroundings):
                 continue
             material = mesh.materials[face.material_index]
             corners = [positions[i] or coordinates(points[i], ramp) for i in face.vertices]
+            if is_street and CUTTING:
+                # Behind a tight bend one place has two positions along the track, which tears faces apart.
+                original = [points[i] for i in face.vertices]
+                if any(math.dist(p, q) > 1.6 * math.dist(v, w) + 1.5 for p, q, v, w in
+                       zip(corners, corners[1:] + corners[:1], original, original[1:] + original[:1])):
+                    torn += 1
+                    continue
+            if tree and CUTTING and 'bark' in material.name.lower() and face.area < .08:
+                continue  # Twigs inside the crown.
             if tree and 'bark' not in material.name.lower():
-                if face.index % 6:
+                if face.index % thinning:
                     continue
                 middle = [sum(c[i] for c in corners) / len(corners) for i in range(3)]
-                corners = [tuple(m + (c - m) * 2.3 for c, m in zip(corner, middle)) for corner in corners]
-            if section == 'RunningWay' and min(abs(abs(x) - track_offset(a)) for x, _, a in corners) > 2.6:
-                continue  # Rails of the branch line, which the app draws itself.
+                corners = [tuple(m + (c - m) * leaf_scale for c, m in zip(corner, middle)) for corner in corners]
+            part_of, limited = section, bounded
+            if section == 'RunningWay' and min(abs(abs(x) - track_offset(a)) for x, _, a in corners) > (1.9 if OTHER_TRACKS else 2.6):
+                if not OTHER_TRACKS:
+                    continue  # Rails of the branch line, which the app draws itself.
+                part_of, limited = 'Station', not CUTTING
             if is_street:
                 lo = min(c[2] for c in corners)
-                if not start - 6 < sum(c[2] for c in corners) / len(corners) < end + 6 or abs(corners[0][0]) > 60:
+                if not CUTTING and (not start - 6 < sum(c[2] for c in corners) / len(corners) < end + 6 or abs(corners[0][0]) > 60):
                     continue
                 parts = [corners]
             else:
-                corners = clip(clip(corners, 2, start, 1), 2, end, -1)
+                if limited:
+                    corners = clip(clip(corners, 2, start, 1), 2, end, -1)
                 if len(corners) < 3:
                     continue
                 if retaining:
@@ -227,7 +256,11 @@ def export(asset, start, end, ramp, surroundings):
                 cuts = [k * step for k in range(math.ceil((lo + .01) / step), math.floor((hi - .01) / step) + 1)] if hi - lo > step else []
                 parts = [clip(clip(corners, 2, a, 1), 2, b, -1) for a, b in zip([lo, *cuts], [*cuts, hi])] if cuts else [corners]
             two_sided = tree or obj.type == 'FONT' or any(word in obj.name for word in TWO_SIDED) or not retaining
-            add(section, material, two_sided, [part for part in parts if len(part) >= 3], face.use_smooth)
+            if part_of == 'RunningWay' and layout.get('terminus'):
+                # Lines that end here have no rails of their own behind the stop.
+                add('RunningWaySouth', material, two_sided, [p for p in parts if max(c[2] for c in p) <= .01], face.use_smooth)
+                parts = [p for p in parts if max(c[2] for c in p) > .01]
+            add(part_of, material, two_sided, [part for part in parts if len(part) >= 3], face.use_smooth)
         evaluated.to_mesh_clear()
 
     dark = bpy.data.materials.get('Unlit opening') or bpy.data.materials.new('Unlit opening')
@@ -244,6 +277,33 @@ def export(asset, start, end, ramp, surroundings):
         opening, rim = [(a, -.6), (a, 4.55), (-a, 4.55), (-a, -.6)], [(6.2, -.6), (6.2, 6.8), (-6.2, 6.8), (-6.2, -.6)]
         add('Station', dark, True, [[(*opening[i], along), (*opening[i + 1], along), (*rim[i + 1], along), (*rim[i], along)]
                                     for i in range(3)], False)
+
+    if CUTTING:
+        # The app hides its ground here, so the space between and beside the two ballast beds needs a floor.
+        floor = next(m for m in bpy.data.materials if m.name == 'Grey-brown track ballast bed')
+        steps = [start + (end - start) * k / 60 for k in range(61)]
+        add('Station', floor, True, [[(-r0, FLOOR_HEIGHT, a0), (r0, FLOOR_HEIGHT, a0), (r1, FLOOR_HEIGHT, a1), (-r1, FLOOR_HEIGHT, a1)]
+                                     for a0, a1 in zip(steps, steps[1:])
+                                     for r0, r1 in [(track_offset(a0) + 1.9, track_offset(a1) + 1.9)]], False)
+        # The same between the tracks of the other level.
+        tracks = json.loads(source['tracks']) if OTHER_TRACKS else {}
+        for name in tracks:
+            other = name.replace(' left', ' right')
+            if other == name or other not in tracks or name in layout.get('frameTracks', ['U7/U8 left']):
+                continue
+            left, right = ({round(row[0]): row for row in tracks[n]} for n in (name, other))
+            rows = [[coordinates(Vector((row[1], row[0], row[2] + FLOOR_HEIGHT)), False) for row in (left[y], right[y])]
+                    for y in sorted(left.keys() & right.keys()) if start - 40 < y < end + 40]
+            add('Station', floor, True, [[a[0], a[1], b[1], b[0]] for a, b in zip(rows, rows[1:])], False)
+
+    # The app's single bore spans both tracks. Close it around the two surveyed openings.
+    for along, inward in [(start, .1)] * (CUTTING is not None and CUTTING['startM'] > start) + [(end, -.1)] * (CUTTING is not None and CUTTING['endM'] < end):
+        a = along + inward
+        inner, outer = track_offset(a) - 1.8, track_offset(a) + 1.8
+        top = min(7.4, at(columns['street'], bisect_y(a)) - .4)  # Stays below the street.
+        for x0, x1, y0, y1 in ((-inner, inner, -.6, 4.6), (outer, outer + 4, -.6, 4.6), (-outer - 4, -outer, -.6, 4.6),
+                               (-outer - 4, outer + 4, 4.6, max(4.7, top))):
+            add('Station', dark, True, [[(x0, y0, a), (x1, y0, a), (x1, y1, a), (x0, y1, a)]], False)
 
     runtime = bpy.data.scenes.new(asset + ' runtime')
     bpy.context.window.scene = runtime
@@ -290,7 +350,7 @@ def export(asset, start, end, ramp, surroundings):
                                   export_vertex_color='ACTIVE')
         out.write_bytes(gzip.compress(path.read_bytes(), compresslevel=8, mtime=0))
     counts = {s: sum(len(o.data.polygons) for o in runtime.objects if o.type == 'MESH' and o.parent == parents[s]) for s in parents}
-    print('EXPORTED', out.name, out.stat().st_size, counts, 'meshes', len(runtime.objects))
+    print('EXPORTED', out.name, out.stat().st_size, counts, 'meshes', len(runtime.objects), 'torn', torn)
     bpy.context.window.scene = source
     # Free the node names for the next model from this file.
     for obj in list(runtime.objects):
@@ -308,6 +368,6 @@ for obj in source.objects:
         obj.data.extrude = 0
 bpy.context.view_layer.update()
 hall = layout['hall']
-export(layout['asset'], hall['startM'], hall['endM'], False, 'tunnelEndM' in layout)
+export(layout['asset'], hall['startM'], hall['endM'], False, 'tunnelEndM' in layout or CUTTING is not None)
 if 'ramp' in layout:
     export(layout['ramp']['asset'], layout['ramp']['hall']['startM'], layout['ramp']['hall']['endM'], True, True)

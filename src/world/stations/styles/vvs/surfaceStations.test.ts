@@ -11,13 +11,14 @@ import { TrackSpreadProfile } from '../../../trackSpread';
 import { islandSpreadZones } from '../../trackLayout';
 import { conformSurfaceStation } from './surfaceStationModels';
 import {
-  SURFACE_STATIONS, surfaceStationCenterM, surfaceStationDirection, surfaceStationNames, surfaceStationOverheadSpans,
-  surfaceStationTrackX, type SurfaceStation
+  SURFACE_STATIONS, surfaceStationAt, surfaceStationCenterM, surfaceStationDirection, surfaceStationNames,
+  surfaceStationOverheadSpans, surfaceStationTrackX, surfaceStopName, type SurfaceStation
 } from './surfaceStations';
 
 const { routes } = JSON.parse(readFileSync('public/data/routes-stadtbahn.json', 'utf8')) as GtfsRouteFeed;
-const serving = (name: string) => routes.filter(route => route.stations.some(stop => stop.name === name));
-const stopOf = (route: (typeof routes)[number], name: string) => route.stations.find(stop => stop.name === name)!;
+const serving = (name: SurfaceStation) => routes.filter(route => surfaceStationAt(route, surfaceStopName(name)) === name
+  && route.stations.some(stop => stop.name === surfaceStopName(name)));
+const stopOf = (route: (typeof routes)[number], name: SurfaceStation) => route.stations.find(stop => stop.name === surfaceStopName(name))!;
 const distanceTo = (line: THREE.Line3) => line.closestPointToPoint(new THREE.Vector3(), true, new THREE.Vector3()).length();
 const plain = (object: THREE.Object3D) => object.name.replace(/[^a-z]/gi, '');
 
@@ -28,11 +29,11 @@ async function readModel(asset: string) {
   return scene;
 }
 
-function conformed(model: THREE.Group, route: (typeof routes)[number], centerM: number, direction: 1 | -1) {
+function conformed(model: THREE.Group, route: (typeof routes)[number], name: SurfaceStation, centerM: number, direction: 1 | -1) {
   conformSurfaceStation(model, {
     curve: new THREE.LineCurve3(new THREE.Vector3(), new THREE.Vector3(0, 0, route.routeLengthM)),
     route, normalAt: () => new THREE.Vector3(1, 0, 0)
-  } as unknown as WorldLayerContext, centerM, direction, true);
+  } as unknown as WorldLayerContext, name, centerM, direction, true);
   model.updateMatrixWorld(true);
   return [model.getObjectByName('Station')!, model.getObjectByName('Overhead')!];
 }
@@ -45,6 +46,9 @@ describe.each(surfaceStationNames)('%s surface stop', name => {
     expect(new Set(directions.map(({ route }) => route.line))).toEqual(new Set(lines));
     expect(new Set(directions.map(({ direction }) => direction))).toEqual(new Set([1, -1]));
     for (const { route, direction } of directions) {
+      // Lines that end here use one feed position for both directions.
+      const { distanceM } = stopOf(route, name);
+      if (SURFACE_STATIONS[name].terminus && (distanceM < 5 || distanceM > route.routeLengthM - 5)) continue;
       expect(surfaceStationDirection({ line: route.line, stations: [stopOf(route, name)] }, name), route.id).toBe(direction);
     }
   });
@@ -70,7 +74,7 @@ describe.each(surfaceStationNames)('%s surface stop', name => {
       const { distanceM } = stopOf(route, name);
       const centerM = surfaceStationCenterM(name, distanceM);
       const spread = new TrackSpreadProfile(islandSpreadZones(route.stations, 'stadtbahn', 2.1, 'vvs-stadtbahn'));
-      const parts = conformed(await readModel(SURFACE_STATIONS[name].asset), route, centerM, wanted);
+      const parts = conformed(await readModel(SURFACE_STATIONS[name].asset), route, name, centerM, wanted);
       for (const lane of [-2.1, 2.1]) {
         for (let along = hall.startM + 2; along <= hall.endM - 2; along += 4) {
           const z = centerM + wanted * along;
@@ -94,7 +98,7 @@ describe.each(surfaceStationNames)('%s surface stop', name => {
 });
 
 describe('tunnel mouths beside the surface stops', () => {
-  const cases: [SurfaceStation, number, number][] = [['Olgaeck', 232, 7], ['Bopser', -31, 4.55]];
+  const cases: [SurfaceStation, number, number][] = [['Olgaeck', 232, 7], ['Bopser', -31, 4.55], ['Silberwald', -42, 6.1]];
 
   it.each(cases)('%s opens at the surveyed mouth on every route', (name, mouthM, depthM) => {
     for (const route of serving(name)) {
@@ -120,7 +124,7 @@ describe('tunnel mouths beside the surface stops', () => {
     const { ramp } = SURFACE_STATIONS.Olgaeck;
     const route = serving('Olgaeck').find(candidate => surfaceStationDirection(candidate, 'Olgaeck') === 1)!;
     const { distanceM } = stopOf(route, 'Olgaeck');
-    const parts = conformed(await readModel(ramp!.asset), route, distanceM, 1);
+    const parts = conformed(await readModel(ramp!.asset), route, 'Olgaeck', distanceM, 1);
     const above = (along: number, x: number, reach: number) => new THREE.Raycaster(
       new THREE.Vector3(x, .8, distanceM + along), new THREE.Vector3(0, 1, 0), 0, reach).intersectObjects(parts);
     for (const lane of [-2.1, 2.1]) {
