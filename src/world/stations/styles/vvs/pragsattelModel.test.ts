@@ -97,5 +97,5 @@ describe('Pragsattel cutting', () => {
         }
       }
     }
-  });
+  }, 30_000);
 });

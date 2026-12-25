@@ -145,7 +145,7 @@ export class LiveTrackLayer {
         // the motion path, then bake rail height from the terrain.
         const centers = resampleTrackXZ(smoothed.slice(spanStart, spanEnd + 1));
         if (centers.length < 2) continue;
-        if (inTunnel) for (const station of stations) station.conform(centers, route);
+        for (const station of stations) if (inTunnel || station.surface) station.conform(centers, route);
         for (const c of centers) {
           const station = inTunnel && stations.find(model => model.affects(c.x, c.z, route));
           const ground = station ? station.referenceGroundAt(c.x, c.z, route) : this.groundHeightAt(c.x, c.z);
@@ -153,7 +153,7 @@ export class LiveTrackLayer {
         }
         let visible = [centers];
         for (const station of stations) {
-          if (inTunnel || station.replacesSurface) visible = visible.flatMap(span => station.cut(span, route, 'rails'));
+          if (inTunnel || station.replacesSurface || station.surface) visible = visible.flatMap(span => station.cut(span, route, 'rails'));
         }
         for (const span of visible) {
           for (const run of occupancy.claimRuns(span)) this.buildRun(run, target);

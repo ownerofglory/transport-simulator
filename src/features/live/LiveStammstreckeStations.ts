@@ -1,7 +1,7 @@
 import { curveStationModel } from '../../world/stations/StationModelGeometry';
 import { loadStammstreckeStation } from '../../world/stations/styles/db/stammstreckeModels';
 import {
-  STAMMSTRECKE_HALL, STAMMSTRECKE_STATIONS, stammstreckeDirection, stammstreckeLateralAt, stammstreckeStationNames,
+  STAMMSTRECKE_STATIONS, stammstreckeDirection, stammstreckeHall, stammstreckeLateralAt, stammstreckeStationNames,
   stammstreckeTrackX
 } from '../../world/stations/styles/db/stammstreckeStations';
 import { LiveStationModel } from './LiveStationModel';
@@ -13,7 +13,7 @@ export function liveStammstreckeStations(projection: Projection, groundHeight: (
     const lateralAt = (along: number) => stammstreckeLateralAt(name, along);
     return new LiveStationModel(projection, groundHeight, {
       center, heading, lateralAt,
-      hall: STAMMSTRECKE_HALL,
+      hall: stammstreckeHall(name),
       railTopM: 0,
       trackX(route, along) {
         const direction = stammstreckeDirection(route, name);

@@ -12,7 +12,7 @@ import { undergroundHallHalfLengthM } from '../../hallExtent';
 import { islandSpreadZones } from '../../trackLayout';
 import { conformStammstreckeStation } from './stammstreckeModels';
 import {
-  STAMMSTRECKE_HALL, STAMMSTRECKE_STATIONS, STAMMSTRECKE_STYLE, stammstreckeDirection, stammstreckeStationNames,
+  STAMMSTRECKE_STATIONS, STAMMSTRECKE_STYLE, stammstreckeDirection, stammstreckeHall, stammstreckeStationNames,
   stammstreckeTrackX, type StammstreckeStation
 } from './stammstreckeStations';
 
@@ -42,7 +42,7 @@ const conformed = async (name: StammstreckeStation, route: (typeof routes)[numbe
   conformStammstreckeStation(model, {
     curve: new THREE.LineCurve3(new THREE.Vector3(), new THREE.Vector3(0, 0, route.routeLengthM)),
     route, normalAt: () => new THREE.Vector3(1, 0, 0)
-  } as unknown as WorldLayerContext, stop.distanceM, direction);
+  } as unknown as WorldLayerContext, name, stop.distanceM, direction);
   model.updateMatrixWorld(true);
   return { model, stop, direction };
 };
@@ -65,7 +65,7 @@ describe('S-Bahn Stammstrecke models', () => {
 
   it('shares its track centres and hall length with the simulator', () => {
     for (const name of stammstreckeStationNames) {
-      expect(undergroundHallHalfLengthM('s-bahn', name, STAMMSTRECKE_STYLE)).toBe(STAMMSTRECKE_HALL.endM);
+      expect(undergroundHallHalfLengthM('s-bahn', name, STAMMSTRECKE_STYLE)).toBe(stammstreckeHall(name).endM);
       for (const route of serving(name)) {
         const direction = stammstreckeDirection(route, name)!;
         const stop = route.stations.find(station => station.name === name)!;
@@ -103,7 +103,8 @@ describe('S-Bahn Stammstrecke models', () => {
       model.traverse(object => {
         if (object instanceof THREE.Mesh && plain(object).includes('Polishedrailheads')) heads.push(object);
       });
-      for (const along of [-150, -130, 0, 129, 150]) {
+      const { endM } = stammstreckeHall(name);
+      for (const along of [-150, -130, 0, 129, 150].filter(at => Math.abs(at) < endM)) {
         let outer = -Infinity;
         for (const { geometry } of heads) {
           const points = geometry.getAttribute('position');
@@ -115,7 +116,7 @@ describe('S-Bahn Stammstrecke models', () => {
       }
       const station = model.getObjectByName('Station')!;
       for (const lane of [-2.35, 2.35]) {
-        for (let along = -156; along <= 156; along += 13) {
+        for (let along = 4 - endM; along <= endM - 4; along += 13) {
           const z = stop.distanceM + direction * along;
           const x = spread.laneOffsetAt(z, lane);
           for (const side of [-1.5, 0, 1.5]) {
@@ -124,8 +125,9 @@ describe('S-Bahn Stammstrecke models', () => {
             expect(hits.map(hit => plain(hit.object)), `lane ${lane} at ${along}`).toEqual([]);
           }
         }
+        const inward = name === 'Universität' ? -1 : 1;
         const deck = new THREE.Raycaster(
-          new THREE.Vector3(spread.laneOffsetAt(stop.distanceM, lane) - Math.sign(lane) * 1.9, 2.5, stop.distanceM + 1.3),
+          new THREE.Vector3(spread.laneOffsetAt(stop.distanceM, lane) - inward * Math.sign(lane) * 1.9, 2.5, stop.distanceM + 1.3),
           new THREE.Vector3(0, -1, 0)).intersectObject(station)[0];
         expect(deck.point.y).toBeCloseTo(.2 + .96, 1);
       }
@@ -143,7 +145,7 @@ describe('S-Bahn Stammstrecke models', () => {
         getTangentAt: () => new THREE.Vector3(0, 0, 1)
       },
       route: { routeLengthM }, normalAt: () => new THREE.Vector3(1, 0, 0)
-    } as unknown as WorldLayerContext, 500, 1);
+    } as unknown as WorldLayerContext, name, 500, 1);
     model.updateMatrixWorld(true);
     const station = model.getObjectByName('Station')!;
     // Centres of the 60 cm slabs, clear of the real joints between them.
@@ -152,6 +154,24 @@ describe('S-Bahn Stammstrecke models', () => {
       const hit = new THREE.Raycaster(new THREE.Vector3(4.33, height(z) + 2.2, z), new THREE.Vector3(0, -1, 0))
         .intersectObject(station)[0];
       expect(plain(hit.object), `floor at ${along}`).not.toContain('Darkfloorjoints');
+    }
+  });
+
+  it('keeps Universität on its side platforms and real curve', () => {
+    const name = 'Universität';
+    const { center } = STAMMSTRECKE_STATIONS[name];
+    const projection = makeProjection(center);
+    for (const route of serving(name)) {
+      const direction = stammstreckeDirection(route, name)!;
+      expect(stammstreckeTrackX(name, direction, 0)).toBeCloseTo(-direction * 2.35);
+      const live = liveStammstreckeStations(projection, () => 0).find(model => model.affects(0, 0, route))!;
+      // The bundled shapes are coarse; none may stray further from the modelled curve than a hall width.
+      for (const [lat, lon] of route.geoPoints!) {
+        const raw = projection.project(lat, lon);
+        if (raw.length() > 100) continue;
+        const [moved] = live.conform([raw.clone()], route);
+        expect(moved.distanceTo(raw)).toBeLessThan(9);
+      }
     }
   });
 

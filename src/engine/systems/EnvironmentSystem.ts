@@ -19,6 +19,7 @@ export type EnvironmentContext = {
   routeGeo: GeoPoint[];
   projectGeo(lat: number, lon: number): THREE.Vector3;
   surfaceHeightAt(t: number): number;
+  shapeHeightAt(t: number): number;
   nearestSelectedGeoPoint(lat: number, lon: number, points: GeoPoint[]): { distanceM: number; t: number };
 };
 
@@ -38,6 +39,7 @@ export class EnvironmentSystem implements EngineSystem {
   private readonly landmarkExclusions: LandmarkZone[];
   private osmScene: OsmSceneStreamer | null = null;
   private corridor?: CorridorTerrain;
+  private trackFootprints?: TrackFootprintIndex;
   private ground: THREE.Mesh | null = null;
   private daylight = 1;
 
@@ -71,6 +73,7 @@ export class EnvironmentSystem implements EngineSystem {
           || this.ctx.route.transportMode === 'oldtimer');
       const trackFootprints = stuttgartScenery && this.ctx.route.transportMode !== 'bus'
         ? new TrackFootprintIndex(layerContext.curve, this.ctx.route) : undefined;
+      this.trackFootprints = trackFootprints;
       this.osmScene = new OsmSceneStreamer(
         this.ctx.scene,
         (lat, lon) => this.ctx.projectGeo(lat, lon),
@@ -141,7 +144,11 @@ export class EnvironmentSystem implements EngineSystem {
     const innerCorridorM = this.ctx.guidewayKind === 's-bahn' ? 28 : this.ctx.guidewayKind === 'bus' ? 20 : 12;
     const outerCorridorM = this.ctx.guidewayKind === 's-bahn' ? 110 : this.ctx.guidewayKind === 'bus' ? 80 : 52;
     if (nearest.distanceM >= outerCorridorM) return sampledHeight;
-    const routeSurfaceHeight = this.ctx.surfaceHeightAt(nearest.t);
+    let routeSurfaceHeight = this.ctx.surfaceHeightAt(nearest.t);
+    // The drawn track is a curve through the shape points. Where they are far apart on a slope it leaves
+    // their straight connection by more than a metre, so the ground has to follow.
+    const trackHeight = this.trackFootprints?.trackHeightNear(this.ctx.projectGeo(lat, lon), nearest.distanceM + 10);
+    if (trackHeight !== undefined) routeSurfaceHeight += trackHeight - this.ctx.shapeHeightAt(nearest.t);
     const blend = THREE.MathUtils.smoothstep(nearest.distanceM, innerCorridorM, outerCorridorM);
     return THREE.MathUtils.lerp(routeSurfaceHeight, sampledHeight, blend);
   }
@@ -151,5 +158,6 @@ export class EnvironmentSystem implements EngineSystem {
     this.osmScene = null;
     this.ground = null;
     this.corridor = undefined;
+    this.trackFootprints = undefined;
   }
 }

@@ -30,6 +30,7 @@ type SurfaceStyle = {
 };
 
 const VECTOR_TILE_ZOOM = 14;
+const TRACK_FACE_M = 10;
 const VISIBLE_RADIUS = 1;
 const RETAIN_RADIUS = 2;
 const TILEJSON_URL = 'https://tiles.openfreemap.org/planet';
@@ -316,6 +317,7 @@ export class OsmSceneStreamer {
           : [];
       if (pedestrian && polygons.length) {
         for (const polygon of polygons) {
+          if (subclass === 'platform' && this.touchesSelectedTrack(polygon[0] ?? [])) continue;
           const surface = await this.terrainPolygonGeometry(polygon, subclass === 'platform' ? 0.18 : 0.1);
           if (surface) (subclass === 'platform' ? platforms : footways).push(surface);
         }
@@ -325,10 +327,7 @@ export class OsmSceneStreamer {
           const ring = polygon[0];
           // OpenMapTiles bridge polygons lack deck elevation. Do not invent a
           // low deck over the selected surface track or its station platforms.
-          if (this.trackClearance && ring?.some(([lon, lat], index) => {
-            const next = ring[(index + 1) % ring.length];
-            return this.trackClearance!(lat, lon) || this.trackClearance!((lat + next[1]) / 2, (lon + next[0]) / 2);
-          })) continue;
+          if (ring && this.touchesSelectedTrack(ring)) continue;
           const surface = await this.terrainPolygonGeometry(polygon, 2.22);
           if (surface) bridges.push(surface);
         }
@@ -341,6 +340,7 @@ export class OsmSceneStreamer {
           : [];
       for (const line of lines) {
         if (line.length < 2 || lineCount++ >= 260) break;
+        if (subclass === 'platform' && this.touchesSelectedTrack(line)) continue;
         const lift = brunnel === 'bridge' ? 2.4 : 0;
         const points = await this.projectLine(line, lift);
         if (railway) {
@@ -1037,6 +1037,14 @@ export class OsmSceneStreamer {
     }));
   }
 
+  /** The selected route's stops bring their own platforms, on tracks that can lie beside the mapped ones. */
+  private touchesSelectedTrack(ring: number[][]): boolean {
+    return !!this.trackClearance && ring.some(([lon, lat], index) => {
+      const next = ring[(index + 1) % ring.length];
+      return this.trackClearance!(lat, lon) || this.trackClearance!((lat + next[1]) / 2, (lon + next[0]) / 2);
+    });
+  }
+
   private offsetPolyline(points: THREE.Vector3[], offsetM: number): THREE.Vector3[] {
     return points.map((point, index) => {
       const previous = points[Math.max(0, index - 1)];
@@ -1068,6 +1076,7 @@ export class OsmSceneStreamer {
     const coordinates = validRings.flat();
     const projected = projectedRings.flat();
     const heights = await Promise.all(coordinates.map(([lon, lat]) => this.surfaceHeight(lat, lon)));
+    await this.splitTrackFaces(faces, coordinates, projected, heights);
     const positions: number[] = [];
     projected.forEach((point, index) => positions.push(point.x, heights[index] + heightOffset, point.z));
     const geometry = new THREE.BufferGeometry();
@@ -1084,6 +1093,33 @@ export class OsmSceneStreamer {
     geometry.setIndex(visible.flat());
     geometry.computeVertexNormals();
     return geometry;
+  }
+
+  /** Large faces cut across dips in the ground and would cover the selected track and its platforms. */
+  private async splitTrackFaces(faces: number[][], coordinates: number[][], projected: THREE.Vector3[], heights: number[]): Promise<void> {
+    if (!this.trackFootprintClearance) return;
+    const middles = new Map<string, number>();
+    const given = coordinates.length;
+    for (let index = 0; index < faces.length; index++) {
+      for (;;) {
+        const face = faces[index];
+        const lengths = face.map((from, i) => projected[from].distanceTo(projected[face[(i + 1) % 3]]));
+        const longest = lengths.indexOf(Math.max(...lengths));
+        if (lengths[longest] <= TRACK_FACE_M || !this.trackFootprintClearance(face.map(i => projected[i]))) break;
+        const [a, b, c] = [face[longest], face[(longest + 1) % 3], face[(longest + 2) % 3]];
+        const edge = a < b ? `${a}/${b}` : `${b}/${a}`;
+        let middle = middles.get(edge);
+        if (middle === undefined) {
+          middle = coordinates.length;
+          middles.set(edge, middle);
+          coordinates.push([(coordinates[a][0] + coordinates[b][0]) / 2, (coordinates[a][1] + coordinates[b][1]) / 2]);
+          projected.push(projected[a].clone().add(projected[b]).multiplyScalar(0.5));
+        }
+        faces[index] = [a, middle, c];
+        faces.push([middle, b, c]);
+      }
+    }
+    heights.push(...await Promise.all(coordinates.slice(given).map(([lon, lat]) => this.surfaceHeight(lat, lon))));
   }
 
   private addMergedMesh(

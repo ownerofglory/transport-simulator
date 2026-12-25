@@ -337,6 +337,55 @@
         "dfiDisplays": 4,
         "adVitrines": 4
       }
+    },
+    "Universität": {
+      "archetype": "underground-side",
+      "platform": {
+        "layout": "side",
+        "lengthM": 210,
+        "widthM": 5,
+        "heightM": 0.96,
+        "curved": true
+      },
+      "architecture": {
+        "roof": "hall",
+        "hall": {
+          "widthM": 18,
+          "heightM": 7.5,
+          "ceiling": "ribbed-metal",
+          "ceilingColor": "#25201d"
+        },
+        "walls": {
+          "finish": "enamel-panel",
+          "color": "#b4683a",
+          "plinthColor": "#5d3a31",
+          "bandColor": "#deded9",
+          "nameColor": "#20211f"
+        },
+        "columns": {
+          "style": "none"
+        },
+        "lighting": {
+          "style": "strip-continuous",
+          "color": "#fff4e2"
+        }
+      },
+      "signage": {
+        "exits": [
+          "Universitätszentrum",
+          "Universitätsstraße"
+        ],
+        "platformNumber": "1",
+        "nameBandRepeatM": 34,
+        "totem": false
+      },
+      "furniture": {
+        "benches": 4,
+        "bins": 4,
+        "ticketMachines": 2,
+        "dfiDisplays": 3,
+        "adVitrines": 3
+      }
     }
   }
 }
