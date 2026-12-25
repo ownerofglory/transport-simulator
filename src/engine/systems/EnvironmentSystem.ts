@@ -7,6 +7,7 @@ import type { GuidewayKind } from '../../domain/transport';
 import type { GeoPoint, LandmarkZone } from '../../landmarks';
 import { TerrainSampler } from '../../terrain';
 import { OsmSceneStreamer } from '../../osm-scene';
+import { terminusAxes } from '../../world/stations/styles/vvs/surfaceStations';
 import { LandmarkLayer } from '../../world/layers/LandmarkLayer';
 import type { WorldLayerContext } from '../../world/layers/WorldLayerContext';
 import type { EngineSystem } from '../core/EngineSystem';
@@ -74,6 +75,10 @@ export class EnvironmentSystem implements EngineSystem {
       const trackFootprints = stuttgartScenery && this.ctx.route.transportMode !== 'bus'
         ? new TrackFootprintIndex(layerContext.curve, this.ctx.route) : undefined;
       this.trackFootprints = trackFootprints;
+      const terminusFootprints = trackFootprints ? terminusAxes(this.ctx.route, layerContext.stationStyleId).map(axis => {
+        const curve = new THREE.CatmullRomCurve3(axis.map(({ lat, lon }) => this.ctx.projectGeo(lat, lon)));
+        return new TrackFootprintIndex(curve, { routeLengthM: curve.getLength() });
+      }) : [];
       this.osmScene = new OsmSceneStreamer(
         this.ctx.scene,
         (lat, lon) => this.ctx.projectGeo(lat, lon),
@@ -89,7 +94,7 @@ export class EnvironmentSystem implements EngineSystem {
             return !underground && nearest.distanceM < 7;
           } : undefined,
         this.ctx.city?.sceneryBuildingModels && ((lat, lon, height) => this.ctx.city!.sceneryBuildingModels!(this.ctx.route, lat, lon, height)),
-        trackFootprints && (ring => trackFootprints.overlaps(ring)),
+        trackFootprints && (ring => trackFootprints.overlaps(ring) || terminusFootprints.some(index => index.overlaps(ring))),
         (lat, lon) => layerContext.curve.getPointAt(this.ctx.nearestSelectedGeoPoint(lat, lon, this.ctx.routeGeo).t),
         this.ctx.city?.mappedSceneryModels?.(this.ctx.route)
       );

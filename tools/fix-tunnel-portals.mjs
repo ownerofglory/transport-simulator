@@ -10,7 +10,7 @@
 // rails below the street. This writes both into the feed for every route.
 //
 // Usage:
-//   node tools/fix-tunnel-portals.mjs [public/data/routes-stadtbahn.json] [--dry-run]
+//   node tools/fix-tunnel-portals.mjs [public/data/routes-stadtbahn.json] [--stop=Silberwald] [--dry-run]
 //
 // Run it after fix-tunnel-station-depth.mjs, which rebuilds the depths. It can
 // be repeated safely.
@@ -21,6 +21,7 @@ import { join, relative } from 'node:path';
 const args = process.argv.slice(2);
 const dryRun = args.includes('--dry-run');
 const inputPath = args.find(arg => !arg.startsWith('--')) ?? 'public/data/routes-stadtbahn.json';
+const onlyStop = args.find(arg => arg.startsWith('--stop='))?.slice('--stop='.length);
 const layouts = JSON.parse(readFileSync('src/world/stations/styles/vvs/configs/surface-stations.json', 'utf8'));
 // An existing point this close to a needed one is used instead.
 const POINT_EPSILON_M = 5;
@@ -30,8 +31,8 @@ const JOIN_M = 140;
 const feed = JSON.parse(readFileSync(inputPath, 'utf8'));
 for (const [name, layout] of Object.entries(layouts)) {
   const depth = layout.ramp?.depth ?? layout.depth;
-  if (!depth) continue;
-  const mouthM = layout.ramp?.mouthM ?? layout.tunnelEndM;
+  if (!depth || (onlyStop && name !== onlyStop)) continue;
+  const mouthM = layout.ramp?.mouthM ?? layout.tunnelEndM ?? layout.cutting?.startM;
   for (const route of feed.routes) {
     const index = route.stations.findIndex(stop => stop.name === name);
     if (index < 0 || !layout.lines.includes(route.line)) continue;

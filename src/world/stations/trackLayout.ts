@@ -125,9 +125,10 @@ export function islandSpreadZones(
     if (widthM === null) continue;
     const spreadM = islandTrackSpreadM(widthM, baseTrackOffsetM, vehicleHalfWidthM(guidewayKind));
     if (spreadM <= 0) continue;
+    const platform = catalog.get(station.name)?.platform;
     zones.push({
       centerM: station.distanceM,
-      halfLengthM: islandSpreadHalfLengthM(catalog.get(station.name)?.platform?.lengthM ?? DEFAULT_ISLAND_LENGTH_M),
+      halfLengthM: islandSpreadHalfLengthM(platform?.spreadLengthM ?? platform?.lengthM ?? DEFAULT_ISLAND_LENGTH_M),
       taperM: islandTaperM(guidewayKind),
       spreadM
     });

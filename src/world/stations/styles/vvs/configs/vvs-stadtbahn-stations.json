@@ -869,9 +869,9 @@
     "Heumaden": {
       "archetype": "surface-interchange",
       "platform": {
-        "layout": "mixed",
+        "layout": "island",
         "lengthM": 80,
-        "widthM": 8,
+        "widthM": 7.2,
         "heightM": 0.8,
         "curved": true
       },
@@ -890,7 +890,7 @@
       "platform": {
         "layout": "island",
         "lengthM": 80,
-        "widthM": 8,
+        "widthM": 4.5,
         "heightM": 0.8,
         "curved": true
       }
@@ -1481,8 +1481,8 @@
       "archetype": "terminus",
       "platform": {
         "layout": "island",
-        "lengthM": 80,
-        "widthM": 8,
+        "lengthM": 88,
+        "widthM": 5.6,
         "heightM": 0.8,
         "curved": true
       },
@@ -1503,7 +1503,7 @@
       "platform": {
         "layout": "island",
         "lengthM": 80,
-        "widthM": 8,
+        "widthM": 5.5,
         "heightM": 0.8,
         "curved": true
       }
@@ -1685,8 +1685,8 @@
       "archetype": "cutting",
       "platform": {
         "layout": "island",
-        "lengthM": 80,
-        "widthM": 8,
+        "lengthM": 82,
+        "widthM": 6.8,
         "heightM": 0.8,
         "curved": true
       },
@@ -2028,8 +2028,8 @@
       "archetype": "underground-island",
       "platform": {
         "layout": "island",
-        "lengthM": 80,
-        "widthM": 8,
+        "lengthM": 96,
+        "widthM": 6.5,
         "heightM": 0.8,
         "curved": true
       },
@@ -2046,7 +2046,7 @@
       "platform": {
         "layout": "island",
         "lengthM": 80,
-        "widthM": 8,
+        "widthM": 6.6, "spreadLengthM": 136,
         "heightM": 0.8,
         "curved": true
       },
@@ -2095,12 +2095,22 @@
         "vegetation": "urban"
       }
     },
+    "Scharnhauser Park": {
+      "archetype": "surface-side",
+      "platform": {
+        "layout": "side",
+        "lengthM": 80,
+        "widthM": 3.9,
+        "heightM": 0.9,
+        "curved": true
+      }
+    },
     "Scharnhauser Park Kreuzbrunnen": {
       "archetype": "surface-island",
       "platform": {
         "layout": "island",
         "lengthM": 80,
-        "widthM": 8,
+        "widthM": 6.7,
         "heightM": 0.8,
         "curved": true
       }
@@ -2206,8 +2216,8 @@
       "archetype": "cutting",
       "platform": {
         "layout": "island",
-        "lengthM": 80,
-        "widthM": 8,
+        "lengthM": 92,
+        "widthM": 7.3,
         "heightM": 0.8,
         "curved": true
       },
@@ -2233,8 +2243,8 @@
       "archetype": "cutting",
       "platform": {
         "layout": "island",
-        "lengthM": 80,
-        "widthM": 8,
+        "lengthM": 88,
+        "widthM": 5.7,
         "heightM": 0.8,
         "curved": true
       },

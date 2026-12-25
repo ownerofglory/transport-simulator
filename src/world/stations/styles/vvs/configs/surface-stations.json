@@ -73,7 +73,12 @@
       "leftM": [-2.15, -1.58, -1.01, -0.54, -0.39, -0.44, -0.52, -0.6, -0.69, -0.78, -0.88, -1.02, -1.14, -1.17, -1.06]
     },
     "tunnelEndM": -31,
-    "depth": [[-220, 10], [-118, 7.2], [-50, 5.7], [44, 0]]
+    "depth": [
+      [-220, 10],
+      [-118, 7.2],
+      [-50, 5.7],
+      [44, 0]
+    ]
   },
   "Pragfriedhof": {
     "asset": "pragfriedhof",
@@ -205,5 +210,311 @@
       "stepM": 10,
       "leftM": [-1.66, -1.12, -0.68, -0.44, -0.39, -0.38, -0.37, -0.4, -0.69, -1.31, -2.07, -2.97, -4.04]
     }
+  },
+  "Ruhbank (Fernsehturm)": {
+    "asset": "ruhbank-unten",
+    "center": {
+      "lat": 48.75321035,
+      "lon": 9.19523627
+    },
+    "headingRad": 1.397541,
+    "lines": ["U7", "U8"],
+    "south": ["Silberwald"],
+    "north": ["Waldau"],
+    "hall": {
+      "startM": -84,
+      "endM": 74
+    },
+    "lateral": {
+      "startM": -100,
+      "stepM": 10,
+      "leftM": [3.23, 2.05, 1.18, 0.56, 0.24, 0.16, 0.21, 0.28, 0.42, 0.66, 0.95, 1.41, 2.09, 2.93, 4.23, 6.42, 9.13, 11.91, 14.75, 17.69]
+    },
+    "cutting": {
+      "startM": -84,
+      "endM": 43
+    },
+    "otherTracks": true,
+    "treeThinning": 28
+  },
+  "Ruhbank (Fernsehturm) U15": {
+    "asset": "ruhbank-oben",
+    "stop": "Ruhbank (Fernsehturm)",
+    "center": {
+      "lat": 48.75339903,
+      "lon": 9.19528637
+    },
+    "headingRad": 1.216387,
+    "lines": ["U15"],
+    "south": ["Silberwald"],
+    "north": ["Stelle"],
+    "hall": {
+      "startM": -75,
+      "endM": 60
+    },
+    "lateral": {
+      "startM": -90,
+      "stepM": 10,
+      "leftM": [0.35, -0.49, -1.02, -1.27, -1.27, -1.11, -0.79, -0.44, -0.15, 0.0, -0.08, -0.43, -1.18, -2.48, -4.5, -7.35, -11.08]
+    },
+    "cutting": {
+      "startM": -75,
+      "endM": 60
+    },
+    "otherTracks": true,
+    "treeThinning": 28,
+    "frameTracks": ["U15 left", "U15 right"]
+  },
+  "Silberwald": {
+    "asset": "silberwald",
+    "center": {
+      "lat": 48.74794586,
+      "lon": 9.20773278
+    },
+    "headingRad": 0.87227,
+    "lines": ["U7", "U8", "U15"],
+    "south": ["Sillenbuch"],
+    "north": ["Ruhbank (Fernsehturm)"],
+    "hall": {
+      "startM": -74,
+      "endM": 118
+    },
+    "lateral": {
+      "startM": -90,
+      "stepM": 10,
+      "leftM": [6.45, 6.45, 6.09, 5.38, 4.67, 3.99, 3.36, 2.75, 2.16, 1.68, 1.34, 1.05, 0.9, 0.95, 1.23, 1.72, 2.36, 3.24, 4.5, 6.13, 8.09, 10.37, 10.86]
+    },
+    "cutting": {
+      "startM": -42,
+      "endM": 118
+    },
+    "treeThinning": 14,
+    "depth": [
+      [-460, 10],
+      [-200, 10],
+      [-110, 8],
+      [-48, 6.2],
+      [0, 5.3],
+      [50, 3.4],
+      [100, 1],
+      [122, 0]
+    ]
+  },
+  "Schemppstraße": {
+    "asset": "schemppstrasse",
+    "center": {
+      "lat": 48.74125307,
+      "lon": 9.21873163
+    },
+    "headingRad": 0.787545,
+    "lines": ["U7", "U8", "U15"],
+    "south": ["Heumaden Bockelstraße"],
+    "north": ["Sillenbuch"],
+    "hall": {
+      "startM": -64,
+      "endM": 74
+    },
+    "lateral": {
+      "startM": -80,
+      "stepM": 10,
+      "leftM": [-6.09, -4.08, -2.57, -1.45, -0.73, -0.38, -0.22, -0.13, -0.08, -0.09, -0.16, -0.31, -0.33, 0.09, 0.89, 1.82, 2.28, 2.28]
+    },
+    "cutting": {
+      "startM": -64,
+      "endM": 43
+    }
+  },
+  "Heumaden Bockelstraße": {
+    "asset": "heumaden-bockelstrasse",
+    "center": {
+      "lat": 48.7396797,
+      "lon": 9.22783395
+    },
+    "headingRad": 1.209722,
+    "lines": ["U7", "U8", "U15"],
+    "south": ["Heumaden"],
+    "north": ["Schemppstraße"],
+    "hall": {
+      "startM": -46,
+      "endM": 54
+    },
+    "lateral": {
+      "startM": -60,
+      "stepM": 10,
+      "leftM": [1.19, 0.91, 0.63, 0.38, 0.16, -0.04, -0.23, -0.37, -0.35, -0.22, 0.09, 0.55, 1.16, 1.94]
+    }
+  },
+  "Heumaden": {
+    "asset": "heumaden",
+    "center": {
+      "lat": 48.73814802,
+      "lon": 9.23378857
+    },
+    "headingRad": 1.16661,
+    "lines": ["U7", "U8", "U15"],
+    "south": ["Ruit"],
+    "north": ["Heumaden Bockelstraße"],
+    "hall": {
+      "startM": -50,
+      "endM": 53
+    },
+    "lateral": {
+      "startM": -60,
+      "stepM": 10,
+      "leftM": [2.97, 1.49, 0.3, -0.51, -1.04, -1.39, -1.57, -1.55, -1.4, -1.06, -0.41, 0.66, 2.25, 4.18]
+    },
+    "otherTracks": true,
+    "terminus": true
+  },
+  "Ruit": {
+    "asset": "ruit",
+    "center": {
+      "lat": 48.73101974,
+      "lon": 9.25370381
+    },
+    "headingRad": 0.901375,
+    "lines": ["U7", "U8"],
+    "south": ["Ruit Zinsholz"],
+    "north": ["Heumaden"],
+    "hall": {
+      "startM": -79,
+      "endM": 75
+    },
+    "lateral": {
+      "startM": -90,
+      "stepM": 10,
+      "leftM": [1.92, 1.92, 1.73, 1.54, 1.34, 1.1, 0.8, 0.48, 0.17, -0.07, -0.27, -0.48, -0.76, -1.21, -1.82, -2.51, -3.22, -3.64, -3.64]
+    },
+    "cutting": {
+      "startM": -50.6,
+      "endM": 46.4
+    }
+  },
+  "Ruit Zinsholz": {
+    "asset": "ruit-zinsholz",
+    "center": {
+      "lat": 48.72630726,
+      "lon": 9.2619169
+    },
+    "headingRad": 1.120539,
+    "lines": ["U7", "U8"],
+    "south": ["Parksiedlung"],
+    "north": ["Ruit"],
+    "hall": {
+      "startM": -60,
+      "endM": 102
+    },
+    "lateral": {
+      "startM": -70,
+      "stepM": 10,
+      "leftM": [-0.49, -0.36, -0.25, -0.15, -0.06, 0.03, 0.11, 0.21, 0.31, 0.42, 0.5, 0.47, 0.29, -0.01, -0.42, -0.88, -1.33, -1.79, -2.02, -2.02]
+    },
+    "cutting": {
+      "startM": -60,
+      "endM": 67.6
+    },
+    "treeThinning": 14
+  },
+  "Parksiedlung": {
+    "asset": "parksiedlung",
+    "center": {
+      "lat": 48.7245222,
+      "lon": 9.27162567
+    },
+    "headingRad": 1.23891,
+    "lines": ["U7", "U8"],
+    "south": ["Scharnhauser Park"],
+    "north": ["Ruit Zinsholz"],
+    "hall": {
+      "startM": -57,
+      "endM": 48
+    },
+    "lateral": {
+      "startM": -70,
+      "stepM": 10,
+      "leftM": [4.23, 2.68, 1.5, 0.64, 0.09, -0.2, -0.29, -0.27, -0.17, -0.05, 0.08, 0.21, 0.35, 0.5]
+    }
+  },
+  "Scharnhauser Park": {
+    "asset": "scharnhauser-park",
+    "center": {
+      "lat": 48.72045082,
+      "lon": 9.27259581
+    },
+    "headingRad": -0.452057,
+    "lines": ["U7", "U8"],
+    "south": ["Scharnhauser Park Kreuzbrunnen"],
+    "north": ["Parksiedlung"],
+    "hall": {
+      "startM": -51,
+      "endM": 47
+    },
+    "lateral": {
+      "startM": -70,
+      "stepM": 10,
+      "leftM": [-2.26, -0.98, -0.2, 0.25, 0.47, 0.56, 0.63, 0.68, 0.7, 0.7, 0.69, 0.67, 0.69, 0.73]
+    }
+  },
+  "Scharnhauser Park Kreuzbrunnen": {
+    "asset": "scharnhauser-park-kreuzbrunnen",
+    "center": {
+      "lat": 48.71511243,
+      "lon": 9.27316483
+    },
+    "headingRad": 0.605981,
+    "lines": ["U7", "U8"],
+    "south": ["Nellingen Technische Akademie"],
+    "north": ["Scharnhauser Park"],
+    "hall": {
+      "startM": -63,
+      "endM": 58
+    },
+    "lateral": {
+      "startM": -80,
+      "stepM": 10,
+      "leftM": [-6.17, -4.14, -2.68, -1.71, -1.12, -0.79, -0.67, -0.69, -0.77, -1.02, -1.39, -1.85, -2.48, -3.42, -4.78, -6.63]
+    }
+  },
+  "Nellingen Technische Akademie": {
+    "asset": "nellingen-technische-akademie",
+    "center": {
+      "lat": 48.71522457,
+      "lon": 9.2898054
+    },
+    "headingRad": 1.913821,
+    "lines": ["U7", "U8"],
+    "south": ["Nellingen Ostfildern"],
+    "north": ["Scharnhauser Park Kreuzbrunnen"],
+    "hall": {
+      "startM": -65,
+      "endM": 49
+    },
+    "lateral": {
+      "startM": -80,
+      "stepM": 10,
+      "leftM": [2.37, 1.97, 1.6, 1.29, 1.1, 0.98, 0.93, 0.93, 0.97, 1.06, 1.24, 1.48, 1.77, 2.12, 2.53]
+    }
+  },
+  "Nellingen Ostfildern": {
+    "asset": "nellingen-ostfildern",
+    "center": {
+      "lat": 48.7158236,
+      "lon": 9.2958028
+    },
+    "headingRad": 1.841154,
+    "lines": ["U7", "U8"],
+    "south": [],
+    "north": ["Nellingen Technische Akademie"],
+    "hall": {
+      "startM": -60,
+      "endM": 48
+    },
+    "lateral": {
+      "startM": -70,
+      "stepM": 10,
+      "leftM": [-1.8, -1.58, -1.37, -1.15, -0.92, -0.63, -0.31, -0.01, 0.24, 0.47, 0.72, 0.97, 1.2, 1.4]
+    },
+    "otherTracks": true,
+    "terminus": true
   }
 }

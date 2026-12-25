@@ -8,6 +8,8 @@ import { HAUPTBAHNHOF_STYLE } from './hauptbahnhofLayout';
 type StationRoute = Pick<DemoRoute, 'line' | 'stations'>;
 type Layout = {
   asset: string;
+  /** Stop name in the feed, where one stop has several models. */
+  stop?: string;
   center: { lat: number; lon: number };
   /** The station frame points north along the line, from the midpoint of the two boarding positions. */
   headingRad: number;
@@ -20,6 +22,10 @@ type Layout = {
   /** Distance from the centre to each boarding position where the platforms are staggered. */
   stopM?: number;
   tunnelEndM?: number;
+  /** Part open to the sky. The model brings the streets around it, and tunnels continue where the hall reaches further. */
+  cutting?: StationSpan;
+  /** Some lines end here and draw no rails behind the stop. */
+  terminus?: boolean;
   ramp?: { asset: string; hall: StationSpan; mouthM: number };
 };
 export type SurfaceStation = keyof typeof layouts;
@@ -29,15 +35,21 @@ const TRACK_OFFSET_M = 2.1;
 export const SURFACE_STATIONS: Record<SurfaceStation, Layout> = layouts;
 export const surfaceStationNames = Object.keys(layouts) as SurfaceStation[];
 
-export function isSurfaceStation(name: string): name is SurfaceStation {
-  return Object.hasOwn(layouts, name);
+export function surfaceStopName(name: SurfaceStation): string {
+  return SURFACE_STATIONS[name].stop ?? name;
+}
+
+/** The model this route uses at a stop. */
+export function surfaceStationAt(route: StationRoute, stopName: string): SurfaceStation | undefined {
+  const line = route.line.trim();
+  return surfaceStationNames.find(name => surfaceStopName(name) === stopName && SURFACE_STATIONS[name].lines.includes(line));
 }
 
 /** 1 northbound, -1 southbound. */
 export function surfaceStationDirection(route: StationRoute, name: SurfaceStation): Direction | undefined {
   const { lines, south, north, center, headingRad, stopM } = SURFACE_STATIONS[name];
   if (!lines.includes(route.line.trim())) return undefined;
-  const index = route.stations.findIndex(stop => stop.name === name);
+  const index = route.stations.findIndex(stop => stop.name === surfaceStopName(name));
   if (index < 0) return undefined;
   const previous = route.stations[index - 1]?.name ?? '';
   const next = route.stations[index + 1]?.name ?? '';
@@ -66,7 +78,7 @@ const spreads = new Map<SurfaceStation, TrackSpreadProfile>();
 export function surfaceStationTrackX(name: SurfaceStation, direction: Direction, along: number): number {
   let spread = spreads.get(name);
   if (!spread) {
-    spread = new TrackSpreadProfile(islandSpreadZones([{ name, distanceM: 0 }], 'stadtbahn', TRACK_OFFSET_M, HAUPTBAHNHOF_STYLE));
+    spread = new TrackSpreadProfile(islandSpreadZones([{ name: surfaceStopName(name), distanceM: 0 }], 'stadtbahn', TRACK_OFFSET_M, HAUPTBAHNHOF_STYLE));
     spreads.set(name, spread);
   }
   return spread.laneOffsetAt(along, -direction * TRACK_OFFSET_M);
@@ -92,14 +104,36 @@ export function hasModelledOverhead(route: StationRoute, name: SurfaceStation): 
 /** Route distances whose masts and wires come from a station model. */
 export function surfaceStationOverheadSpans(route: StationRoute, style?: string): StationSpan[] {
   if (style !== HAUPTBAHNHOF_STYLE) return [];
-  return route.stations.flatMap(({ name, distanceM }) => {
-    const direction = isSurfaceStation(name) && surfaceStationDirection(route, name);
-    if (!direction || !isSurfaceStation(name)) return [];
+  return route.stations.flatMap(({ name: stopName, distanceM }) => {
+    const name = surfaceStationAt(route, stopName);
+    const direction = name && surfaceStationDirection(route, name);
+    if (!name || !direction) return [];
     const { hall, ramp } = SURFACE_STATIONS[name];
     const centerM = surfaceStationCenterM(name, distanceM);
     return [...(hasModelledOverhead(route, name) ? [hall] : []), ...(ramp ? [ramp.hall] : [])].map(span => {
       const { startM, endM } = orientSpan(span, direction);
       return { startM: centerM + startM, endM: centerM + endM };
+    });
+  });
+}
+
+/** Track axes of modelled termini. They reach further than a route that ends at mid-platform. */
+export function terminusAxes(route: StationRoute, style?: string): { lat: number; lon: number }[][] {
+  if (style !== HAUPTBAHNHOF_STYLE) return [];
+  return route.stations.flatMap(({ name: stopName }) => {
+    const name = surfaceStationAt(route, stopName);
+    if (!name || !SURFACE_STATIONS[name].terminus) return [];
+    const { center, hall, headingRad } = SURFACE_STATIONS[name];
+    // Three parallel lines also cover the outer platforms.
+    return [-6, 0, 6].map(offset => {
+      const points = [];
+      for (let along = hall.startM; along <= hall.endM; along += 8) {
+        const left = surfaceStationLateralAt(name, along) + offset;
+        const west = Math.sin(headingRad) * along + Math.cos(headingRad) * left;
+        const north = Math.cos(headingRad) * along - Math.sin(headingRad) * left;
+        points.push({ lat: center.lat + north / 111_320, lon: center.lon - west / 73_367 });
+      }
+      return points;
     });
   });
 }

@@ -11,7 +11,7 @@ const ROUTE_BLEND_M = 24;
 
 export function liveSurfaceStations(projection: Projection, groundHeight: (x: number, z: number) => number) {
   return surfaceStationNames.flatMap(name => {
-    const { asset, center, headingRad: heading, hall, tunnelEndM, ramp } = SURFACE_STATIONS[name];
+    const { asset, center, headingRad: heading, hall, cutting, tunnelEndM, ramp } = SURFACE_STATIONS[name];
     const model = (file: string, span: typeof hall, originM: number, placement: { surface: true } | { daylightSpan: typeof hall }) => {
       const lateralAt = (along: number) => surfaceStationLateralAt(name, along + originM);
       const shift = (s: typeof hall) => ({ startM: s.startM - originM, endM: s.endM - originM });
@@ -37,7 +37,8 @@ export function liveSurfaceStations(projection: Projection, groundHeight: (x: nu
       });
     };
     const station = model(asset, hall, 0,
-      tunnelEndM === undefined ? { surface: true } : { daylightSpan: { startM: tunnelEndM, endM: hall.endM } });
+      cutting ? { daylightSpan: cutting }
+        : tunnelEndM === undefined ? { surface: true } : { daylightSpan: { startM: tunnelEndM, endM: hall.endM } });
     if (!ramp) return [station];
     // Anchor the ramp to the street beside it, not to the platforms further up the hill.
     const middleM = (ramp.hall.startM + ramp.hall.endM) / 2;
