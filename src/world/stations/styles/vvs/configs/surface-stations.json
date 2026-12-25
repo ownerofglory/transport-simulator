@@ -300,6 +300,31 @@
       [122, 0]
     ]
   },
+  "Sillenbuch": {
+    "asset": "sillenbuch",
+    "center": {
+      "lat": 48.74451895,
+      "lon": 9.21308266
+    },
+    "headingRad": 0.818404,
+    "lines": ["U7", "U8", "U15"],
+    "south": ["Schemppstraße"],
+    "north": ["Silberwald"],
+    "hall": {
+      "startM": -74,
+      "endM": 74
+    },
+    "lateral": {
+      "startM": -90,
+      "stepM": 10,
+      "leftM": [1.4, 1.18, 0.96, 0.74, 0.53, 0.34, 0.19, 0.08, 0.02, 0.0, 0.02, 0.08, 0.19, 0.34, 0.53, 0.75, 0.98, 1.2, 1.43]
+    },
+    "cutting": {
+      "startM": -51,
+      "endM": 51
+    },
+    "daylightShade": 0.25
+  },
   "Schemppstraße": {
     "asset": "schemppstrasse",
     "center": {

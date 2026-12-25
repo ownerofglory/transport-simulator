@@ -24,6 +24,8 @@ type Layout = {
   tunnelEndM?: number;
   /** Part open to the sky. The model brings the streets around it, and tunnels continue where the hall reaches further. */
   cutting?: StationSpan;
+  /** Tunnel share of the light in the open part, where a roof covers most of it. */
+  daylightShade?: number;
   /** Some lines end here and draw no rails behind the stop. */
   terminus?: boolean;
   ramp?: { asset: string; hall: StationSpan; mouthM: number };

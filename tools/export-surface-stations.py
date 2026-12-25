@@ -19,7 +19,7 @@ import tempfile
 from pathlib import Path
 
 import bpy
-from mathutils import Vector
+from mathutils import Matrix, Vector
 
 ROOT = Path(__file__).resolve().parents[1]
 STATIONS = ROOT / 'src/world/stations/styles/vvs'
@@ -27,7 +27,67 @@ source = bpy.context.scene
 NAME = sys.argv[sys.argv.index('--') + 1] if '--' in sys.argv else source.name.split(' · ')[0]
 layout = json.loads((STATIONS / 'configs/surface-stations.json').read_text())[NAME]
 catalog = json.loads((STATIONS / 'configs/vvs-stadtbahn-stations.json').read_text())['stations']
-frame = json.loads(source['track_frame'])
+
+
+RENAMED = {
+    'Flanged rail web': 'Rail web', 'Baseplates': 'Rail fastenings', 'Weathered sleepers': 'Concrete sleepers',
+    'Gleis ': 'Track ballast bed', 'Angular granite ballast stones': 'Ballast stones',
+    'Continuous overhead contact wire': 'Contact wire', 'Overhead contact wire droppers': 'Dropper wires',
+    'Soffit catenary brackets': 'Cantilever brackets', 'Fine tactile ridges': 'Tactile ribs',
+    'Distant unlit tunnel': 'Tunnel darkness', 'Twin-track tunnel approaches': 'Tunnel walls',
+    'Tunnel maintenance paths': 'Tunnel walkways',
+}
+
+
+def adopt_southward_scene():
+    """Sillenbuch was modelled with +y away from Stuttgart, its own object names and curves. Match the other stops."""
+    turn = Matrix.Rotation(math.pi, 4, 'Z')
+    bpy.context.view_layer.update()
+    depsgraph = bpy.context.evaluated_depsgraph_get()
+    for obj in [o for o in source.objects if o.users_collection[0].name[:2] not in {'06', '07'}]:
+        if obj.type == 'CURVE':
+            mesh = bpy.data.meshes.new_from_object(obj.evaluated_get(depsgraph))
+            solid = bpy.data.objects.new(obj.name, mesh)
+            solid.matrix_world = obj.matrix_world
+            obj.users_collection[0].objects.link(solid)
+            bpy.data.objects.remove(obj)
+            obj = solid
+        elif obj.type == 'FONT':
+            obj.data.resolution_u = 2
+        obj.matrix_world = turn @ obj.matrix_world
+        name = next((new for old, new in RENAMED.items() if obj.name.startswith(old)), None)
+        if name:
+            obj.name = name
+    bpy.context.view_layer.update()
+    # Plain transparency. Real transmission would cost the browser a second render pass.
+    glass = next(n for n in bpy.data.materials['Clear glass with blue-grey reflections'].node_tree.nodes if n.type == 'BSDF_PRINCIPLED')
+    glass.inputs['Transmission Weight'].default_value = 0
+    glass.inputs['Alpha'].default_value = .22
+    rails = []
+    for obj in source.objects:
+        if obj.name.startswith('Polished rail heads'):
+            sums = {}
+            for v in obj.data.vertices:
+                p = obj.matrix_world @ v.co
+                total = sums.setdefault(round(p.y, 2), [0, 0])
+                total[0] += p.x
+                total[1] += 1
+            rails.append(sorted((y, x / n) for y, (x, n) in sums.items()))
+    rails.sort(key=lambda rail: rail[len(rail) // 2][1])
+
+    def x_at(rail, y):
+        i = min(max(bisect.bisect_left(rail, (y,)), 1), len(rail) - 1)
+        (y0, x0), (y1, x1) = rail[i - 1], rail[i]
+        return x0 + (x1 - x0) * (y - y0) / (y1 - y0)
+
+    street = 7.42
+    return [[y, (x_at(rails[0], y) + x_at(rails[1], y)) / 2, (x_at(rails[2], y) + x_at(rails[3], y)) / 2, 0, street]
+            for y in range(-103, 104)]
+
+
+# Its approaches are one bore for both tracks, like the app's own.
+TWIN_BORE = 'track_frame' not in source
+frame = adopt_southward_scene() if TWIN_BORE else json.loads(source['track_frame'])
 if 'frameTracks' in layout:
     left, right = ({row[0]: row for row in json.loads(source['tracks'])[track]} for track in layout['frameTracks'])
     frame = [[y, left[y][1], right[y][1], left[y][2], 0] for y in sorted(left.keys() & right.keys())]
@@ -53,7 +113,7 @@ TWO_SIDED = ('Lawns', 'Pavement', 'glazing', 'Glazed', 'soffit', 'Leaf', 'leaves
 THINNED = {'Ballast stones': (4, 7), 'Climbing plant leaves': (1, 4), 'Meadow flowers': (6, 4)}
 FLOOR_HEIGHT = -.32
 VERTEX_TINT = ('concrete', 'pavers', 'pavement', 'ballast', 'façade', 'grass', 'slabs')
-DARKENED = ('White precast', 'White granite', 'Red concrete', 'Rose', 'White ribbed', 'Board-formed', 'Light grey', 'Modern', 'Historic', 'Pale', 'Crossing', 'Granite', 'Concrete')
+DARKENED = ('White precast', 'Warm grey board', 'Fine grey surface', 'White granite', 'Red concrete', 'Rose', 'White ribbed', 'Board-formed', 'Light grey', 'Modern', 'Historic', 'Pale', 'Crossing', 'Granite', 'Concrete')
 LEAVES = ('Fresh', 'Leaf', 'Foliage')
 OTHER_TRACKS = layout.get('otherTracks', False)
 thinning = layout.get('treeThinning', 6)
@@ -280,11 +340,21 @@ def export(asset, start, end, ramp, surroundings):
 
     if CUTTING:
         # The app hides its ground here, so the space between and beside the two ballast beds needs a floor.
-        floor = next(m for m in bpy.data.materials if m.name == 'Grey-brown track ballast bed')
+        floor = next(m for m in bpy.data.materials if m.name in ('Grey-brown track ballast bed', 'Grey track ballast'))
+        beside = 3.4 if TWIN_BORE else 1.9
         steps = [start + (end - start) * k / 60 for k in range(61)]
         add('Station', floor, True, [[(-r0, FLOOR_HEIGHT, a0), (r0, FLOOR_HEIGHT, a0), (r1, FLOOR_HEIGHT, a1), (-r1, FLOOR_HEIGHT, a1)]
                                      for a0, a1 in zip(steps, steps[1:])
-                                     for r0, r1 in [(track_offset(a0) + 1.9, track_offset(a1) + 1.9)]], False)
+                                     for r0, r1 in [(track_offset(a0) + beside, track_offset(a1) + beside)]], False)
+        if TWIN_BORE:
+            # The vault is wider than the bores it opens into. Close the ends of the hall around them.
+            vault = next(m for m in bpy.data.materials if m.name.startswith('Warm grey board-marked'))
+            for a in (-54.9, 54.9):
+                w = track_offset(a) + 2.25
+                for side in (-1, 1):
+                    add('Station', vault, True, [[(side * x, y, a) for x, y in shape] for shape in (
+                        [(w, -.6), (w + 2, -.6), (w + 2, 7.4), (w, 7.4)],
+                        [(w, 2.9), (w, 5.14), (w - 1.65, 5.14)], [(0, 5.1), (w, 5.1), (w, 7.4), (0, 7.4)])], False)
         # The same between the tracks of the other level.
         tracks = json.loads(source['tracks']) if OTHER_TRACKS else {}
         for name in tracks:
@@ -297,7 +367,8 @@ def export(asset, start, end, ramp, surroundings):
             add('Station', floor, True, [[a[0], a[1], b[1], b[0]] for a, b in zip(rows, rows[1:])], False)
 
     # The app's single bore spans both tracks. Close it around the two surveyed openings.
-    for along, inward in [(start, .1)] * (CUTTING is not None and CUTTING['startM'] > start) + [(end, -.1)] * (CUTTING is not None and CUTTING['endM'] < end):
+    walled = CUTTING is not None and not TWIN_BORE
+    for along, inward in [(start, .1)] * (walled and CUTTING['startM'] > start) + [(end, -.1)] * (walled and CUTTING['endM'] < end):
         a = along + inward
         inner, outer = track_offset(a) - 1.8, track_offset(a) + 1.8
         top = min(7.4, at(columns['street'], bisect_y(a)) - .4)  # Stays below the street.
