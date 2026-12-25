@@ -11,7 +11,7 @@ import { TrackSpreadProfile } from '../../../trackSpread';
 import { islandSpreadZones } from '../../trackLayout';
 import { conformSurfaceStation } from './surfaceStationModels';
 import {
-  SURFACE_STATIONS, surfaceStationAt, surfaceStationCenterM, surfaceStationDirection, surfaceStationNames,
+  SURFACE_STATIONS, liveTrackX, terminusAxes, surfaceStationAt, surfaceStationCenterM, surfaceStationDirection, surfaceStationNames,
   surfaceStationOverheadSpans, surfaceStationTrackX, surfaceStopName, type SurfaceStation
 } from './surfaceStations';
 
@@ -97,6 +97,50 @@ describe.each(surfaceStationNames)('%s surface stop', name => {
   }, 30_000);
 });
 
+describe('stops with two track pairs', () => {
+  const guests = surfaceStationNames.filter(name => SURFACE_STATIONS[name].liveHost);
+
+  it.each(guests)('gives %s clear tracks in the one Live model of the stop', async name => {
+    const host = SURFACE_STATIONS[name].liveHost!.station as SurfaceStation;
+    const { asset, hall } = SURFACE_STATIONS[host];
+    const model = await readModel(asset);
+    const parts = [model.getObjectByName('Station')!, model.getObjectByName('Overhead')!];
+    for (const route of serving(name)) {
+      for (let along = hall.startM + 4; along <= hall.endM - 4; along += 4) {
+        const x = liveTrackX(route, host, along)!;
+        for (const side of [-1.1, 0, 1.1]) {
+          const hits = new THREE.Raycaster(new THREE.Vector3(x + side, .8, along), new THREE.Vector3(0, 1, 0), 0, 3.2).intersectObjects(parts);
+          expect(hits.map(hit => plain(hit.object)), `${route.id} at ${along}`).toEqual([]);
+        }
+      }
+    }
+  }, 30_000);
+});
+
+describe('terminus surroundings', () => {
+  it('keeps mapped buildings off both track pairs, whichever line is ridden', () => {
+    for (const name of ['Möhringen Bf', 'Möhringen Bf U3'] as const) {
+      expect(terminusAxes(serving(name)[0], 'vvs-stadtbahn'), name).toHaveLength(serving(name)[0].stations.some(stop => stop.name === 'Vaihingen Bf') ? 12 : 6);
+    }
+  });
+});
+
+describe('open cuttings', () => {
+  it('sinks the rails at Vaihinger Straße below the street on every route, without a tunnel', () => {
+    const { depth } = JSON.parse(readFileSync('src/world/stations/styles/vvs/configs/surface-stations.json', 'utf8'))['Vaihinger Straße'];
+    for (const route of serving('Vaihinger Straße')) {
+      const { distanceM } = stopOf(route, 'Vaihinger Straße');
+      expect(route.tunnelRanges!.some(r => distanceM + 150 >= r.startM && distanceM - 150 <= r.endM), route.id).toBe(false);
+      let travelledM = 0;
+      const deepest = Math.max(...route.controlPoints.map((point, i) => {
+        if (i) travelledM += Math.hypot(...point.map((v, axis) => v - route.controlPoints[i - 1][axis]));
+        return Math.abs(travelledM - distanceM) < 150 ? route.surfaceHeightsM![i] - point[1] : 0;
+      }));
+      expect(deepest, route.id).toBeCloseTo(Math.max(...depth.map(([, m]: number[]) => m)), 1);
+    }
+  });
+});
+
 describe('tunnel mouths beside the surface stops', () => {
   const cases: [SurfaceStation, number, number][] = [['Olgaeck', 232, 7], ['Bopser', -31, 4.55], ['Silberwald', -42, 6.1]];
 
@@ -143,7 +187,7 @@ describe('tunnel mouths beside the surface stops', () => {
 
   it('strings no second set of wires over modelled stops', () => {
     const route = serving('Dobelstraße').find(candidate => candidate.line === 'U12')!;
-    expect(surfaceStationOverheadSpans(route, 'vvs-stadtbahn')).toHaveLength(4);
+    expect(surfaceStationOverheadSpans(route, 'vvs-stadtbahn')).toHaveLength(12);
     expect(surfaceStationOverheadSpans(route)).toEqual([]);
   });
 });

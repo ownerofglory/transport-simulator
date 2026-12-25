@@ -137,7 +137,8 @@ export class TransitWorld {
     // Place the camera near the route start so cities that use a regional
     // coordinate origin (e.g. Bodensee) don't produce a long fly-in over
     // empty terrain before the first frame.
-    const startT = (route.stations[startStationIndex]?.distanceM ?? 0) / route.routeLengthM;
+    // Rounding can put the last stop a hair beyond the route end, where the curve has no point.
+    const startT = Math.min(1, (route.stations[startStationIndex]?.distanceM ?? 0) / route.routeLengthM);
     const startPoint = this.curve.getPointAt(startT);
     const startTangent = this.curve.getTangentAt(startT).normalize();
     this.cameraSystem.placeAtStart(startPoint, startTangent);
@@ -343,7 +344,7 @@ export class TransitWorld {
     const position = this.routePointAtDistance(distanceM, this.activeLaneOffsetM);
 
     this.environment.updateStreaming(this.geoPointAt(t));
-    this.environment.setUnderground(underground);
+    this.environment.setUnderground(underground, this.stationLayer.hasOpenCuttingAt(distanceM));
     this.roadTraffic?.update(position, this.geoPointAt(t), deltaSeconds);
     this.roadTraffic?.setVisible(!underground);
     this.pedestrians?.update(distanceM, this.route.stations, position, deltaSeconds);

@@ -158,11 +158,12 @@ def interpolate(knots, x):
 def coordinates(p, ramp):
     """Blender position to (left of the route, height above the rails, along the route)."""
     y = p.y
-    for _ in range(4):
+    for _ in range(6):
+        # Foot of the perpendicular on the bent centre line.
         slope = at(centre, y + .5) - at(centre, y - .5)
-        lateral = (p.x - at(centre, y)) / math.sqrt(1 + slope * slope)
-        lateral += (p.y - y) * slope / math.sqrt(1 + slope * slope)
-        y = p.y + (p.x - at(centre, y)) * slope / (1 + slope * slope)
+        y += ((p.x - at(centre, y)) * slope + p.y - y) / (1 + slope * slope)
+    slope = at(centre, y + .5) - at(centre, y - .5)
+    lateral = (p.x - at(centre, y) - (p.y - y) * slope) / math.sqrt(1 + slope * slope)
     along = at(arc, y)
     cosine = 1 / math.sqrt(1 + slope * slope)
     half = (at(columns['right'], y) - at(columns['left'], y)) / 2 * cosine

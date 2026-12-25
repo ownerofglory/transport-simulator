@@ -9,6 +9,8 @@
 // configs/surface-stations.json holds the surveyed mouths and the depth of the
 // rails below the street. This writes both into the feed for every route.
 //
+// Cuttings that stay open at both ends have no mouth. For them only the depth is written.
+//
 // Usage:
 //   node tools/fix-tunnel-portals.mjs [public/data/routes-stadtbahn.json] [--stop=Silberwald] [--dry-run]
 //
@@ -32,6 +34,10 @@ const feed = JSON.parse(readFileSync(inputPath, 'utf8'));
 for (const [name, layout] of Object.entries(layouts)) {
   const depth = layout.ramp?.depth ?? layout.depth;
   if (!depth || (onlyStop && name !== onlyStop)) continue;
+  if (isOpenCutting(layout)) {
+    for (const route of feed.routes) lowerOpenCutting(route, name, layout);
+    continue;
+  }
   const mouthM = layout.ramp?.mouthM ?? layout.tunnelEndM ?? layout.cutting?.startM;
   for (const route of feed.routes) {
     const index = route.stations.findIndex(stop => stop.name === name);
@@ -83,6 +89,29 @@ else {
   const mirror = join('data/generated', relative('public/data', inputPath));
   if (existsSync(mirror)) writeFileSync(mirror, `${JSON.stringify(feed, null, 2)}\n`);
   console.log(`[tunnel-portals] wrote ${inputPath}`);
+}
+
+function isOpenCutting({ cutting, hall }) {
+  return cutting && cutting.startM === hall.startM && cutting.endM === hall.endM;
+}
+
+function lowerOpenCutting(route, name, { depth, lines, north, south }) {
+  const index = route.stations.findIndex(stop => stop.name === name);
+  if (index < 0 || !lines.includes(route.line)) return;
+  const { distanceM } = route.stations[index];
+  const direction = north.includes(route.stations[index + 1]?.name) || south.includes(route.stations[index - 1]?.name) ? 1 : -1;
+  // Midpoints keep the spline on the straight gradients between the knots.
+  const knots = depth.flatMap(([along], i) => i ? [(depth[i - 1][0] + along) / 2, along] : [along]);
+  for (const along of knots) insertPoint(route, distanceM + direction * along);
+  // New depths change the track length a little, which moves the points. Repeat until it settles.
+  for (let pass = 0; pass < 5; pass++) {
+    pointDistances(route).forEach((d, i) => {
+      const along = (d - distanceM) * direction;
+      if (along < depth[0][0] - 1 || along > depth.at(-1)[0] + 1) return;
+      route.controlPoints[i][1] = round(route.surfaceHeightsM[i] - interpolate(depth, along));
+    });
+  }
+  console.log(`[tunnel-portals] ${route.id} ${name}: open cutting`);
 }
 
 function interpolate(knots, x) {

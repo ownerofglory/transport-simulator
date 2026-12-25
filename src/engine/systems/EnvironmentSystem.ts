@@ -129,9 +129,12 @@ export class EnvironmentSystem implements EngineSystem {
     return this.fittedHeight(lat, lon) ?? this.terrain?.sample(lat, lon) ?? 0;
   }
 
-  /** Hides ground/scenery/landmarks while the route is in a tunnel. */
-  setUnderground(underground: boolean): void {
-    if (this.ground) this.ground.visible = !underground;
+  /**
+   * Hides ground/scenery/landmarks while the route is in a tunnel. Open cuttings keep the base ground:
+   * it never writes depth, so it only fills the view beyond the modelled surroundings.
+   */
+  setUnderground(underground: boolean, openCutting = false): void {
+    if (this.ground) this.ground.visible = !underground || openCutting;
     if (this.osmScene) this.osmScene.group.visible = !underground;
     this.landmarkGroup.visible = !underground;
   }
