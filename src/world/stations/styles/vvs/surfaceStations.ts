@@ -19,7 +19,7 @@ type Layout = {
   hall: StationSpan;
   /** Bend of the surveyed tracks, left of the station frame. */
   lateral: { startM: number; stepM: number; leftM: number[] };
-  /** Distance from the centre to each boarding position where the platforms are staggered. */
+  /** Distance from the centre to each boarding position where the platforms are staggered. Negative where trains pass the centre first. */
   stopM?: number;
   tunnelEndM?: number;
   /** Part open to the sky. The model brings the streets around it, and tunnels continue where the hall reaches further. */
@@ -29,6 +29,8 @@ type Layout = {
   /** Some lines end here and draw no rails behind the stop. */
   terminus?: boolean;
   ramp?: { asset: string; hall: StationSpan; mouthM: number };
+  /** Live shows one model per stop. These are this pair's track centres, left of the other pair's centre line. */
+  liveHost?: { station: string; startM: number; stepM: number; northM: number[]; southM: number[] };
 };
 export type SurfaceStation = keyof typeof layouts;
 
@@ -63,13 +65,13 @@ export function surfaceStationDirection(route: StationRoute, name: SurfaceStatio
   if (lat === undefined || lon === undefined) return undefined;
   const x = (center.lon - lon) * 73_367;
   const z = (lat - center.lat) * 111_320;
-  if (Math.hypot(x, z) > (stopM ?? 0) + 10) return undefined;
+  if (Math.hypot(x, z) > Math.abs(stopM ?? 0) + 20) return undefined;
   const left = x * Math.cos(headingRad) - z * Math.sin(headingRad);
   const along = x * Math.sin(headingRad) + z * Math.cos(headingRad);
-  return (stopM ? along : left) < 0 ? 1 : -1;
+  return (stopM ? along * Math.sign(stopM) : left) < 0 ? 1 : -1;
 }
 
-/** Route distance of the model centre. Trains stop short of it where the platforms are staggered. */
+/** Route distance of the model centre. Trains stop before or behind it where the platforms are staggered. */
 export function surfaceStationCenterM(name: SurfaceStation, stopDistanceM: number): number {
   return stopDistanceM + (SURFACE_STATIONS[name].stopM ?? 0);
 }
@@ -88,9 +90,27 @@ export function surfaceStationTrackX(name: SurfaceStation, direction: Direction,
 
 export function surfaceStationLateralAt(name: SurfaceStation, along: number): number {
   const { startM, stepM, leftM } = SURFACE_STATIONS[name].lateral;
-  const position = Math.min(Math.max((along - startM) / stepM, 0), leftM.length - 1);
-  const index = Math.min(Math.floor(position), leftM.length - 2);
-  return leftM[index] + (leftM[index + 1] - leftM[index]) * (position - index);
+  return sampled(leftM, (along - startM) / stepM);
+}
+
+/** Track centre in the Live model that shows this station, which may belong to the other track pair of the stop. */
+export function liveTrackX(route: StationRoute, model: SurfaceStation, along: number): number | undefined {
+  const own = surfaceStationDirection(route, model);
+  if (own) return surfaceStationTrackX(model, own, along);
+  for (const name of surfaceStationNames) {
+    const { liveHost } = SURFACE_STATIONS[name];
+    const direction = liveHost?.station === model ? surfaceStationDirection(route, name) : undefined;
+    if (liveHost && direction) {
+      return sampled(direction === 1 ? liveHost.northM : liveHost.southM, (along - liveHost.startM) / liveHost.stepM);
+    }
+  }
+  return undefined;
+}
+
+function sampled(values: number[], at: number): number {
+  const position = Math.min(Math.max(at, 0), values.length - 1);
+  const index = Math.min(Math.floor(position), values.length - 2);
+  return values[index] + (values[index + 1] - values[index]) * (position - index);
 }
 
 export function orientSpan(span: StationSpan, direction: number): StationSpan {
@@ -119,12 +139,12 @@ export function surfaceStationOverheadSpans(route: StationRoute, style?: string)
   });
 }
 
-/** Track axes of modelled termini. They reach further than a route that ends at mid-platform. */
+/** Track axes of modelled termini. They reach further than a route that ends at mid-platform, and beside it where another pair has its own platforms. */
 export function terminusAxes(route: StationRoute, style?: string): { lat: number; lon: number }[][] {
   if (style !== HAUPTBAHNHOF_STYLE) return [];
-  return route.stations.flatMap(({ name: stopName }) => {
-    const name = surfaceStationAt(route, stopName);
-    if (!name || !SURFACE_STATIONS[name].terminus) return [];
+  const names = route.stations.flatMap(({ name: stopName }) => surfaceStationAt(route, stopName)
+    ? surfaceStationNames.filter(name => (SURFACE_STATIONS[name].stop ?? name) === stopName && SURFACE_STATIONS[name].terminus) : []);
+  return names.flatMap(name => {
     const { center, hall, headingRad } = SURFACE_STATIONS[name];
     // Three parallel lines also cover the outer platforms.
     return [-6, 0, 6].map(offset => {

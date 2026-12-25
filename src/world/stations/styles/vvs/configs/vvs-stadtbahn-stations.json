@@ -412,6 +412,16 @@
         "nameBandRepeatM": 28
       }
     },
+    "Degerloch Albstraße": {
+      "archetype": "surface-side",
+      "platform": {
+        "layout": "side",
+        "lengthM": 80,
+        "widthM": 3.6,
+        "heightM": 0.9,
+        "curved": true
+      }
+    },
     "Dobelstraße": {
       "archetype": "surface-side",
       "platform": {
@@ -1365,7 +1375,7 @@
     "Möhringen Bf": {
       "archetype": "surface-interchange",
       "platform": {
-        "layout": "mixed",
+        "layout": "side",
         "lengthM": 80,
         "widthM": 8,
         "heightM": 0.8,
@@ -1696,6 +1706,56 @@
       "environment": {
         "retainingWall": "both",
         "vegetation": "suburban"
+      }
+    },
+    "Peregrinastraße": {
+      "archetype": "surface-side",
+      "platform": {
+        "layout": "side",
+        "lengthM": 80,
+        "widthM": 3,
+        "heightM": 0.9,
+        "curved": true
+      }
+    },
+    "Sonnenberg": {
+      "archetype": "surface-side",
+      "platform": {
+        "layout": "side",
+        "lengthM": 80,
+        "widthM": 3,
+        "heightM": 0.9,
+        "curved": true
+      }
+    },
+    "Riedsee": {
+      "archetype": "surface-side",
+      "platform": {
+        "layout": "side",
+        "lengthM": 80,
+        "widthM": 3.4,
+        "heightM": 0.9,
+        "curved": true
+      }
+    },
+    "Vaihinger Straße": {
+      "archetype": "cutting",
+      "platform": {
+        "layout": "side",
+        "lengthM": 80,
+        "widthM": 3.9,
+        "heightM": 0.9,
+        "curved": true
+      }
+    },
+    "SSB am Wallgraben": {
+      "archetype": "surface-side",
+      "platform": {
+        "layout": "side",
+        "lengthM": 80,
+        "widthM": 3,
+        "heightM": 0.9,
+        "curved": true
       }
     },
     "Österreichischer Platz": {
@@ -2462,7 +2522,7 @@
     "Vaihingen Bf": {
       "archetype": "surface-interchange",
       "platform": {
-        "layout": "mixed",
+        "layout": "side",
         "lengthM": 80,
         "widthM": 8,
         "heightM": 0.8,

@@ -541,5 +541,285 @@
     },
     "otherTracks": true,
     "terminus": true
+  },
+  "Degerloch Albstraße": {
+    "asset": "degerloch-albstrasse",
+    "center": {
+      "lat": 48.74642586,
+      "lon": 9.16337116
+    },
+    "headingRad": -0.849232,
+    "lines": ["U5", "U6", "U8", "U12"],
+    "south": ["Peregrinastraße"],
+    "north": ["Degerloch"],
+    "hall": {
+      "startM": -56,
+      "endM": 66
+    },
+    "lateral": {
+      "startM": -70,
+      "stepM": 10,
+      "leftM": [-3.92, -3.05, -2.33, -1.78, -1.37, -1.19, -1.17, -1.19, -1.2, -1.22, -1.24, -1.25, -1.27, -1.28, -1.33, -1.44]
+    }
+  },
+  "Peregrinastraße": {
+    "asset": "peregrinastrasse",
+    "center": {
+      "lat": 48.74390026,
+      "lon": 9.15926347
+    },
+    "headingRad": -0.871994,
+    "lines": ["U5", "U6", "U8", "U12"],
+    "south": ["Sonnenberg"],
+    "north": ["Degerloch Albstraße"],
+    "hall": {
+      "startM": -90,
+      "endM": 88
+    },
+    "lateral": {
+      "startM": -100,
+      "stepM": 10,
+      "leftM": [-1.89, -1.85, -1.81, -1.79, -1.77, -1.75, -1.73, -1.71, -1.71, -1.71, -1.72, -1.72, -1.71, -1.67, -1.6, -1.54, -1.51, -1.51, -1.51, -1.51, -1.51]
+    },
+    "stopM": 45.2
+  },
+  "Sonnenberg": {
+    "asset": "sonnenberg",
+    "center": {
+      "lat": 48.74104389,
+      "lon": 9.15359843
+    },
+    "headingRad": -0.905484,
+    "lines": ["U5", "U6", "U8", "U12"],
+    "south": ["Riedsee"],
+    "north": ["Peregrinastraße"],
+    "hall": {
+      "startM": -102,
+      "endM": 102
+    },
+    "lateral": {
+      "startM": -120,
+      "stepM": 10,
+      "leftM": [-26.56, -20.89, -15.9, -11.46, -7.54, -4.16, -1.3, 1.04, 2.88, 4.36, 5.38, 5.94, 6.12, 5.84, 5.35, 4.74, 4.04, 3.33, 2.63, 1.94, 1.25, 0.56, -0.13, -0.82, -1.39]
+    },
+    "stopM": 59.4
+  },
+  "Riedsee": {
+    "asset": "riedsee",
+    "center": {
+      "lat": 48.73327839,
+      "lon": 9.15060438
+    },
+    "headingRad": -0.167127,
+    "lines": ["U5", "U6", "U8", "U12"],
+    "south": ["Möhringen Bf"],
+    "north": ["Sonnenberg"],
+    "hall": {
+      "startM": -58,
+      "endM": 72
+    },
+    "lateral": {
+      "startM": -70,
+      "stepM": 10,
+      "leftM": [-0.93, -0.72, -0.55, -0.41, -0.32, -0.29, -0.28, -0.26, -0.24, -0.23, -0.21, -0.21, -0.26, -0.36, -0.5, -0.63, -0.76]
+    }
+  },
+  "Möhringen Bf": {
+    "asset": "moehringen-bahnhof",
+    "center": {
+      "lat": 48.73063949,
+      "lon": 9.14683791
+    },
+    "headingRad": -1.223363,
+    "lines": ["U5", "U6", "U8", "U12"],
+    "south": ["Vaihinger Straße"],
+    "north": ["Riedsee"],
+    "hall": {
+      "startM": -62,
+      "endM": 60
+    },
+    "lateral": {
+      "startM": -80,
+      "stepM": 10,
+      "leftM": [-1.89, -1.36, -1.04, -0.9, -0.83, -0.81, -0.82, -0.83, -0.85, -0.87, -0.89, -0.91, -0.94, -0.97, -1.0, -1.0]
+    },
+    "otherTracks": true,
+    "terminus": true
+  },
+  "Möhringen Bf U3": {
+    "asset": "moehringen-bahnhof-u3",
+    "stop": "Möhringen Bf",
+    "center": {
+      "lat": 48.73052647,
+      "lon": 9.14690002
+    },
+    "headingRad": -1.234697,
+    "lines": ["U3"],
+    "south": ["Vaihinger Straße"],
+    "north": ["Sigmaringer Straße"],
+    "hall": {
+      "startM": -62,
+      "endM": 60
+    },
+    "lateral": {
+      "startM": -80,
+      "stepM": 10,
+      "leftM": [-0.75, -0.65, -0.57, -0.48, -0.38, -0.28, -0.17, -0.07, 0.0, -0.03, -0.17, -0.5, -1.08, -1.84, -2.81, -4.12]
+    },
+    "otherTracks": true,
+    "terminus": true,
+    "frameTracks": ["track 3", "track 4"],
+    "liveHost": {
+      "station": "Möhringen Bf",
+      "startM": -80,
+      "stepM": 10,
+      "northM": [-13.3, -13.91, -14.29, -14.49, -14.61, -14.63, -14.6, -14.56, -14.56, -14.69, -14.96, -15.41, -16.08, -16.9, -17.95, -19.37],
+      "southM": [-9.75, -10.39, -10.83, -11.1, -11.28, -11.36, -11.38, -11.39, -11.42, -11.52, -11.71, -12.09, -12.72, -13.55, -14.58, -15.97]
+    }
+  },
+  "Vaihinger Straße": {
+    "asset": "vaihinger-strasse",
+    "center": {
+      "lat": 48.72773097,
+      "lon": 9.1391972
+    },
+    "headingRad": -0.449529,
+    "lines": ["U3", "U5", "U6", "U8", "U12"],
+    "south": ["SSB-Zentrum", "Rohrer Weg"],
+    "north": ["Möhringen Bf"],
+    "hall": {
+      "startM": -146,
+      "endM": 146
+    },
+    "lateral": {
+      "startM": -160,
+      "stepM": 10,
+      "leftM": [44.17, 44.17, 35.85, 28.83, 22.77, 17.56, 13.07, 9.24, 6.04, 3.49, 1.6, 0.21, -0.81, -1.4, -1.6, -1.63, -1.61, -1.56, -1.45, -1.33, -1.21, -1.14, -1.17, -1.31, -1.71, -2.6, -3.9, -5.56, -7.79, -10.69, -14.17, -18.3, -18.3]
+    },
+    "cutting": {
+      "startM": -146,
+      "endM": 146
+    },
+    "depth": [
+      [-146, 0.1],
+      [-45, 6.4],
+      [-18, 6.9],
+      [32, 6.9],
+      [146, 0.1]
+    ]
+  },
+  "SSB-Zentrum": {
+    "asset": "ssb-zentrum",
+    "center": {
+      "lat": 48.72682888,
+      "lon": 9.13012863
+    },
+    "headingRad": -1.629531,
+    "lines": ["U3", "U8", "U12"],
+    "south": ["SSB am Wallgraben"],
+    "north": ["Vaihinger Straße"],
+    "hall": {
+      "startM": -98,
+      "endM": 94
+    },
+    "lateral": {
+      "startM": -110,
+      "stepM": 10,
+      "leftM": [-0.18, -0.19, -0.17, -0.14, -0.1, -0.03, 0.05, 0.11, 0.17, 0.19, 0.18, 0.16, 0.17, 0.19, 0.22, 0.24, 0.26, 0.29, 0.32, 0.35, 0.39, 0.42, 0.46]
+    },
+    "stopM": -35.1
+  },
+  "SSB am Wallgraben": {
+    "asset": "ssb-am-wallgraben",
+    "center": {
+      "lat": 48.72700966,
+      "lon": 9.12525625
+    },
+    "headingRad": -1.627406,
+    "lines": ["U3", "U8", "U12"],
+    "south": ["Jurastraße", "Lapp Kabel"],
+    "north": ["SSB-Zentrum"],
+    "hall": {
+      "startM": -60,
+      "endM": 60
+    },
+    "lateral": {
+      "startM": -70,
+      "stepM": 10,
+      "leftM": [0.03, -0.11, -0.17, -0.16, -0.14, -0.13, -0.13, -0.12, -0.11, -0.11, -0.1, -0.1, -0.09, -0.06, -0.0]
+    }
+  },
+  "Jurastraße": {
+    "asset": "jurastrasse",
+    "center": {
+      "lat": 48.72892906,
+      "lon": 9.11721406
+    },
+    "headingRad": -1.452743,
+    "lines": ["U3", "U8"],
+    "south": ["Vaihingen Bf"],
+    "north": ["SSB am Wallgraben"],
+    "hall": {
+      "startM": -44,
+      "endM": 38
+    },
+    "lateral": {
+      "startM": -60,
+      "stepM": 10,
+      "leftM": [-11.61, -5.94, -2.59, -1.0, -0.23, 0.15, 0.24, 0.1, -0.23, -0.73, -1.38, -2.24]
+    }
+  },
+  "Vaihingen Bf": {
+    "asset": "vaihingen-bahnhof",
+    "center": {
+      "lat": 48.72634889,
+      "lon": 9.1120566
+    },
+    "headingRad": -0.859062,
+    "lines": ["U3", "U8"],
+    "south": [],
+    "north": ["Jurastraße"],
+    "hall": {
+      "startM": -52,
+      "endM": 48
+    },
+    "lateral": {
+      "startM": -70,
+      "stepM": 10,
+      "leftM": [-0.6, -0.6, -0.62, -0.65, -0.68, -0.71, -0.75, -0.8, -0.82, -0.8, -0.76, -0.72, -0.69, -0.78]
+    },
+    "otherTracks": true,
+    "terminus": true
+  },
+  "Vaihingen Bf U14": {
+    "asset": "vaihingen-bahnhof-u14",
+    "stop": "Vaihingen Bf",
+    "center": {
+      "lat": 48.7264267,
+      "lon": 9.11195476
+    },
+    "headingRad": -0.835152,
+    "lines": ["U1", "U14"],
+    "south": [],
+    "north": ["Vaihingen Schillerplatz"],
+    "hall": {
+      "startM": -52,
+      "endM": 48
+    },
+    "lateral": {
+      "startM": -70,
+      "stepM": 10,
+      "leftM": [-0.04, -0.04, -0.03, -0.02, -0.01, -0.0, -0.0, 0.0, 0.0, -0.0, -0.01, -0.01, 0.19, 0.9]
+    },
+    "otherTracks": true,
+    "terminus": true,
+    "frameTracks": ["track 14", "track 13"],
+    "liveHost": {
+      "station": "Vaihingen Bf",
+      "startM": -70,
+      "stepM": 10,
+      "northM": [8.67, 8.91, 9.18, 9.47, 9.76, 10.04, 10.28, 10.52, 10.75, 10.98, 11.2, 11.43, 11.85, 12.89],
+      "southM": [12.38, 12.63, 12.92, 13.24, 13.56, 13.86, 14.11, 14.36, 14.61, 14.85, 15.09, 15.33, 15.75, 16.8]
+    }
   }
 }

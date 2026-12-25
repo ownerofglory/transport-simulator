@@ -1,7 +1,7 @@
 import { curveStationModel } from '../../world/stations/StationModelGeometry';
 import { loadCuttingModel } from '../../world/stations/styles/vvs/cuttingStationModels';
 import {
-  SURFACE_STATIONS, surfaceStationDirection, surfaceStationLateralAt, surfaceStationNames, surfaceStationTrackX
+  SURFACE_STATIONS, liveTrackX, surfaceStationLateralAt, surfaceStationNames
 } from '../../world/stations/styles/vvs/surfaceStations';
 import { LiveStationModel } from './LiveStationModel';
 import type { Projection } from './liveProjection';
@@ -10,7 +10,7 @@ import type { Projection } from './liveProjection';
 const ROUTE_BLEND_M = 24;
 
 export function liveSurfaceStations(projection: Projection, groundHeight: (x: number, z: number) => number) {
-  return surfaceStationNames.flatMap(name => {
+  return surfaceStationNames.filter(name => !SURFACE_STATIONS[name].liveHost).flatMap(name => {
     const { asset, center, headingRad: heading, hall, cutting, tunnelEndM, ramp } = SURFACE_STATIONS[name];
     const model = (file: string, span: typeof hall, originM: number, placement: { surface: true } | { daylightSpan: typeof hall }) => {
       const lateralAt = (along: number) => surfaceStationLateralAt(name, along + originM);
@@ -24,10 +24,7 @@ export function liveSurfaceStations(projection: Projection, groundHeight: (x: nu
         hall: shift(span),
         railTopM: 0,
         ...('surface' in placement ? placement : { replacesSurface: true, daylightSpan: shift(placement.daylightSpan) }),
-        trackX(route, along) {
-          const direction = surfaceStationDirection(route, name);
-          return direction && surfaceStationTrackX(name, direction, along + originM);
-        },
+        trackX: (route, along) => liveTrackX(route, name, along + originM),
         async load() {
           const group = await loadCuttingModel(`${file}-stadtbahn`, `${name} · Stadtbahn`);
           for (const part of group.children) part.position.z -= originM;

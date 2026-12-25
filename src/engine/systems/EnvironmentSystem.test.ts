@@ -16,6 +16,11 @@ it('places scenery on sampled relief, not the route-extruded ground, outside a f
   const environment = new EnvironmentSystem(context);
   Object.assign(environment, { ground, terrain: { sample: async () => 42 } });
   expect(await environment.terrainHeightAt(-2.5, -2.5)).toBe(42);
+  Object.assign(environment, { landmarkGroup: new THREE.Group() });
+  environment.setUnderground(true);
+  expect(ground.visible).toBe(false);
+  environment.setUnderground(true, true);
+  expect(ground.visible).toBe(true);
   environment.dispose();
   geometry.dispose();
 });

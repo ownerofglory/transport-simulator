@@ -93,6 +93,12 @@ export class StationLayer {
     return this.cuttings.some(cutting => insideSpan(distanceM, cutting.hall));
   }
 
+  /** Open at both ends, so trains leave it into the landscape rather than a tunnel. */
+  hasOpenCuttingAt(distanceM: number): boolean {
+    return this.cuttings.some(({ hall, daylight }) =>
+      insideSpan(distanceM, hall) && daylight.startM <= hall.startM && daylight.endM >= hall.endM);
+  }
+
   private addCutting(centerM: number, direction: number, hall: StationSpan, daylight: StationSpan, light = 0): void {
     const relativeHall = orientSpan(hall, direction);
     const relativeDaylight = orientSpan(daylight, direction);
