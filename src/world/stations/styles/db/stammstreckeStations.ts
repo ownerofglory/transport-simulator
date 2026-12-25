@@ -8,14 +8,21 @@ export type StammstreckeDirection = 1 | -1;
 export const STAMMSTRECKE_STYLE = 'db-sbahn';
 /** Lane offset of the S-Bahn running tracks between stations. */
 export const SBAHN_TRACK_OFFSET_M = 2.35;
-/** Matches `undergroundHallHalfLengthM`: 210 m platforms, then the tracks swing back together. */
-export const STAMMSTRECKE_HALL = { startM: -160, endM: 160 } as const;
+// Both match `undergroundHallHalfLengthM`: 210 m platforms, then the tracks swing back together.
+// Universität has side platforms, so its tracks never part.
+const ISLAND_HALL = { startM: -160, endM: 160 } as const;
+const SIDE_HALL = { startM: -111, endM: 111 } as const;
+const UNIVERSITAET_RADIUS_M = 750;
 
 const heading = (east: number, north: number) => Math.atan2(-east, north);
 
 // Station frames point toward Bad Cannstatt, from the midpoint of the two boarding positions
 // and the common heading of the bundled route shapes over the platform length.
 export const STAMMSTRECKE_STATIONS = {
+  Universität: {
+    // Nearest point of the fitted 750 m curve; the raw boarding positions sit 1.6 m inside it.
+    asset: 'universitaet', center: { lat: 48.74511911, lon: 9.10588375 }, heading: heading(-.4274, .9041)
+  },
   Schwabstraße: {
     asset: 'schwabstrasse', center: { lat: 48.770143895, lon: 9.156503535 }, heading: heading(.9317, .3633)
   },
@@ -38,7 +45,7 @@ export function isStammstreckeStation(name: string): name is StammstreckeStation
 
 export const stammstreckeStationNames = Object.keys(STAMMSTRECKE_STATIONS).filter(isStammstreckeStation);
 
-const ORDER = ['Universität', ...stammstreckeStationNames];
+const ORDER = ['Österfeld', ...stammstreckeStationNames];
 const NORTHERN_APPROACHES = ['Bad Cannstatt', 'Nordbahnhof'];
 
 function rank(name: string | undefined): number | undefined {
@@ -82,7 +89,15 @@ export function stammstreckeTrackX(name: StammstreckeStation, direction: Stammst
   return profile.laneOffsetAt(along, -direction * SBAHN_TRACK_OFFSET_M);
 }
 
-/** The route leaves the Hauptbahnhof platforms on a gentle bend toward the Neckar. */
+export function stammstreckeHall(name: StammstreckeStation) {
+  return name === 'Universität' ? SIDE_HALL : ISLAND_HALL;
+}
+
+/**
+ * Universität lies in a curve throughout. The route leaves the Hauptbahnhof platforms
+ * on a gentle bend toward the Neckar.
+ */
 export function stammstreckeLateralAt(name: StammstreckeStation, along: number): number {
+  if (name === 'Universität') return -(along ** 2) / (2 * UNIVERSITAET_RADIUS_M);
   return name === 'Stuttgart Hauptbahnhof (tief)' ? -.0004 * Math.max(0, along - 40) ** 2 : 0;
 }

@@ -1,0 +1,209 @@
+{
+  "Olgaeck": {
+    "asset": "olgaeck",
+    "center": {
+      "lat": 48.77404291,
+      "lon": 9.18609986
+    },
+    "headingRad": 0.861976,
+    "lines": ["U5", "U6", "U7", "U12", "U15"],
+    "south": ["Dobelstraße", "Eugensplatz"],
+    "north": ["Charlottenplatz"],
+    "hall": {
+      "startM": -55,
+      "endM": 84
+    },
+    "lateral": {
+      "startM": -70,
+      "stepM": 10,
+      "leftM": [1.0, 0.5, 0.34, 0.35, 0.38, 0.42, 0.45, 0.43, 0.25, -0.05, -0.35, -0.66, -1.01, -1.44, -1.96, -2.49, -2.68, -2.32, -1.61, -0.77, 0.09, 0.96, 1.82, 2.68, 3.55, 4.43, 5.34, 6.26, 7.19, 8.12, 8.92, 9.23, 9.17]
+    },
+    "ramp": {
+      "asset": "olgaeck-rampe",
+      "hall": {
+        "startM": 84,
+        "endM": 240
+      },
+      "mouthM": 232,
+      "depth": [
+        [84, 0],
+        [232, 7.0],
+        [262, 7.7],
+        [320, 10]
+      ]
+    }
+  },
+  "Dobelstraße": {
+    "asset": "dobelstrasse",
+    "center": {
+      "lat": 48.76973575,
+      "lon": 9.18598867
+    },
+    "headingRad": -0.699983,
+    "lines": ["U5", "U6", "U7", "U12"],
+    "south": ["Bopser"],
+    "north": ["Olgaeck"],
+    "hall": {
+      "startM": -57,
+      "endM": 58
+    },
+    "lateral": {
+      "startM": -70,
+      "stepM": 10,
+      "leftM": [0.28, -0.03, -0.26, -0.36, -0.41, -0.46, -0.5, -0.54, -0.56, -0.58, -0.57, -0.56, -0.61, -0.66, -0.69]
+    }
+  },
+  "Bopser": {
+    "asset": "bopser",
+    "center": {
+      "lat": 48.76794992,
+      "lon": 9.18371028
+    },
+    "headingRad": -0.692719,
+    "lines": ["U5", "U6", "U7", "U12"],
+    "south": ["Weinsteige", "Waldau"],
+    "north": ["Dobelstraße"],
+    "hall": {
+      "startM": -56,
+      "endM": 60
+    },
+    "lateral": {
+      "startM": -70,
+      "stepM": 10,
+      "leftM": [-2.15, -1.58, -1.01, -0.54, -0.39, -0.44, -0.52, -0.6, -0.69, -0.78, -0.88, -1.02, -1.14, -1.17, -1.06]
+    },
+    "tunnelEndM": -31,
+    "depth": [[-220, 10], [-118, 7.2], [-50, 5.7], [44, 0]]
+  },
+  "Pragfriedhof": {
+    "asset": "pragfriedhof",
+    "center": {
+      "lat": 48.79809864,
+      "lon": 9.18257525
+    },
+    "headingRad": -0.043491,
+    "lines": ["U5", "U6", "U7", "U15"],
+    "south": ["Stadtbibliothek"],
+    "north": ["Löwentorbrücke", "Killesberg"],
+    "hall": {
+      "startM": -62,
+      "endM": 56
+    },
+    "lateral": {
+      "startM": -80,
+      "stepM": 10,
+      "leftM": [-2.02, -1.64, -1.16, -0.67, -0.3, -0.11, 0.04, 0.16, 0.1, -0.19, -0.58, -1.02, -1.52, -2.02, -2.46, -2.93]
+    },
+    "pits": [
+      [-1.9, 1.9, -58, -42.3],
+      [-21.6, -18.8, -61.2, -46],
+      [18.7, 21.5, -61.2, -46]
+    ],
+    "openings": [
+      [-1.5, 1.5, -5.6, -1.9, -57.5],
+      [-21.3, -19.1, -5.6, -0.1, -57.5],
+      [18.9, 21.2, -5.6, -0.1, -57.5]
+    ]
+  },
+  "Löwentorbrücke": {
+    "asset": "loewentorbruecke",
+    "center": {
+      "lat": 48.80369044,
+      "lon": 9.18348046
+    },
+    "headingRad": -0.117285,
+    "lines": ["U6", "U7", "U15"],
+    "south": ["Pragfriedhof"],
+    "north": ["Pragsattel"],
+    "hall": {
+      "startM": -60,
+      "endM": 98
+    },
+    "lateral": {
+      "startM": -70,
+      "stepM": 10,
+      "leftM": [1.67, 1.57, 1.39, 1.13, 0.89, 0.79, 0.88, 1.03, 1.21, 1.42, 1.64, 1.91, 2.28, 2.71, 3.09, 3.14, 2.61, 1.32, -0.53]
+    }
+  },
+  "Sieglestraße": {
+    "asset": "sieglestrasse",
+    "center": {
+      "lat": 48.81582142,
+      "lon": 9.17754048
+    },
+    "headingRad": 0.435592,
+    "lines": ["U7", "U15"],
+    "south": ["Pragsattel"],
+    "north": ["Borsigstraße"],
+    "hall": {
+      "startM": -120,
+      "endM": 110
+    },
+    "lateral": {
+      "startM": -120,
+      "stepM": 10,
+      "leftM": [-0.64, -0.39, -0.19, -0.03, 0.11, 0.25, 0.39, 0.53, 0.67, 0.82, 0.99, 1.15, 1.26, 1.25, 1.04, 0.73, 0.38, 0.03, -0.39, -0.98, -1.65, -2.34, -3.02, -3.66, -4.15]
+    },
+    "stopM": 62
+  },
+  "Borsigstraße": {
+    "asset": "borsigstrasse",
+    "center": {
+      "lat": 48.81939454,
+      "lon": 9.1754697
+    },
+    "headingRad": 0.224617,
+    "lines": ["U7", "U15"],
+    "south": ["Sieglestraße"],
+    "north": ["Friedrichswahl"],
+    "hall": {
+      "startM": -66,
+      "endM": 62
+    },
+    "lateral": {
+      "startM": -80,
+      "stepM": 10,
+      "leftM": [0.76, 1.06, 1.19, 1.31, 1.37, 1.35, 1.32, 1.28, 1.24, 1.18, 1.12, 1.08, 1.14, 1.39, 1.95, 3.04, 4.75]
+    }
+  },
+  "Friedrichswahl": {
+    "asset": "friedrichswahl",
+    "center": {
+      "lat": 48.82290105,
+      "lon": 9.17283323
+    },
+    "headingRad": 0.378069,
+    "lines": ["U7", "U15"],
+    "south": ["Borsigstraße"],
+    "north": ["Hohensteinstraße"],
+    "hall": {
+      "startM": -52,
+      "endM": 52
+    },
+    "lateral": {
+      "startM": -70,
+      "stepM": 10,
+      "leftM": [-5.56, -4.35, -3.19, -2.1, -1.28, -0.72, -0.25, 0.03, 0.03, -0.26, -0.94, -2.28, -4.49, -7.88, -12.81]
+    }
+  },
+  "Hohensteinstraße": {
+    "asset": "hohensteinstrasse",
+    "center": {
+      "lat": 48.82691033,
+      "lon": 9.17368465
+    },
+    "headingRad": -0.224681,
+    "lines": ["U7", "U15"],
+    "south": ["Friedrichswahl"],
+    "north": ["Zuffenhausen Kelterplatz", "Zuffenhausen Rathaus"],
+    "hall": {
+      "startM": -50,
+      "endM": 48
+    },
+    "lateral": {
+      "startM": -60,
+      "stepM": 10,
+      "leftM": [-1.66, -1.12, -0.68, -0.44, -0.39, -0.38, -0.37, -0.4, -0.69, -1.31, -2.07, -2.97, -4.04]
+    }
+  }
+}

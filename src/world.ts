@@ -45,6 +45,7 @@ export class TransitWorld {
   readonly renderer = new THREE.WebGLRenderer({ antialias: true, preserveDrawingBuffer: true });
   readonly curve: THREE.CatmullRomCurve3;
   private readonly stationMarkers: THREE.Object3D[] = [];
+  private shapeHeights?: number[];
   private stationLayer!: StationLayer;
   private readonly seasonalObjects = new THREE.Group();
   // Oncoming services rendered on the opposite track lane.
@@ -129,6 +130,7 @@ export class TransitWorld {
       routeGeo: this.routeGeo,
       projectGeo: (lat, lon) => this.projectGeo(lat, lon),
       surfaceHeightAt: (t) => this.surfaceHeightAt(t),
+      shapeHeightAt: (t) => this.shapeHeightAt(t),
       nearestSelectedGeoPoint: (lat, lon, points) => this.nearestSelectedGeoPoint(lat, lon, points)
     });
 
@@ -744,7 +746,16 @@ export class TransitWorld {
 
   private surfaceHeightAt(t: number): number {
     const heights = this.route.surfaceHeightsM;
-    if (!heights?.length) return this.curve.getPointAt(t).y;
+    return heights?.length ? this.heightAlongShape(heights, t) : this.curve.getPointAt(t).y;
+  }
+
+  /** Track height on the straight lines between the shape points, which the curve only follows roughly. */
+  private shapeHeightAt(t: number): number {
+    this.shapeHeights ??= this.route.controlPoints.map(point => point[1]);
+    return this.heightAlongShape(this.shapeHeights, t);
+  }
+
+  private heightAlongShape(heights: number[], t: number): number {
     const { index, fraction } = this.geoSegmentAt(t);
     const next = Math.min(index + 1, heights.length - 1);
     return THREE.MathUtils.lerp(heights[index] ?? heights.at(-1) ?? 0, heights[next] ?? heights.at(-1) ?? 0, fraction);

@@ -2,7 +2,7 @@ import type { Group } from 'three';
 import type { WorldLayerContext } from '../../../layers/WorldLayerContext';
 import { alignStationModelToRoute, loadStationModel } from '../../StationModelGeometry';
 import {
-  STAMMSTRECKE_HALL, STAMMSTRECKE_STATIONS, type StammstreckeDirection, type StammstreckeStation
+  STAMMSTRECKE_STATIONS, stammstreckeHall, type StammstreckeDirection, type StammstreckeStation
 } from './stammstreckeStations';
 
 export function loadStammstreckeStation(name: StammstreckeStation): Promise<Group> {
@@ -10,9 +10,10 @@ export function loadStammstreckeStation(name: StammstreckeStation): Promise<Grou
 }
 
 export function conformStammstreckeStation(
-  model: Group, ctx: WorldLayerContext, centerM: number, direction: StammstreckeDirection
+  model: Group, ctx: WorldLayerContext, name: StammstreckeStation, centerM: number, direction: StammstreckeDirection
 ): void {
-  for (const [side, along] of [['South', STAMMSTRECKE_HALL.startM], ['North', STAMMSTRECKE_HALL.endM]] as const) {
+  const hall = stammstreckeHall(name);
+  for (const [side, along] of [['South', hall.startM], ['North', hall.endM]] as const) {
     // Explore lays its own rails along the route. S4 to S60 terminate at Schwabstraße, where the
     // authored track carries on past the end of the route and a dark cap closes the tunnel.
     const end = centerM + direction * along;

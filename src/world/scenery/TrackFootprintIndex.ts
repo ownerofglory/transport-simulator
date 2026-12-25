@@ -46,6 +46,26 @@ export class TrackFootprintIndex {
     }
   }
 
+  /** Height of the nearest track in the open, up to one cell away. */
+  trackHeightNear(point: THREE.Vector3, reachM: number): number | undefined {
+    const cellX = Math.floor(point.x / CELL), cellZ = Math.floor(point.z / CELL);
+    let best = Math.min(reachM, CELL) ** 2;
+    let height: number | undefined;
+    for (let x = cellX - 1; x <= cellX + 1; x++) {
+      for (let z = cellZ - 1; z <= cellZ + 1; z++) {
+        for (const { a, b } of this.cells.get(key(x, z)) ?? []) {
+          const dx = b.x - a.x, dz = b.z - a.z;
+          const t = THREE.MathUtils.clamp(((point.x - a.x) * dx + (point.z - a.z) * dz) / (dx * dx + dz * dz || 1), 0, 1);
+          const distance = (point.x - a.x - t * dx) ** 2 + (point.z - a.z - t * dz) ** 2;
+          if (distance >= best) continue;
+          best = distance;
+          height = a.y + t * (b.y - a.y);
+        }
+      }
+    }
+    return height;
+  }
+
   overlaps(ring: THREE.Vector3[]) {
     if (ring.length < 3) return false;
     const bounds = new THREE.Box3().setFromPoints(ring);

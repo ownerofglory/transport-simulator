@@ -18,6 +18,7 @@ import { LiveDegerloch } from './LiveDegerloch';
 import { LiveWaldau } from './LiveWaldau';
 import { liveCityTunnelStations } from './LiveCityTunnelStations';
 import { liveCuttingStations } from './LiveCuttingStations';
+import { liveSurfaceStations } from './LiveSurfaceStations';
 import { liveStammstreckeStations } from './LiveStammstreckeStations';
 import { LiveKillesberg } from './LiveKillesberg';
 import { LiveRotebuehlplatz } from './LiveRotebuehlplatz';
@@ -272,6 +273,7 @@ export class Live3DScene {
         new LiveDegerloch(this.projection, groundHeight),
         new LiveWaldau(this.projection, groundHeight),
         ...liveCuttingStations(this.projection, groundHeight),
+        ...liveSurfaceStations(this.projection, groundHeight),
         ...liveCityTunnelStations(this.projection, groundHeight),
         ...liveStammstreckeStations(this.projection, groundHeight));
       for (const station of this.stationModels) this.scene.add(station.root);
@@ -431,7 +433,7 @@ export class Live3DScene {
     this.trackMotion.tick(vehicles, dt);
     const followRoute = this.followedRoute();
     for (const station of this.stationModels) {
-      const active = !!followRoute && (station.containsCutting(this.target.x, this.target.z, followRoute) ||
+      const active = station.surface ? !this.belowGrade : !!followRoute && (station.containsCutting(this.target.x, this.target.z, followRoute) ||
         (this.belowGrade && station.handles(followRoute)));
       station.update(this.target, active, this.terrain.revision);
     }

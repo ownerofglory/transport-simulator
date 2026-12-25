@@ -13,6 +13,9 @@ type Options = {
   daylightHalfLengthM?: number;
   daylightSpan?: Span;
   replacesSurface?: boolean;
+  /** Stands on the terrain and stays in view with the city around it. */
+  surface?: boolean;
+  routeBlendM?: number;
   depthBlendM?: number;
   hall: Span;
   rails?: Span;
@@ -25,6 +28,11 @@ type Options = {
 const ROUTE_BLEND_M = 56;
 const FOLLOW_RAIL_DEPTH_M = 4.7;
 const APPROACH_WIDTH_M = 40;
+const FOLLOW_SURFACE_RAIL_M = 0.3;
+const SURFACE_LOAD_M = 1200;
+// The visible terrain is sunk below its sampled height, so foundations reach further down.
+const FOUNDATION_TOP_M = -0.4;
+const FOUNDATION_DEPTH_M = 1.5;
 
 /** One lazy, georeferenced underground model and its matching Live track alignment. */
 export class LiveStationModel {
@@ -37,6 +45,7 @@ export class LiveStationModel {
   private disposed = false;
   private referenceHeight = 0;
   private terrainRevision = -1;
+  private draped: { positions: THREE.BufferAttribute; heights: Float32Array }[] = [];
 
   constructor(
     projection: Projection,
@@ -53,21 +62,27 @@ export class LiveStationModel {
 
   get replacesSurface(): boolean { return this.options.replacesSurface === true; }
 
+  get surface(): boolean { return this.options.surface === true; }
+
   get ready(): boolean { return !!this.model; }
 
   handles(route: StationRoute): boolean {
     return this.options.trackX(route, 0) !== undefined;
   }
 
-  update(focus: THREE.Vector3, underground: boolean, terrainRevision: number): void {
-    const near = focus.distanceToSquared(this.center) < 300 ** 2;
-    this.root.visible = underground && near;
+  /** `active` is whether the scene shows the level this station lies on. */
+  update(focus: THREE.Vector3, active: boolean, terrainRevision: number): void {
+    // Focus height varies with the terrain, which matters over the wider surface radius.
+    const near = Math.hypot(focus.x - this.center.x, focus.z - this.center.z) < (this.surface ? SURFACE_LOAD_M : 300);
+    // Surface rails stay cut once the model is ready, so it must not vanish again with distance.
+    this.root.visible = active && (near || this.surface);
     if (terrainRevision !== this.terrainRevision) {
       this.terrainRevision = terrainRevision;
       this.referenceHeight = this.terrainHeight(this.center.x, this.center.z);
-      this.root.position.y = this.referenceHeight - FOLLOW_RAIL_DEPTH_M - this.options.railTopM - (this.options.depthOffsetM ?? 0);
+      if (this.surface) this.drape();
+      else this.root.position.y = this.referenceHeight - FOLLOW_RAIL_DEPTH_M - this.options.railTopM - (this.options.depthOffsetM ?? 0);
     }
-    if (!near || !underground || this.requested) return;
+    if (!near || !active || this.requested) return;
     this.requested = true;
     void this.options.load().then(model => {
       if (this.disposed) {
@@ -76,6 +91,7 @@ export class LiveStationModel {
       }
       this.model = model;
       this.root.add(model);
+      if (this.surface) this.prepareDrape(model);
     }).catch(error => console.warn('Live station model unavailable. Using the tunnel fallback.', error));
   }
 
@@ -114,7 +130,7 @@ export class LiveStationModel {
   }
 
   affects(x: number, z: number, route: StationRoute): boolean {
-    return Math.abs(this.lateral(x, z)) < APPROACH_WIDTH_M &&
+    return !this.surface && Math.abs(this.lateral(x, z)) < APPROACH_WIDTH_M &&
       this.weight(this.along(x, z), this.options.depthBlendM) > 0 && this.handles(route);
   }
 
@@ -177,6 +193,44 @@ export class LiveStationModel {
     this.root.removeFromParent();
   }
 
+  private prepareDrape(model: THREE.Group): void {
+    model.traverse(object => {
+      if (!(object instanceof THREE.Mesh)) return;
+      const positions = object.geometry.getAttribute('position') as THREE.BufferAttribute;
+      const heights = Float32Array.from({ length: positions.count }, (_, i) => {
+        const y = positions.getY(i);
+        return y < FOUNDATION_TOP_M ? y - FOUNDATION_DEPTH_M : y;
+      });
+      this.draped.push({ positions, heights });
+      // Its height follows the terrain, so bounds from the flat model would cull it wrongly.
+      object.frustumCulled = false;
+    });
+    this.drape();
+  }
+
+  /** Lays the level model over the terrain that vehicles and rails follow along the track. */
+  private drape(): void {
+    const ground = new Map<number, number>();
+    const groundAt = (along: number) => {
+      let height = ground.get(along);
+      if (height === undefined) {
+        const x = this.options.lateralAt?.(along) ?? 0;
+        height = this.terrainHeight(
+          this.center.x + this.forwardX * along + this.forwardZ * x,
+          this.center.z + this.forwardZ * along - this.forwardX * x);
+        ground.set(along, height);
+      }
+      return height;
+    };
+    for (const { positions, heights } of this.draped) {
+      for (let i = 0; i < heights.length; i++) {
+        const along = positions.getZ(i), lower = Math.floor(along);
+        positions.setY(i, heights[i] + FOLLOW_SURFACE_RAIL_M + THREE.MathUtils.lerp(groundAt(lower), groundAt(lower + 1), along - lower));
+      }
+      positions.needsUpdate = true;
+    }
+  }
+
   private along(x: number, z: number): number {
     return (x - this.center.x) * this.forwardX + (z - this.center.z) * this.forwardZ;
   }
@@ -185,7 +239,7 @@ export class LiveStationModel {
     return (x - this.center.x) * this.forwardZ - (z - this.center.z) * this.forwardX;
   }
 
-  private weight(along: number, blendM = ROUTE_BLEND_M): number {
+  private weight(along: number, blendM = this.options.routeBlendM ?? ROUTE_BLEND_M): number {
     const { startM, endM } = this.options.rails ?? this.options.hall;
     return 1 - THREE.MathUtils.smoothstep(Math.max(startM - along, along - endM), 0, blendM);
   }

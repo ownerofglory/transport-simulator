@@ -73,6 +73,16 @@
         "vegetation": "urban"
       }
     },
+    "Borsigstraße": {
+      "archetype": "surface-side",
+      "platform": {
+        "layout": "side",
+        "lengthM": 80,
+        "widthM": 2.4,
+        "heightM": 0.9,
+        "curved": true
+      }
+    },
     "Börsenplatz": {
       "archetype": "underground-side",
       "platform": {
@@ -153,10 +163,10 @@
     "Bopser": {
       "archetype": "cutting",
       "platform": {
-        "layout": "island",
+        "layout": "side",
         "lengthM": 80,
-        "widthM": 8,
-        "heightM": 0.8,
+        "widthM": 3,
+        "heightM": 0.9,
         "curved": true
       },
       "architecture": {
@@ -402,6 +412,16 @@
         "nameBandRepeatM": 28
       }
     },
+    "Dobelstraße": {
+      "archetype": "surface-side",
+      "platform": {
+        "layout": "side",
+        "lengthM": 80,
+        "widthM": 2.2,
+        "heightM": 0.9,
+        "curved": true
+      }
+    },
     "Dürrlewang": {
       "archetype": "terminus",
       "platform": {
@@ -616,6 +636,16 @@
         "lengthM": 80,
         "widthM": 8,
         "heightM": 0.8,
+        "curved": true
+      }
+    },
+    "Friedrichswahl": {
+      "archetype": "surface-side",
+      "platform": {
+        "layout": "side",
+        "lengthM": 80,
+        "widthM": 2.4,
+        "heightM": 0.9,
         "curved": true
       }
     },
@@ -862,6 +892,16 @@
         "lengthM": 80,
         "widthM": 8,
         "heightM": 0.8,
+        "curved": true
+      }
+    },
+    "Hohensteinstraße": {
+      "archetype": "surface-side",
+      "platform": {
+        "layout": "side",
+        "lengthM": 80,
+        "widthM": 2.5,
+        "heightM": 0.9,
         "curved": true
       }
     },
@@ -1120,7 +1160,7 @@
       "platform": {
         "layout": "island",
         "lengthM": 80,
-        "widthM": 8,
+        "widthM": 7.9,
         "heightM": 0.8,
         "curved": true,
         "surfaceFinish": "block-paving"
@@ -1631,6 +1671,16 @@
         "vegetation": "urban"
       }
     },
+    "Olgaeck": {
+      "archetype": "surface-side",
+      "platform": {
+        "layout": "side",
+        "lengthM": 80,
+        "widthM": 2.6,
+        "heightM": 0.9,
+        "curved": true
+      }
+    },
     "Parksiedlung": {
       "archetype": "cutting",
       "platform": {
@@ -1739,7 +1789,7 @@
       "platform": {
         "layout": "island",
         "lengthM": 80,
-        "widthM": 8,
+        "widthM": 6.0,
         "heightM": 0.8,
         "curved": true
       }
@@ -2170,12 +2220,12 @@
       }
     },
     "Sieglestraße": {
-      "archetype": "surface-island",
+      "archetype": "surface-side",
       "platform": {
-        "layout": "island",
+        "layout": "side",
         "lengthM": 80,
-        "widthM": 8,
-        "heightM": 0.8,
+        "widthM": 2.4,
+        "heightM": 0.9,
         "curved": true
       }
     },

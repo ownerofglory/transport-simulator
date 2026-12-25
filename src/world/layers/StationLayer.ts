@@ -9,6 +9,10 @@ import {
 } from '../stations/styles/vvs/enbwCityLayout';
 import { PRAGSATTEL_DAYLIGHT, PRAGSATTEL_HALL, pragsattelDirection } from '../stations/styles/vvs/pragsattelLayout';
 import { conformEnbwCity, conformPragsattel, conformStaatsgalerie, conformWeinsteige, loadCuttingModel } from '../stations/styles/vvs/cuttingStationModels';
+import {
+  SURFACE_STATIONS, hasModelledOverhead, isSurfaceStation, orientSpan, surfaceStationCenterM, surfaceStationDirection
+} from '../stations/styles/vvs/surfaceStations';
+import { conformSurfaceStation } from '../stations/styles/vvs/surfaceStationModels';
 import * as THREE from 'three';
 import { makeLabelTexture } from '../../labels';
 import type { GuidewayKind } from '../../domain/transport';
@@ -90,12 +94,8 @@ export class StationLayer {
   }
 
   private addCutting(centerM: number, direction: number, hall: StationSpan, daylight: StationSpan, light = 0): void {
-    const orient = (span: StationSpan): StationSpan => ({
-      startM: Math.min(span.startM * direction, span.endM * direction),
-      endM: Math.max(span.startM * direction, span.endM * direction)
-    });
-    const relativeHall = orient(hall);
-    const relativeDaylight = orient(daylight);
+    const relativeHall = orientSpan(hall, direction);
+    const relativeDaylight = orientSpan(daylight, direction);
     this.replaceTunnelSpan?.(centerM, relativeHall);
     this.cuttings.push({
       hall: { startM: centerM + relativeHall.startM, endM: centerM + relativeHall.endM },
@@ -168,6 +168,21 @@ export class StationLayer {
             this.addCutting(station.distanceM, direction, PRAGSATTEL_HALL, PRAGSATTEL_DAYLIGHT);
           });
         }
+      } else if (this.ctx.stationStyleId === HAUPTBAHNHOF_STYLE && isSurfaceStation(station.name)) {
+        const { name } = station;
+        const direction = surfaceStationDirection(this.ctx.route, name);
+        if (direction) {
+          const { asset, hall, ramp, tunnelEndM } = SURFACE_STATIONS[name];
+          const centerM = surfaceStationCenterM(name, station.distanceM);
+          this.installModel(loadCuttingModel(`${asset}-stadtbahn`, `${name} · Stadtbahn`), fallback.root, model => {
+            conformSurfaceStation(model, this.ctx, centerM, direction, hasModelledOverhead(this.ctx.route, name));
+            if (tunnelEndM !== undefined) this.replaceTunnelSpan?.(centerM, orientSpan(hall, direction));
+          });
+          if (ramp) this.installModel(loadCuttingModel(`${ramp.asset}-stadtbahn`, `${name} · Tunnelrampe`), undefined, model => {
+            conformSurfaceStation(model, this.ctx, centerM, direction, true);
+            this.replaceTunnelSpan?.(centerM, orientSpan(ramp.hall, direction));
+          });
+        }
       }
       if (placement.underground && this.ctx.stationStyleId === HAUPTBAHNHOF_STYLE) {
         if (isCityTunnelStation(station.name)) {
@@ -212,8 +227,9 @@ export class StationLayer {
 
       if (placement.underground && this.ctx.stationStyleId === STAMMSTRECKE_STYLE && isStammstreckeStation(station.name)) {
         const direction = stammstreckeDirection(this.ctx.route, station.name);
-        if (direction) this.installModel(loadStammstreckeStation(station.name), fallback.root,
-          model => conformStammstreckeStation(model, this.ctx, station.distanceM, direction));
+        const name = station.name;
+        if (direction) this.installModel(loadStammstreckeStation(name), fallback.root,
+          model => conformStammstreckeStation(model, this.ctx, name, station.distanceM, direction));
       }
 
       const model = this.ctx.survey?.data.stations?.[station.name];
