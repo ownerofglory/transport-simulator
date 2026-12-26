@@ -104,6 +104,16 @@
         "curved": true
       }
     },
+    "Berliner Platz (Hohe Straße)": {
+      "archetype": "surface-side",
+      "platform": {
+        "layout": "side",
+        "lengthM": 40,
+        "widthM": 2.4,
+        "heightM": 0.9,
+        "curved": true
+      }
+    },
     "Berliner Platz (Liederhalle)": {
       "archetype": "surface-staggered",
       "platform": {
@@ -129,6 +139,16 @@
       "platform": {
         "layout": "side",
         "lengthM": 80,
+        "widthM": 2.4,
+        "heightM": 0.9,
+        "curved": true
+      }
+    },
+    "Brendle (Großmarkt)": {
+      "archetype": "surface-side",
+      "platform": {
+        "layout": "side",
+        "lengthM": 40,
         "widthM": 2.4,
         "heightM": 0.9,
         "curved": true
@@ -778,6 +798,16 @@
         "vegetation": "urban"
       }
     },
+    "Gaisburg": {
+      "archetype": "surface-side",
+      "platform": {
+        "layout": "side",
+        "lengthM": 40,
+        "widthM": 2.4,
+        "heightM": 0.9,
+        "curved": true
+      }
+    },
     "Gerlingen": {
       "archetype": "terminus",
       "platform": {
@@ -1065,9 +1095,9 @@
     "Hölderlinplatz": {
       "archetype": "terminus",
       "platform": {
-        "layout": "side",
+        "layout": "island",
         "lengthM": 40,
-        "widthM": 8,
+        "widthM": 5.3,
         "heightM": 0.8,
         "curved": true
       },
@@ -1080,6 +1110,16 @@
       "environment": {
         "roadCrossing": true,
         "vegetation": "urban"
+      }
+    },
+    "Im Degen": {
+      "archetype": "surface-side",
+      "platform": {
+        "layout": "side",
+        "lengthM": 40,
+        "widthM": 2.4,
+        "heightM": 0.9,
+        "curved": true
       }
     },
     "Inselstraße": {
@@ -1114,6 +1154,16 @@
       }
     },
     "Kaltental": {
+      "archetype": "surface-side",
+      "platform": {
+        "layout": "side",
+        "lengthM": 40,
+        "widthM": 2.4,
+        "heightM": 0.9,
+        "curved": true
+      }
+    },
+    "Karl-Olga-Krankenhaus": {
       "archetype": "surface-side",
       "platform": {
         "layout": "side",
@@ -1934,6 +1984,26 @@
         "curved": true
       }
     },
+    "Ostendplatz": {
+      "archetype": "surface-island",
+      "platform": {
+        "layout": "island",
+        "lengthM": 80,
+        "widthM": 7.3,
+        "heightM": 0.9,
+        "curved": true
+      }
+    },
+    "Ostheim Leo-Vetter-Bad": {
+      "archetype": "surface-side",
+      "platform": {
+        "layout": "side",
+        "lengthM": 40,
+        "widthM": 2.4,
+        "heightM": 0.9,
+        "curved": true
+      }
+    },
     "Parksiedlung": {
       "archetype": "cutting",
       "platform": {
@@ -1977,6 +2047,26 @@
         "layout": "island",
         "lengthM": 80,
         "widthM": 6.2,
+        "heightM": 0.9,
+        "curved": true
+      }
+    },
+    "Rosenberg-/Seidenstraße": {
+      "archetype": "surface-island",
+      "platform": {
+        "layout": "island",
+        "lengthM": 80,
+        "widthM": 5.3,
+        "heightM": 0.9,
+        "curved": true
+      }
+    },
+    "Russische Kirche": {
+      "archetype": "surface-island",
+      "platform": {
+        "layout": "island",
+        "lengthM": 80,
+        "widthM": 4.9,
         "heightM": 0.9,
         "curved": true
       }
@@ -2866,11 +2956,14 @@
     "Untertürkheim Bf": {
       "archetype": "surface-interchange",
       "platform": {
-        "layout": "mixed",
+        "layout": "island",
         "lengthM": 80,
-        "widthM": 8,
+        "widthM": 8.1,
         "heightM": 0.8,
-        "curved": true
+        "curved": true,
+        "sideLines": [
+          "U13"
+        ]
       },
       "architecture": {
         "family": "split-rail-interchange"
