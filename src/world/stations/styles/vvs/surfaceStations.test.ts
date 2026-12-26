@@ -38,6 +38,10 @@ function conformed(model: THREE.Group, route: (typeof routes)[number], name: Sur
   return [model.getObjectByName('Station')!, model.getObjectByName('Overhead')!];
 }
 
+const BUFFERS_M: Partial<Record<SurfaceStation, number>> = {
+  'Flughafen/Messe': -22, 'Neckargröningen Remseck': -34, 'Mühlhausen (Stgt.) U14': -16
+};
+
 describe.each(surfaceStationNames)('%s surface stop', name => {
   const { hall, lines, ramp } = SURFACE_STATIONS[name];
   const directions = serving(name).map(route => ({ route, direction: surfaceStationDirection(route, name)! }));
@@ -73,10 +77,10 @@ describe.each(surfaceStationNames)('%s surface stop', name => {
       const { route } = directions.find(({ direction }) => direction === wanted)!;
       const { distanceM } = stopOf(route, name);
       const centerM = surfaceStationCenterM(name, distanceM);
-      const spread = new TrackSpreadProfile(islandSpreadZones(route.stations, 'stadtbahn', 2.1, 'vvs-stadtbahn'));
+      const spread = new TrackSpreadProfile(islandSpreadZones(route.stations, 'stadtbahn', 2.1, 'vvs-stadtbahn', route.line));
       const parts = conformed(await readModel(SURFACE_STATIONS[name].asset), route, name, centerM, wanted);
-      // The airport tracks end at buffers, just behind the stopped train.
-      const startM = name === 'Flughafen/Messe' ? -22 : hall.startM + 2;
+      // These tracks end at buffers behind the stopped train.
+      const startM = BUFFERS_M[name] ?? hall.startM + 2;
       for (const lane of [-2.1, 2.1]) {
         for (let along = startM; along <= hall.endM - 2; along += 4) {
           const z = centerM + wanted * along;
@@ -117,6 +121,18 @@ describe('stops with two track pairs', () => {
       }
     }
   }, 30_000);
+});
+
+describe('Mühlhausen', () => {
+  it('parts the tracks around the U12 island only, and leaves the U14 its own track pair', () => {
+    const offsetOf = (name: SurfaceStation) => {
+      const route = serving(name)[0];
+      const zones = islandSpreadZones(route.stations, 'stadtbahn', 2.1, 'vvs-stadtbahn', route.line);
+      return Math.abs(new TrackSpreadProfile(zones).laneOffsetAt(stopOf(route, name).distanceM, 2.1));
+    };
+    expect(offsetOf('Mühlhausen (Stgt.)')).toBeCloseTo(3.7, 2);
+    expect(offsetOf('Mühlhausen (Stgt.) U14')).toBeCloseTo(2.1, 2);
+  });
 });
 
 describe('terminus surroundings', () => {
@@ -203,7 +219,7 @@ describe('tunnel mouths beside the surface stops', () => {
 
   it('strings no second set of wires over modelled stops', () => {
     const route = serving('Dobelstraße').find(candidate => candidate.line === 'U12')!;
-    expect(surfaceStationOverheadSpans(route, 'vvs-stadtbahn')).toHaveLength(12);
+    expect(surfaceStationOverheadSpans(route, 'vvs-stadtbahn')).toHaveLength(21);
     expect(surfaceStationOverheadSpans(route)).toEqual([]);
   });
 });

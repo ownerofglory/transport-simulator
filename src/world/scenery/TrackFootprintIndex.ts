@@ -3,6 +3,8 @@ import type { DemoRoute } from '../../route';
 
 const CELL = 80;
 const CLEARANCE = 7;
+// From the middle of the route to the outer edge of a track beside an island platform.
+const PATH_CLEARANCE = 6;
 type Segment = { a: THREE.Vector3; b: THREE.Vector3 };
 const key = (x: number, z: number) => x + '/' + z;
 
@@ -48,9 +50,25 @@ export class TrackFootprintIndex {
 
   /** Height of the nearest track in the open, up to one cell away. */
   trackHeightNear(point: THREE.Vector3, reachM: number): number | undefined {
+    const nearest = this.nearest(point, reachM);
+    return nearest && nearest.a.y + nearest.t * (nearest.b.y - nearest.a.y);
+  }
+
+  /** Whether a path from `start` to `end` lies on or right beside the tracks, rather than crossing them. */
+  runsAlong(start: THREE.Vector3, end: THREE.Vector3): boolean {
+    const length = Math.hypot(end.x - start.x, end.z - start.z);
+    return length > 0 && [start, end].every(point => {
+      const nearest = this.nearest(point, PATH_CLEARANCE);
+      if (!nearest) return false;
+      const dx = nearest.b.x - nearest.a.x, dz = nearest.b.z - nearest.a.z;
+      return Math.abs(dx * (end.x - start.x) + dz * (end.z - start.z)) > 0.8 * length * Math.hypot(dx, dz);
+    });
+  }
+
+  private nearest(point: THREE.Vector3, reachM: number): (Segment & { t: number }) | undefined {
     const cellX = Math.floor(point.x / CELL), cellZ = Math.floor(point.z / CELL);
     let best = Math.min(reachM, CELL) ** 2;
-    let height: number | undefined;
+    let result: (Segment & { t: number }) | undefined;
     for (let x = cellX - 1; x <= cellX + 1; x++) {
       for (let z = cellZ - 1; z <= cellZ + 1; z++) {
         for (const { a, b } of this.cells.get(key(x, z)) ?? []) {
@@ -59,11 +77,11 @@ export class TrackFootprintIndex {
           const distance = (point.x - a.x - t * dx) ** 2 + (point.z - a.z - t * dz) ** 2;
           if (distance >= best) continue;
           best = distance;
-          height = a.y + t * (b.y - a.y);
+          result = { a, b, t };
         }
       }
     }
-    return height;
+    return result;
   }
 
   overlaps(ring: THREE.Vector3[]) {

@@ -96,7 +96,8 @@ export class EnvironmentSystem implements EngineSystem {
         this.ctx.city?.sceneryBuildingModels && ((lat, lon, height) => this.ctx.city!.sceneryBuildingModels!(this.ctx.route, lat, lon, height)),
         trackFootprints && (ring => trackFootprints.overlaps(ring) || terminusFootprints.some(index => index.overlaps(ring))),
         (lat, lon) => layerContext.curve.getPointAt(this.ctx.nearestSelectedGeoPoint(lat, lon, this.ctx.routeGeo).t),
-        this.ctx.city?.mappedSceneryModels?.(this.ctx.route)
+        this.ctx.city?.mappedSceneryModels?.(this.ctx.route),
+        trackFootprints && ((a, b) => trackFootprints.runsAlong(a, b))
       );
       this.osmScene.setDaylightFactor(this.daylight);
       this.osmScene.update(initialGeoPoint);

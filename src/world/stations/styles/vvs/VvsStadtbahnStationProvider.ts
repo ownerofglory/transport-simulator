@@ -140,7 +140,9 @@ export class VvsStadtbahnStationProvider implements StationStyleProvider {
       ...(context.layer?.route?.transportMode === 'oldtimer' ? { heightM: DEFAULT_DECK_TOP_M } : {}),
       // A stop can be marked as an island by either field; the layout is the one
       // switch the builders (and the world's track spread) read afterwards.
-      ...(isIslandLayout(override?.platform, override?.archetype) ? { layout: 'island' as const } : {})
+      ...(isIslandLayout(override?.platform, override?.archetype) ? {
+        layout: override?.platform?.sideLines?.includes(context.layer?.route?.line ?? '') ? 'side' as const : 'island' as const
+      } : {})
     };
 
     // Appearance-only counts: catalog wins, else a small deterministic value.

@@ -2,6 +2,47 @@
   "schemaVersion": 2,
   "style": "vvs-stadtbahn",
   "stations": {
+    "Auwiesen": {
+      "archetype": "surface-side",
+      "platform": {
+        "layout": "side",
+        "lengthM": 80,
+        "widthM": 2.4,
+        "heightM": 0.9,
+        "curved": true
+      }
+    },
+    "Aldingen Brückenstraße": {
+      "archetype": "surface-island",
+      "platform": {
+        "layout": "island",
+        "lengthM": 80,
+        "widthM": 5.9,
+        "heightM": 0.9,
+        "curved": true
+      }
+    },
+    "Aldingen Hornbach": {
+      "archetype": "surface-island",
+      "platform": {
+        "layout": "island",
+        "lengthM": 80,
+        "widthM": 4.4,
+        "heightM": 0.9,
+        "curved": true
+      }
+    },
+    "Aldingen Mühle": {
+      "archetype": "surface-island",
+      "platform": {
+        "layout": "island",
+        "lengthM": 80,
+        "widthM": 5.0,
+        "spreadLengthM": 140,
+        "heightM": 0.9,
+        "curved": true
+      }
+    },
     "Bad Cannstatt Wilhelmsplatz": {
       "archetype": "surface-interchange",
       "platform": {
@@ -915,6 +956,16 @@
         "curved": true
       }
     },
+    "Hofen": {
+      "archetype": "surface-side",
+      "platform": {
+        "layout": "side",
+        "lengthM": 80,
+        "widthM": 2.4,
+        "heightM": 0.9,
+        "curved": true
+      }
+    },
     "Hohensteinstraße": {
       "archetype": "surface-side",
       "platform": {
@@ -1276,6 +1327,16 @@
         ]
       }
     },
+    "Max-Eyth-See": {
+      "archetype": "surface-side",
+      "platform": {
+        "layout": "side",
+        "lengthM": 80,
+        "widthM": 2.6,
+        "heightM": 0.9,
+        "curved": true
+      }
+    },
     "Maybachstraße": {
       "archetype": "underground-side",
       "platform": {
@@ -1437,11 +1498,14 @@
     "Mühlhausen (Stgt.)": {
       "archetype": "surface-interchange",
       "platform": {
-        "layout": "mixed",
+        "layout": "island",
         "lengthM": 80,
-        "widthM": 8,
+        "widthM": 4.8,
         "heightM": 0.8,
-        "curved": true
+        "curved": true,
+        "sideLines": [
+          "U14"
+        ]
       },
       "architecture": {
         "family": "three-track-terminus"
@@ -1478,9 +1542,9 @@
     "Neckargröningen Remseck": {
       "archetype": "terminus",
       "platform": {
-        "layout": "mixed",
+        "layout": "island",
         "lengthM": 80,
-        "widthM": 8,
+        "widthM": 5.5,
         "heightM": 0.8,
         "curved": true
       },
@@ -2560,6 +2624,16 @@
       "environment": {
         "plaza": true,
         "vegetation": "urban"
+      }
+    },
+    "Wagrainäcker": {
+      "archetype": "surface-side",
+      "platform": {
+        "layout": "side",
+        "lengthM": 80,
+        "widthM": 2.6,
+        "heightM": 0.9,
+        "curved": true
       }
     },
     "Waldau": {

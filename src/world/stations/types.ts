@@ -48,6 +48,8 @@ export type StationPlatformDefinition = {
   staggerM?: number;
   /** Stretch over which island tracks stay apart, where more than the platform lies between them. */
   spreadLengthM?: number;
+  /** Lines that stop at an island station on tracks of their own, beside the island. */
+  sideLines?: string[];
   surfaceFinish?: StationSurfaceFinish;
 };
 
