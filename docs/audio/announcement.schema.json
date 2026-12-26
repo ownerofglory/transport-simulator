@@ -1,0 +1,88 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "title": "Transit announcement design",
+  "description": "A direction-specific transfer anchor or a resolved onboard station announcement. Clip IDs resolve through the city audio catalog.",
+  "oneOf": [
+    { "$ref": "#/$defs/transferAnchor" },
+    { "$ref": "#/$defs/stationAnnouncement" }
+  ],
+  "$defs": {
+    "id": { "type": "string", "minLength": 1 },
+    "line": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["mode", "line"],
+      "properties": {
+        "mode": { "$ref": "#/$defs/id" },
+        "line": { "$ref": "#/$defs/id" }
+      }
+    },
+    "message": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["deClip"],
+      "properties": {
+        "deClip": { "$ref": "#/$defs/id" },
+        "enClip": { "$ref": "#/$defs/id" }
+      }
+    },
+    "transferAnchor": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["schemaVersion", "kind", "id", "cityId", "stationId", "onLine", "approach", "corridorId", "lines", "englishTransfer", "specialMessages"],
+      "properties": {
+        "schemaVersion": { "const": 1 },
+        "kind": { "const": "transfer-anchor" },
+        "id": { "$ref": "#/$defs/id" },
+        "cityId": { "$ref": "#/$defs/id" },
+        "stationId": { "$ref": "#/$defs/id" },
+        "onLine": { "$ref": "#/$defs/line" },
+        "approach": {
+          "type": "object",
+          "additionalProperties": false,
+          "required": ["previousStationId", "nextStationId"],
+          "properties": {
+            "previousStationId": { "$ref": "#/$defs/id" },
+            "nextStationId": { "$ref": "#/$defs/id" }
+          }
+        },
+        "corridorId": { "$ref": "#/$defs/id" },
+        "lines": {
+          "type": "array", "minItems": 1, "uniqueItems": true,
+          "items": { "$ref": "#/$defs/line" }
+        },
+        "englishTransfer": { "type": "boolean" },
+        "specialMessages": { "type": "array", "items": { "$ref": "#/$defs/message" } }
+      }
+    },
+    "stationAnnouncement": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["schemaVersion", "kind", "cityId", "stationId", "context", "isTerminal", "exitSide", "transferAnchorIds", "additionalMessages"],
+      "properties": {
+        "schemaVersion": { "const": 1 },
+        "kind": { "const": "station-approach" },
+        "cityId": { "$ref": "#/$defs/id" },
+        "stationId": { "$ref": "#/$defs/id" },
+        "context": {
+          "type": "object",
+          "additionalProperties": false,
+          "required": ["service", "tripId", "stopSequence", "previousStationId", "nextStationId"],
+          "properties": {
+            "service": { "$ref": "#/$defs/line" },
+            "tripId": { "$ref": "#/$defs/id" },
+            "stopSequence": { "type": "integer", "minimum": 0 },
+            "previousStationId": { "type": ["string", "null"], "minLength": 1 },
+            "nextStationId": { "type": ["string", "null"], "minLength": 1 }
+          }
+        },
+        "isTerminal": { "type": "boolean" },
+        "exitSide": { "enum": ["unknown", "right", "left", "both"] },
+        "transferAnchorIds": {
+          "type": "array", "uniqueItems": true, "items": { "$ref": "#/$defs/id" }
+        },
+        "additionalMessages": { "type": "array", "items": { "$ref": "#/$defs/message" } }
+      }
+    }
+  }
+}

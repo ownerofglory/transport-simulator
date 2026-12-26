@@ -25,5 +25,6 @@ export type DesiredRuntimeState = {
     trafficDensity: TrafficDensity;
     /** Debug-mode weather override; 'auto' follows the live provider. */
     debugWeather: DebugWeather;
+    announcements: boolean;
   };
 };

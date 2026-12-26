@@ -12,6 +12,7 @@ function makeRuntime() {
     setTime: vi.fn(),
     setTrafficDensity: vi.fn(),
     setDebugWeather: vi.fn(),
+    setAnnouncementsEnabled: vi.fn(),
     setCameraMode: vi.fn(),
     setPaused: vi.fn(),
     setSuspended: vi.fn()
@@ -44,7 +45,8 @@ function desired(overrides: Partial<DesiredRuntimeState['presentation']> & { ses
       time: overrides.time ?? 'auto',
       cameraMode: overrides.cameraMode ?? 'chase',
       trafficDensity: overrides.trafficDensity ?? 'few',
-      debugWeather: overrides.debugWeather ?? 'auto'
+      debugWeather: overrides.debugWeather ?? 'auto',
+      announcements: overrides.announcements ?? true
     }
   };
 }
@@ -142,6 +144,16 @@ describe('RuntimeReconciler', () => {
     expect(runtime.loadRoute).not.toHaveBeenCalled();
     r.apply(desired({ debugWeather: 'auto' }));
     expect(runtime.setDebugWeather).toHaveBeenLastCalledWith('auto');
+  });
+
+  it('muting announcements does not touch the world', () => {
+    const runtime = makeRuntime();
+    const r = new RuntimeReconciler(runtime);
+    r.apply(desired());
+    Object.values(runtime).forEach((fn) => fn.mockClear());
+    r.apply(desired({ announcements: false }));
+    expect(runtime.setAnnouncementsEnabled).toHaveBeenCalledWith(false);
+    expect(runtime.loadRoute).not.toHaveBeenCalled();
   });
 
   it('pause toggles setPaused only when it changes', () => {

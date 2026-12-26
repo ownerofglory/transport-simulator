@@ -16,6 +16,8 @@ import { LegacyWorldSystem } from '../engine/core/LegacyWorldSystem';
 import { WorkspaceManager } from '../engine/workspace/WorkspaceManager';
 import { SimulationWorkspace } from '../engine/workspace/SimulationWorkspace';
 import { PhotoWorkspace } from '../engine/workspace/PhotoWorkspace';
+import { AnnouncementPlayer } from '../features/announcements/AnnouncementPlayer';
+import { StopAnnouncer } from '../features/announcements/StopAnnouncer';
 import type { EngineInputEvent } from '../engine/workspace/EngineInputEvent';
 
 /** Everything needed to (re)build the world and initialize the simulator. */
@@ -53,6 +55,7 @@ export type SimulatorCommands = {
   setTime(time: 'auto' | number): void;
   setTrafficDensity(density: TrafficDensity): void;
   setDebugWeather(weather: DebugWeather): void;
+  setAnnouncementsEnabled(enabled: boolean): void;
   togglePhotoMode(): void;
   enterPhotoMode(): void;
   exitPhotoMode(): void;
@@ -88,6 +91,8 @@ export class SimulatorRuntime implements SimulatorCommands {
   private activeRouteHandler: ((route: DemoRoute) => void) | null = null;
   private readonly loop: SimulatorLoop;
   private suspended = false;
+  private readonly announcementPlayer = new AnnouncementPlayer();
+  private readonly announcer = new StopAnnouncer(this.announcementPlayer);
 
   constructor(
     private readonly container: HTMLElement,
@@ -108,6 +113,7 @@ export class SimulatorRuntime implements SimulatorCommands {
         this.world?.updateTrain(state.distanceM, state.doorsOpen, dt, state.nextStation);
         this.engine?.update(dt, 1);
         this.snapshots.update(state);
+        this.announcer.update(state);
       },
       onTerminalTurnaround: () => this.advanceJourneyLeg()
     });
@@ -227,6 +233,8 @@ export class SimulatorRuntime implements SimulatorCommands {
       mode: session.mode,
       startStationIndex: session.startStationIndex
     });
+    this.announcer.start(session.route, session.networkRoutes, session.startStationIndex,
+      session.city.announcements?.[routeMode(session.route)]);
     this.loop.setState(state);
     this.snapshots.update(state, true);
   }
@@ -250,12 +258,16 @@ export class SimulatorRuntime implements SimulatorCommands {
 
   setPaused(paused: boolean): void {
     this.machine.send(paused ? { type: 'PAUSE' } : { type: 'RESUME' });
+    this.announcementPlayer.setPaused(paused);
     if (this.machine.engineReady) this.snapshots.update(this.simulator.setPaused(paused), true);
   }
 
   setSuspended(suspended: boolean): void {
     this.suspended = suspended;
-    if (suspended) this.loop.stop();
+    if (suspended) {
+      this.loop.stop();
+      this.announcementPlayer.stop();
+    }
     // Before ENGINE_READY, load() starts the loop itself once the WASM arrives.
     else if (this.machine.engineReady) this.loop.start();
   }
@@ -304,6 +316,10 @@ export class SimulatorRuntime implements SimulatorCommands {
   setDebugWeather(weather: DebugWeather): void {
     if (this.session) this.session.debugWeather = weather;
     this.world?.setWeatherOverride(weather === 'auto' ? null : weather);
+  }
+
+  setAnnouncementsEnabled(enabled: boolean): void {
+    this.announcementPlayer.setEnabled(enabled);
   }
 
   /** Registers a callback for photo-mode activation changes (overlay visibility). */
@@ -368,6 +384,7 @@ export class SimulatorRuntime implements SimulatorCommands {
     this.photoActive = false;
     this.loop.stop();
     this.loop.setState(null);
+    this.announcementPlayer.dispose();
     this.engine?.dispose();
     this.engine = null;
     this.world = null;

@@ -14,7 +14,8 @@ const boardingLocations = {
   Rathaus: [[48.77371102, 9.17993559], [48.77368396, 9.17998991], [48.77359380, 9.18013924]],
   'Österreichischer Platz': [[48.77039004, 9.17593769], [48.77029997, 9.17603261]],
   Marienplatz: [[48.76427790, 9.16813569], [48.76424191, 9.16814918]],
-  Neckartor: [[48.78613098, 9.19017276], [48.78610394, 9.19021348]]
+  Neckartor: [[48.78613098, 9.19017276], [48.78610394, 9.19021348]],
+  Stadtbibliothek: [[48.79068670, 9.18115329], [48.79068661, 9.18120773]]
 } as const;
 
 function boardingDirection(route: CityTunnelRoute, index: number, name: CityTunnelStation, northbound: Track): Direction | undefined {
@@ -47,6 +48,10 @@ export const CITY_TUNNEL_STATIONS = {
   Neckartor: {
     asset: 'neckartor', center: { lat: 48.78611746, lon: 9.19019312 }, heading: Math.atan2(-.75, .662),
     hall: { startM: -57, endM: 91 }
+  },
+  Stadtbibliothek: {
+    asset: 'stadtbibliothek', center: { lat: 48.79068666, lon: 9.18118051 }, heading: Math.atan2(-.06, .998),
+    hall: { startM: -72, endM: 72 }
   }
 } as const;
 
@@ -65,7 +70,7 @@ export function cityTunnelHallSpan(name: CityTunnelStation, direction: Direction
 
 export function cityTunnelTrackX(name: CityTunnelStation, track: Track, along: number): number {
   if (name !== 'Rathaus') {
-    const halfGap = name === 'Börsenplatz' ? 2 : 2.1;
+    const halfGap = name === 'Börsenplatz' ? 2 : name === 'Stadtbibliothek' ? 2.08 : 2.1;
     return track === 1 ? halfGap : -halfGap;
   }
   const centers = [5.62, 1.34, -7.66];
@@ -95,6 +100,10 @@ export function cityTunnelService(route: CityTunnelRoute, name: CityTunnelStatio
     if (!/^U(?:1|2|4|9|11|14)$/.test(line)) return undefined;
     if (next === 'Stöckach' || previous === 'Staatsgalerie') direction = 1;
     else if (previous === 'Stöckach' || next === 'Staatsgalerie') direction = -1;
+  } else if (name === 'Stadtbibliothek') {
+    if (!/^U(?:5|6|7|15)$/.test(line)) return undefined;
+    if (next === 'Pragfriedhof' || isHauptbahnhofStadtbahn(previous)) direction = 1;
+    else if (previous === 'Pragfriedhof' || isHauptbahnhofStadtbahn(next)) direction = -1;
   } else {
     if (!/^U(?:1|14)$/.test(line)) return undefined;
     const north = name === 'Marienplatz'
@@ -126,6 +135,7 @@ export function cityTunnelLateralAt(name: CityTunnelStation, along: number): num
     const south = Math.min(65, Math.max(-along, 0));
     return along < 0 ? .0039 * south ** 2 + .09 * Math.max(0, -along - 65) : -.13 * along;
   }
+  if (name === 'Stadtbibliothek') return .0028 * Math.max(0, -along - 60) ** 2;
   if (name === 'Neckartor') {
     const south = Math.min(57, Math.max(-along, 0));
     return along < 0 ? -.0042 * south ** 2 - .46 * Math.max(0, -along - 57) : .014 * along;

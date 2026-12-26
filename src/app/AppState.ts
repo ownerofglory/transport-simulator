@@ -36,6 +36,7 @@ export type AppState = {
   selectedStartStation: number;
   selectedCameraMode: CameraMode;
   paused: boolean;
+  announcements: boolean;
 };
 
 export function createInitialAppState(routeId: string = demoRoute.id): AppState {
@@ -55,6 +56,7 @@ export function createInitialAppState(routeId: string = demoRoute.id): AppState 
     debugWeather: 'auto',
     selectedStartStation: 0,
     selectedCameraMode: 'chase',
-    paused: false
+    paused: false,
+    announcements: true
   };
 }

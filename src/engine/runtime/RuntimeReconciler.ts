@@ -13,6 +13,7 @@ export interface ReconcilerRuntime {
   setTime(time: 'auto' | number): void;
   setTrafficDensity(density: TrafficDensity): void;
   setDebugWeather(weather: DebugWeather): void;
+  setAnnouncementsEnabled(enabled: boolean): void;
   setCameraMode(mode: CameraMode): void;
   setPaused(paused: boolean): void;
   setSuspended(suspended: boolean): void;
@@ -69,6 +70,9 @@ export class RuntimeReconciler {
     }
     if (previous?.presentation.debugWeather !== next.presentation.debugWeather) {
       this.runtime.setDebugWeather(next.presentation.debugWeather);
+    }
+    if (previous?.presentation.announcements !== next.presentation.announcements) {
+      this.runtime.setAnnouncementsEnabled(next.presentation.announcements);
     }
     if (previous?.presentation.cameraMode !== next.presentation.cameraMode) {
       this.runtime.setCameraMode(next.presentation.cameraMode);

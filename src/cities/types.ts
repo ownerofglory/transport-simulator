@@ -1,5 +1,6 @@
 import type { DetailSection } from '../world/scenery/detailSection';
 import * as THREE from 'three';
+import type { AnnouncementProfile } from '../features/announcements/types';
 import type { DemoRoute, RouteFeedManifest } from '../route';
 import type { LandmarkZone } from '../landmarks';
 import type { TransportMode, TransportModeDefinition } from '../domain/transport';
@@ -58,6 +59,9 @@ export type CityDefinition = CityCatalogEntry & {
   // Opt-in public-transport passenger itineraries. The browser always uses the
   // simulator backend; this only declares that its routing graph covers a city.
   passengerTransit?: { network: 'vvs' };
+
+  // Optional spoken stop announcements per mode; modes without one stay silent.
+  announcements?: Partial<Record<TransportMode, AnnouncementProfile>>;
 
   // Fallback data keeps the app usable when generated city files fail to load.
   routeManifestFallback: RouteFeedManifest;

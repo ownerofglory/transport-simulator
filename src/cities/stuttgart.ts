@@ -7,6 +7,7 @@ import type { TransportModeDefinition } from '../domain/transport';
 import { STUTTGART_OLDTIMER_WIRE_HEIGHT_M } from '../domain/heritage';
 import type { CityDefinition, MappedSceneryModel } from './types';
 import { SSB_GT4_DESIGN_ID } from '../vehicles/VehicleDefinition';
+import { stuttgartStadtbahnAnnouncements } from './stuttgartAnnouncements';
 
 const stuttgartTransportModes: TransportModeDefinition[] = [
   {
@@ -110,6 +111,7 @@ export const stuttgartCity: CityDefinition = {
   liveTraffic: { network: 'vvs' },
   passengerTransit: { network: 'vvs' },
   transportModes: stuttgartTransportModes,
+  announcements: { stadtbahn: stuttgartStadtbahnAnnouncements },
   routeManifestFallback: fallbackManifest,
   demoRoutesFallback: routePackages,
   defaultLineByMode: {

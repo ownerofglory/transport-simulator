@@ -42,6 +42,8 @@ export function appReducer(state: AppState, action: AppAction): AppState {
       return { ...state, selectedCameraMode: action.cameraMode };
     case 'pause-changed':
       return { ...state, paused: action.paused };
+    case 'announcements-toggled':
+      return { ...state, announcements: !state.announcements };
     case 'initial-state-loaded':
       return { ...state, ...action.state };
   }

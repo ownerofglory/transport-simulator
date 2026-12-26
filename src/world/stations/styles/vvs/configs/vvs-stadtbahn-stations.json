@@ -184,6 +184,16 @@
         "curved": true
       }
     },
+    "Blick": {
+      "archetype": "surface-side",
+      "platform": {
+        "layout": "side",
+        "lengthM": 40,
+        "widthM": 2.4,
+        "heightM": 0.9,
+        "curved": true
+      }
+    },
     "Borsigstraße": {
       "archetype": "surface-side",
       "platform": {
@@ -576,9 +586,9 @@
     "Dürrlewang": {
       "archetype": "terminus",
       "platform": {
-        "layout": "side",
+        "layout": "island",
         "lengthM": 80,
-        "widthM": 8,
+        "widthM": 5.1,
         "heightM": 0.8,
         "curved": true
       },
@@ -587,6 +597,16 @@
       },
       "furniture": {
         "dfiDisplays": 2
+      }
+    },
+    "Ebitzweg": {
+      "archetype": "surface-island",
+      "platform": {
+        "layout": "island",
+        "lengthM": 40,
+        "widthM": 4.1,
+        "heightM": 0.9,
+        "curved": true
       }
     },
     "Echterdingen Messe West": {
@@ -606,6 +626,16 @@
         "lengthM": 80,
         "widthM": 6.2,
         "heightM": 0.8,
+        "curved": true
+      }
+    },
+    "Elbestraße": {
+      "archetype": "surface-side",
+      "platform": {
+        "layout": "side",
+        "lengthM": 40,
+        "widthM": 2.4,
+        "heightM": 0.9,
         "curved": true
       }
     },
@@ -705,6 +735,16 @@
         "lengthM": 75,
         "widthM": 4.2,
         "spreadLengthM": 116,
+        "heightM": 0.9,
+        "curved": true
+      }
+    },
+    "Eszet": {
+      "archetype": "surface-side",
+      "platform": {
+        "layout": "side",
+        "lengthM": 40,
+        "widthM": 2.4,
         "heightM": 0.9,
         "curved": true
       }
@@ -876,8 +916,18 @@
       "platform": {
         "layout": "island",
         "lengthM": 80,
-        "widthM": 8,
+        "widthM": 6.6,
         "heightM": 0.8,
+        "curved": true
+      }
+    },
+    "Freibergstraße": {
+      "archetype": "surface-side",
+      "platform": {
+        "layout": "side",
+        "lengthM": 40,
+        "widthM": 2.4,
+        "heightM": 0.9,
         "curved": true
       }
     },
@@ -906,6 +956,16 @@
       "environment": {
         "retainingWall": "both",
         "vegetation": "urban"
+      }
+    },
+    "Fürfelder Straße": {
+      "archetype": "surface-side",
+      "platform": {
+        "layout": "side",
+        "lengthM": 80,
+        "widthM": 2.4,
+        "heightM": 0.9,
+        "curved": true
       }
     },
     "Gaisburg": {
@@ -993,6 +1053,16 @@
       },
       "furniture": {
         "dfiDisplays": 3
+      }
+    },
+    "Glockenstraße": {
+      "archetype": "surface-side",
+      "platform": {
+        "layout": "side",
+        "lengthM": 40,
+        "widthM": 2.4,
+        "heightM": 0.9,
+        "curved": true
       }
     },
     "Gnesener Straße": {
@@ -1202,6 +1272,16 @@
         "curved": true
       }
     },
+    "Himmelsleiter": {
+      "archetype": "surface-side",
+      "platform": {
+        "layout": "side",
+        "lengthM": 80,
+        "widthM": 2.4,
+        "heightM": 0.9,
+        "curved": true
+      }
+    },
     "Hofen": {
       "archetype": "surface-side",
       "platform": {
@@ -1294,6 +1374,16 @@
       }
     },
     "Karl-Olga-Krankenhaus": {
+      "archetype": "surface-side",
+      "platform": {
+        "layout": "side",
+        "lengthM": 40,
+        "widthM": 2.4,
+        "heightM": 0.9,
+        "curved": true
+      }
+    },
+    "Kienbachstraße": {
       "archetype": "surface-side",
       "platform": {
         "layout": "side",
@@ -1441,6 +1531,16 @@
         "curved": true
       }
     },
+    "Kraftwerk Münster": {
+      "archetype": "surface-side",
+      "platform": {
+        "layout": "side",
+        "lengthM": 40,
+        "widthM": 2.4,
+        "heightM": 0.9,
+        "curved": true
+      }
+    },
     "Kursaal": {
       "archetype": "surface-side",
       "platform": {
@@ -1471,6 +1571,26 @@
         "curved": true
       }
     },
+    "Lapp Kabel": {
+      "archetype": "surface-side",
+      "platform": {
+        "layout": "side",
+        "lengthM": 80,
+        "widthM": 2.4,
+        "heightM": 0.9,
+        "curved": true
+      }
+    },
+    "Leinf. Unteraichen": {
+      "archetype": "surface-side",
+      "platform": {
+        "layout": "side",
+        "lengthM": 40,
+        "widthM": 2.4,
+        "heightM": 0.9,
+        "curved": true
+      }
+    },
     "Leinfelden Bf": {
       "archetype": "surface-interchange",
       "platform": {
@@ -1489,6 +1609,16 @@
       "environment": {
         "plaza": true,
         "vegetation": "urban"
+      }
+    },
+    "Leinfelden Frank": {
+      "archetype": "surface-side",
+      "platform": {
+        "layout": "side",
+        "lengthM": 40,
+        "widthM": 2.4,
+        "heightM": 0.9,
+        "curved": true
       }
     },
     "Leinfelden Neuer Markt": {
@@ -1840,7 +1970,7 @@
       "platform": {
         "layout": "island",
         "lengthM": 80,
-        "widthM": 8,
+        "widthM": 5.9,
         "heightM": 0.8,
         "curved": true
       },
@@ -1876,12 +2006,42 @@
         "vegetation": "suburban"
       }
     },
+    "Mühlsteg": {
+      "archetype": "surface-side",
+      "platform": {
+        "layout": "side",
+        "lengthM": 40,
+        "widthM": 2.4,
+        "heightM": 0.9,
+        "curved": true
+      }
+    },
+    "Münster Rathaus": {
+      "archetype": "surface-side",
+      "platform": {
+        "layout": "side",
+        "lengthM": 40,
+        "widthM": 2.4,
+        "heightM": 0.9,
+        "curved": true
+      }
+    },
+    "Münster Viadukt": {
+      "archetype": "surface-side",
+      "platform": {
+        "layout": "side",
+        "lengthM": 40,
+        "widthM": 2.4,
+        "heightM": 0.9,
+        "curved": true
+      }
+    },
     "NeckarPark (Stadion)": {
       "archetype": "terminus",
       "platform": {
-        "layout": "mixed",
+        "layout": "island",
         "lengthM": 80,
-        "widthM": 8,
+        "widthM": 10.9,
         "heightM": 0.8,
         "curved": true
       },
@@ -2231,6 +2391,16 @@
         "curved": true
       }
     },
+    "Rosensteinpark": {
+      "archetype": "surface-side",
+      "platform": {
+        "layout": "side",
+        "lengthM": 40,
+        "widthM": 2.4,
+        "heightM": 0.9,
+        "curved": true
+      }
+    },
     "Russische Kirche": {
       "archetype": "surface-island",
       "platform": {
@@ -2276,6 +2446,26 @@
       "platform": {
         "layout": "side",
         "lengthM": 40,
+        "widthM": 2.4,
+        "heightM": 0.9,
+        "curved": true
+      }
+    },
+    "Schlotterbeckstraße": {
+      "archetype": "surface-island",
+      "platform": {
+        "layout": "island",
+        "lengthM": 40,
+        "widthM": 5.0,
+        "heightM": 0.9,
+        "curved": true
+      }
+    },
+    "Schozacher Straße": {
+      "archetype": "surface-side",
+      "platform": {
+        "layout": "side",
+        "lengthM": 80,
         "widthM": 2.4,
         "heightM": 0.9,
         "curved": true
@@ -2371,12 +2561,42 @@
         "curved": true
       }
     },
+    "Suttnerstraße": {
+      "archetype": "surface-side",
+      "platform": {
+        "layout": "side",
+        "lengthM": 80,
+        "widthM": 2.4,
+        "heightM": 0.9,
+        "curved": true
+      }
+    },
+    "Tapachstraße": {
+      "archetype": "surface-side",
+      "platform": {
+        "layout": "side",
+        "lengthM": 80,
+        "widthM": 2.4,
+        "heightM": 0.9,
+        "curved": true
+      }
+    },
     "Uff-Kirchhof": {
       "archetype": "surface-side",
       "platform": {
         "layout": "side",
         "lengthM": 40,
         "widthM": 2.4,
+        "heightM": 0.9,
+        "curved": true
+      }
+    },
+    "Vaihingen Schillerplatz": {
+      "archetype": "surface-island",
+      "platform": {
+        "layout": "island",
+        "lengthM": 80,
+        "widthM": 5.0,
         "heightM": 0.9,
         "curved": true
       }
@@ -2456,6 +2676,16 @@
       "platform": {
         "layout": "side",
         "lengthM": 75,
+        "widthM": 2.4,
+        "heightM": 0.9,
+        "curved": true
+      }
+    },
+    "Zuffenhausen Kelterplatz": {
+      "archetype": "surface-side",
+      "platform": {
+        "layout": "side",
+        "lengthM": 80,
         "widthM": 2.4,
         "heightM": 0.9,
         "curved": true
@@ -2689,13 +2919,12 @@
       }
     },
     "Rosensteinbrücke": {
-      "archetype": "surface-staggered",
+      "archetype": "surface-island",
       "platform": {
-        "layout": "mixed",
+        "layout": "island",
         "lengthM": 40,
-        "widthM": 8,
+        "widthM": 5.1,
         "heightM": 0.8,
-        "staggerM": 22,
         "curved": true
       },
       "architecture": {
