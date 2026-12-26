@@ -578,6 +578,27 @@
         "vegetation": "urban"
       }
     },
+    "Engelboldstraße": {
+      "archetype": "surface-side",
+      "platform": {
+        "layout": "side",
+        "lengthM": 40,
+        "widthM": 2.4,
+        "heightM": 0.9,
+        "curved": true
+      }
+    },
+    "Erwin-Schoettle-Platz": {
+      "archetype": "surface-island",
+      "platform": {
+        "layout": "island",
+        "lengthM": 75,
+        "widthM": 4.2,
+        "spreadLengthM": 116,
+        "heightM": 0.9,
+        "curved": true
+      }
+    },
     "Europaplatz": {
       "archetype": "cutting",
       "platform": {
@@ -610,6 +631,16 @@
       "environment": {
         "retainingWall": "both",
         "vegetation": "suburban"
+      }
+    },
+    "Fauststraße": {
+      "archetype": "surface-side",
+      "platform": {
+        "layout": "side",
+        "lengthM": 40,
+        "widthM": 2.4,
+        "heightM": 0.9,
+        "curved": true
       }
     },
     "Fellbach Lutherkirche": {
@@ -924,9 +955,10 @@
     "Heslach Vogelrain": {
       "archetype": "terminus",
       "platform": {
-        "layout": "mixed",
+        "layout": "island",
         "lengthM": 80,
-        "widthM": 8,
+        "widthM": 8.1,
+        "spreadLengthM": 120,
         "heightM": 0.8,
         "curved": true
       },
@@ -1035,6 +1067,16 @@
       },
       "environment": {
         "vegetation": "suburban"
+      }
+    },
+    "Kaltental": {
+      "archetype": "surface-side",
+      "platform": {
+        "layout": "side",
+        "lengthM": 40,
+        "widthM": 2.4,
+        "heightM": 0.9,
+        "curved": true
       }
     },
     "Killesberg": {
@@ -1218,12 +1260,15 @@
     "Löwentor": {
       "archetype": "surface-staggered",
       "platform": {
-        "layout": "mixed",
+        "layout": "island",
         "lengthM": 80,
-        "widthM": 8,
+        "widthM": 5.3,
         "heightM": 0.8,
         "staggerM": 18,
-        "curved": true
+        "curved": true,
+        "sideLines": [
+          "U12"
+        ]
       },
       "architecture": {
         "family": "split-alignments"
@@ -1862,6 +1907,16 @@
         "curved": true
       }
     },
+    "Vaihingen Viadukt": {
+      "archetype": "surface-side",
+      "platform": {
+        "layout": "side",
+        "lengthM": 40,
+        "widthM": 2.4,
+        "heightM": 0.9,
+        "curved": true
+      }
+    },
     "Vaihinger Straße": {
       "archetype": "cutting",
       "platform": {
@@ -1878,6 +1933,16 @@
         "layout": "side",
         "lengthM": 80,
         "widthM": 3,
+        "heightM": 0.9,
+        "curved": true
+      }
+    },
+    "Waldeck": {
+      "archetype": "surface-side",
+      "platform": {
+        "layout": "side",
+        "lengthM": 40,
+        "widthM": 2.4,
         "heightM": 0.9,
         "curved": true
       }

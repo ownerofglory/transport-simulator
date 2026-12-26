@@ -174,7 +174,7 @@ def coordinates(p, ramp, upright=False):
     offset = track_offset(along)
     side, distance = math.copysign(1, lateral), abs(lateral)
     inner, target = max(half - RIGID, .05), max(offset - RIGID, .05)
-    if not (upright and distance < .45):  # Masts between the tracks keep their thickness.
+    if not (upright and distance < .45):  # Posts between the tracks keep their thickness.
         distance = distance - half + offset if distance >= inner else distance * target / inner
     height = p.z - at(columns['rail'], y)
     if ramp:
@@ -258,7 +258,7 @@ def export(asset, start, end, ramp, surroundings):
         if not any(near):
             evaluated.to_mesh_clear()
             continue
-        upright = obj.name.startswith(('Overhead line masts', 'Mast foundations'))
+        upright = obj.name.startswith(('Overhead line masts', 'Mast foundations', 'Platform lamp posts'))
         positions = [coordinates(p, ramp, upright) if inside or is_street else None for p, inside in zip(points, near)]
         for face in mesh.polygons:
             if face.index // fold % keep:

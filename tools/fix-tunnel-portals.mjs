@@ -41,7 +41,7 @@ for (const [name, layout] of Object.entries(layouts)) {
   }
   const mouthM = layout.ramp?.mouthM ?? layout.tunnelEndM ?? cuttingMouth(layout);
   for (const route of feed.routes) {
-    const index = route.stations.findIndex(stop => stop.name === name);
+    const index = route.stations.findIndex(stop => stop.name === (layout.stop ?? name));
     if (index < 0 || !layout.lines.includes(route.line)) continue;
     const { distanceM } = route.stations[index];
     const previous = route.stations[index - 1]?.name;
@@ -101,8 +101,8 @@ function isOpenCutting({ cutting, hall }) {
   return cutting && cutting.startM === hall.startM && cutting.endM === hall.endM;
 }
 
-function lowerOpenCutting(route, name, { depth, lines, north, south }) {
-  const index = route.stations.findIndex(stop => stop.name === name);
+function lowerOpenCutting(route, name, { depth, lines, north, south, stop: stopName = name }) {
+  const index = route.stations.findIndex(stop => stop.name === stopName);
   if (index < 0 || !lines.includes(route.line)) return;
   const { distanceM } = route.stations[index];
   const direction = north.includes(route.stations[index + 1]?.name) || south.includes(route.stations[index - 1]?.name) ? 1 : -1;

@@ -96,7 +96,8 @@ describe.each(surfaceStationNames)('%s surface stop', name => {
           }
         }
       }
-      const island = surfaceStationTrackX(name, 1, 0) < -2.2;
+      // Trains to Vaihingen use the side platform at Vogelrain. The island there serves the other track and a siding.
+      const island = surfaceStationTrackX(name, 1, 0) < -2.2 && !(name === 'Heslach Vogelrain' && wanted === -1);
       const lane = spread.laneOffsetAt(distanceM, -2.1);
       const deck = new THREE.Raycaster(
         new THREE.Vector3(lane + (island ? 1.7 : -1.7), 1.8, distanceM + 1.3), new THREE.Vector3(0, -1, 0)
@@ -165,7 +166,7 @@ describe('open cuttings', () => {
 describe('tunnel mouths beside the surface stops', () => {
   const cases: [SurfaceStation, number, number][] = [['Olgaeck', 232, 7], ['Bopser', -31, 4.55], ['Silberwald', -42, 6.1],
     ['Fasanenhof', -51.4, 6.1], ['Echterdingen Messe West', -138, 5.2],
-    ['Bottroper Straße', -37.7, 7], ['Budapester Platz', 130.5, 1.8]];
+    ['Bottroper Straße', -37.7, 7], ['Budapester Platz', 130.5, 1.8], ['Löwentor U13', 147, 6.3]];
 
   it.each(cases)('%s opens at the surveyed mouth on every route', (name, mouthM, depthM) => {
     for (const route of serving(name)) {
