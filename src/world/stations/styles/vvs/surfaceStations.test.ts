@@ -42,7 +42,7 @@ function conformed(model: THREE.Group, route: (typeof routes)[number], name: Sur
 afterEach(() => new Promise<void>(resolve => setTimeout(resolve)));
 
 const BUFFERS_M: Partial<Record<SurfaceStation, number>> = {
-  'Flughafen/Messe': -22, 'Neckargröningen Remseck': -34, 'Mühlhausen (Stgt.) U14': -16, Gerlingen: -16, 'Giebel U16': -22, Neugereut: -34
+  'Flughafen/Messe': -22, 'Neckargröningen Remseck': -34, 'Mühlhausen (Stgt.) U14': -16, Gerlingen: -16, 'Giebel U16': -22, Neugereut: -34, Plieningen: -22
 };
 
 describe.each(surfaceStationNames)('%s surface stop', name => {
@@ -142,7 +142,11 @@ describe('Mühlhausen', () => {
 describe('terminus surroundings', () => {
   it('keeps mapped buildings off both track pairs, whichever line is ridden', () => {
     for (const name of ['Möhringen Bf', 'Möhringen Bf U3'] as const) {
-      expect(terminusAxes(serving(name)[0], 'vvs-stadtbahn'), name).toHaveLength(serving(name)[0].stations.some(stop => stop.name === 'Vaihingen Bf') ? 12 : 6);
+      const route = serving(name)[0];
+      // Two track pairs at Möhringen and Vaihingen, one at Plieningen, with three axes each.
+      const pairs = 2 + (['Vaihingen Bf', 'Plieningen'] as const).reduce((sum, end) =>
+        sum + (route.stations.some(stop => stop.name === end) ? { 'Vaihingen Bf': 2, Plieningen: 1 }[end] : 0), 0);
+      expect(terminusAxes(route, 'vvs-stadtbahn'), name).toHaveLength(pairs * 3);
     }
   });
 });

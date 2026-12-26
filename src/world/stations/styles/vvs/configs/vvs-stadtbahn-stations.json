@@ -1281,6 +1281,16 @@
         "curved": true
       }
     },
+    "Landhaus": {
+      "archetype": "surface-side",
+      "platform": {
+        "layout": "side",
+        "lengthM": 40,
+        "widthM": 2.4,
+        "heightM": 0.9,
+        "curved": true
+      }
+    },
     "Leinfelden Bf": {
       "archetype": "surface-interchange",
       "platform": {
@@ -1951,6 +1961,16 @@
         "curved": true
       }
     },
+    "Plieninger Straße": {
+      "archetype": "surface-side",
+      "platform": {
+        "layout": "side",
+        "lengthM": 40,
+        "widthM": 2.4,
+        "heightM": 0.9,
+        "curved": true
+      }
+    },
     "Riethmüllerhaus": {
       "archetype": "surface-island",
       "platform": {
@@ -1966,6 +1986,26 @@
       "platform": {
         "layout": "side",
         "lengthM": 75,
+        "widthM": 2.4,
+        "heightM": 0.9,
+        "curved": true
+      }
+    },
+    "Salzäcker": {
+      "archetype": "surface-side",
+      "platform": {
+        "layout": "side",
+        "lengthM": 40,
+        "widthM": 2.4,
+        "heightM": 0.9,
+        "curved": true
+      }
+    },
+    "Sigmaringer Straße": {
+      "archetype": "surface-side",
+      "platform": {
+        "layout": "side",
+        "lengthM": 40,
         "widthM": 2.4,
         "heightM": 0.9,
         "curved": true
@@ -2150,9 +2190,10 @@
     "Plieningen": {
       "archetype": "terminus",
       "platform": {
-        "layout": "side",
+        "layout": "island",
         "lengthM": 80,
-        "widthM": 8,
+        "widthM": 4.8,
+        "spreadLengthM": 110,
         "heightM": 0.8,
         "curved": true
       },
