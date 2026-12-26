@@ -75,8 +75,10 @@ describe.each(surfaceStationNames)('%s surface stop', name => {
       const centerM = surfaceStationCenterM(name, distanceM);
       const spread = new TrackSpreadProfile(islandSpreadZones(route.stations, 'stadtbahn', 2.1, 'vvs-stadtbahn'));
       const parts = conformed(await readModel(SURFACE_STATIONS[name].asset), route, name, centerM, wanted);
+      // The airport tracks end at buffers, just behind the stopped train.
+      const startM = name === 'Flughafen/Messe' ? -22 : hall.startM + 2;
       for (const lane of [-2.1, 2.1]) {
-        for (let along = hall.startM + 2; along <= hall.endM - 2; along += 4) {
+        for (let along = startM; along <= hall.endM - 2; along += 4) {
           const z = centerM + wanted * along;
           const x = spread.laneOffsetAt(distanceM + z - centerM, lane);
           expect(x * wanted).toBeCloseTo(surfaceStationTrackX(name, lane < 0 ? 1 : -1, along) * (lane < 0 ? 1 : 1) * wanted, 4);
@@ -142,7 +144,8 @@ describe('open cuttings', () => {
 });
 
 describe('tunnel mouths beside the surface stops', () => {
-  const cases: [SurfaceStation, number, number][] = [['Olgaeck', 232, 7], ['Bopser', -31, 4.55], ['Silberwald', -42, 6.1]];
+  const cases: [SurfaceStation, number, number][] = [['Olgaeck', 232, 7], ['Bopser', -31, 4.55], ['Silberwald', -42, 6.1],
+    ['Fasanenhof', -51.4, 6.1], ['Echterdingen Messe West', -138, 5.2]];
 
   it.each(cases)('%s opens at the surveyed mouth on every route', (name, mouthM, depthM) => {
     for (const route of serving(name)) {
@@ -161,6 +164,19 @@ describe('tunnel mouths beside the surface stops', () => {
       const scale = route.routeLengthM / lengths.at(-1)!;
       const nearest = lengths.map((d, i) => [Math.abs(d * scale - at(mouthM)), i]).sort((a, b) => a[0] - b[0])[0][1];
       expect(route.surfaceHeightsM![nearest] - route.controlPoints[nearest][1], route.id).toBeCloseTo(depthM, 0);
+    }
+  });
+
+  it('runs in one tunnel from Messe West to the airport, and reaches it below street level', () => {
+    for (const route of serving('Flughafen/Messe')) {
+      const airport = stopOf(route, 'Flughafen/Messe').distanceM;
+      const messe = stopOf(route, 'Echterdingen Messe West').distanceM;
+      const end = airport < messe ? 0 : route.controlPoints.length - 1;
+      expect(route.surfaceHeightsM![end] - route.controlPoints[end][1], route.id).toBeCloseTo(7.8, 1);
+      const [from, to] = [Math.min(airport, messe), Math.max(airport, messe)];
+      const covering = route.tunnelRanges!.filter(range => range.startM < to && range.endM > from);
+      expect(covering, route.id).toHaveLength(1);
+      expect(Math.abs((airport < messe ? covering[0].endM : covering[0].startM) - airport)).toBeGreaterThan(530);
     }
   });
 

@@ -448,12 +448,22 @@
         "dfiDisplays": 2
       }
     },
+    "Echterdingen Messe West": {
+      "archetype": "surface-side",
+      "platform": {
+        "layout": "side",
+        "lengthM": 80,
+        "widthM": 3.7,
+        "heightM": 0.9,
+        "curved": true
+      }
+    },
     "Echterdingen Stadionstr.": {
       "archetype": "surface-island",
       "platform": {
         "layout": "island",
         "lengthM": 80,
-        "widthM": 8,
+        "widthM": 6.2,
         "heightM": 0.8,
         "curved": true
       }
@@ -622,7 +632,7 @@
       "platform": {
         "layout": "island",
         "lengthM": 120,
-        "widthM": 8,
+        "widthM": 10.5, "spreadLengthM": 124,
         "heightM": 0.8,
         "curved": true
       },
@@ -1400,7 +1410,7 @@
       "platform": {
         "layout": "island",
         "lengthM": 80,
-        "widthM": 8,
+        "widthM": 4.0,
         "heightM": 0.8,
         "curved": true
       }
@@ -1724,6 +1734,16 @@
         "layout": "side",
         "lengthM": 80,
         "widthM": 3,
+        "heightM": 0.9,
+        "curved": true
+      }
+    },
+    "Rohrer Weg": {
+      "archetype": "surface-side",
+      "platform": {
+        "layout": "side",
+        "lengthM": 80,
+        "widthM": 2.4,
         "heightM": 0.9,
         "curved": true
       }
@@ -2180,7 +2200,7 @@
       "platform": {
         "layout": "island",
         "lengthM": 80,
-        "widthM": 8,
+        "widthM": 5.2,
         "heightM": 0.8,
         "curved": true,
         "surfaceFinish": "block-paving"
