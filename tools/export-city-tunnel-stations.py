@@ -15,6 +15,7 @@ STATIONS = {
     'Österreichischer Platz · Stadtbahn': ('oesterreichischer-platz', -65, 65),
     'Marienplatz · Stadtbahn': ('marienplatz', -65, 65),
     'Neckartor · Stadtbahn': ('neckartor', -57, 91),
+    'Stadtbibliothek · Stadtbahn': ('stadtbibliothek', -72, 72),
 }
 asset, start, end = STATIONS[source.name]
 is_rathaus = asset == 'rathaus'
@@ -22,12 +23,15 @@ is_rathaus = asset == 'rathaus'
 RAILS = ('Flanged rail web', 'Polished rail head', 'Wooden sleepers', 'Baseplates',
          'Grey granite grains', 'Oxidised rail webs', 'Polished rail heads', 'Track sleepers',
          'Rail fastenings', 'Ballast surface aggregate', 'Track formation',
-         'Rail web', 'Weathered sleepers', 'Angular aggregate stones')
-DETAIL = ('Grey granite grains', 'Ballast surface aggregate', 'Angular aggregate stones')
+         'Rail web', 'Weathered sleepers', 'Angular aggregate stones',
+         'Granite ballast beds', 'Individual ballast aggregate')
+DETAIL = ('Grey granite grains', 'Ballast surface aggregate', 'Angular aggregate stones', 'Individual ballast aggregate')
 
 
 def authored_center(y):
     # Reverse the baked curve before attaching the scene to a route.
+    if asset == 'stadtbibliothek':
+        return math.copysign(.0053 * max(0, abs(y) - 38) ** 2, y)
     if asset == 'neckartor':
         u = max(-58, min(67, y + 11))
         return .00262 * u * u + .035 * u + (y + 11 - u) * (.00524 * u + .035)
@@ -47,7 +51,7 @@ def authored_center(y):
 
 def track_centers(y):
     if not is_rathaus:
-        half_gap = 2 if asset == 'boersenplatz' else 2.1
+        half_gap = {'boersenplatz': 2, 'stadtbibliothek': 2.08}.get(asset, 2.1)
         return (-half_gap, half_gap)
     if y < -60:
         offsets = (-12.5, -4.7, 1.9)
@@ -105,7 +109,9 @@ for obj in source.objects:
     # Marienplatz's illustrative plaza shares space with the app's georeferenced surface and Zacke.
     if asset == 'marienplatz' and any(c.name.startswith('08') for c in obj.users_collection):
         continue
-    if obj.name.startswith(('Tunnel depth backdrop', 'Shadow at end of modelled bore', 'Distant tunnel shadows')):
+    if asset == 'stadtbibliothek' and any(c.name.startswith('08') for c in obj.users_collection):
+        continue
+    if obj.name.startswith(('Dark termination beyond displayed section', 'Tunnel depth backdrop', 'Shadow at end of modelled bore', 'Distant tunnel shadows')):
         continue
     rails = obj.name.startswith(RAILS) or ' · ballast bed' in obj.name or ' · Ballast' in obj.name
     evaluated = obj.evaluated_get(depsgraph)
@@ -153,7 +159,8 @@ for (section, material), (vertices, faces, smooth, _) in batches.items():
     for socket in [bsdf.inputs['Base Color'], bsdf.inputs['Normal']]:
         for link in list(socket.links):
             links.remove(link)
-    if any(term in material.name.lower() for term in ('glazing', 'lift safety glass')):
+    name = material.name.lower()
+    if any(term in name for term in ('glazing', 'lift safety glass', 'clear glazed')) and 'frosted' not in name:
         bsdf.inputs['Transmission Weight'].default_value = 0
         bsdf.inputs['Alpha'].default_value = .24
     mesh = bpy.data.meshes.new(section + ' · ' + material.name)
