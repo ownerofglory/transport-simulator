@@ -609,6 +609,16 @@
         "curved": true
       }
     },
+    "Elbestraße": {
+      "archetype": "surface-side",
+      "platform": {
+        "layout": "side",
+        "lengthM": 40,
+        "widthM": 2.4,
+        "heightM": 0.9,
+        "curved": true
+      }
+    },
     "Eltinger Straße": {
       "archetype": "surface-side",
       "platform": {
@@ -878,6 +888,16 @@
         "lengthM": 80,
         "widthM": 6.6,
         "heightM": 0.8,
+        "curved": true
+      }
+    },
+    "Freibergstraße": {
+      "archetype": "surface-side",
+      "platform": {
+        "layout": "side",
+        "lengthM": 40,
+        "widthM": 2.4,
+        "heightM": 0.9,
         "curved": true
       }
     },
@@ -1461,6 +1481,16 @@
         "curved": true
       }
     },
+    "Kraftwerk Münster": {
+      "archetype": "surface-side",
+      "platform": {
+        "layout": "side",
+        "lengthM": 40,
+        "widthM": 2.4,
+        "heightM": 0.9,
+        "curved": true
+      }
+    },
     "Kursaal": {
       "archetype": "surface-side",
       "platform": {
@@ -1894,6 +1924,36 @@
       },
       "environment": {
         "vegetation": "suburban"
+      }
+    },
+    "Mühlsteg": {
+      "archetype": "surface-side",
+      "platform": {
+        "layout": "side",
+        "lengthM": 40,
+        "widthM": 2.4,
+        "heightM": 0.9,
+        "curved": true
+      }
+    },
+    "Münster Rathaus": {
+      "archetype": "surface-side",
+      "platform": {
+        "layout": "side",
+        "lengthM": 40,
+        "widthM": 2.4,
+        "heightM": 0.9,
+        "curved": true
+      }
+    },
+    "Münster Viadukt": {
+      "archetype": "surface-side",
+      "platform": {
+        "layout": "side",
+        "lengthM": 40,
+        "widthM": 2.4,
+        "heightM": 0.9,
+        "curved": true
       }
     },
     "NeckarPark (Stadion)": {
@@ -2431,6 +2491,16 @@
         "curved": true
       }
     },
+    "Vaihingen Schillerplatz": {
+      "archetype": "surface-island",
+      "platform": {
+        "layout": "island",
+        "lengthM": 80,
+        "widthM": 5.0,
+        "heightM": 0.9,
+        "curved": true
+      }
+    },
     "Vaihingen Viadukt": {
       "archetype": "surface-side",
       "platform": {
@@ -2749,13 +2819,12 @@
       }
     },
     "Rosensteinbrücke": {
-      "archetype": "surface-staggered",
+      "archetype": "surface-island",
       "platform": {
-        "layout": "mixed",
+        "layout": "island",
         "lengthM": 40,
-        "widthM": 8,
+        "widthM": 5.1,
         "heightM": 0.8,
-        "staggerM": 22,
         "curved": true
       },
       "architecture": {

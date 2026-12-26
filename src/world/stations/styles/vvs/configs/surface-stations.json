@@ -3999,5 +3999,190 @@
       "stepM": 10,
       "leftM": [1.08, 0.96, 0.93, 0.95, 0.99, 1.02, 1.04, 1.03, 0.99, 0.92, 0.86, 0.81, 1.12, 2.55, 5.64]
     }
+  },
+  "Elbestraße": {
+    "asset": "elbestrasse",
+    "center": {
+      "lat": 48.82554061,
+      "lon": 9.21283447
+    },
+    "headingRad": -1.126798,
+    "lines": ["U14"],
+    "south": ["Wagrainäcker"],
+    "north": ["Freibergstraße"],
+    "hall": {
+      "startM": -24,
+      "endM": 22.5
+    },
+    "lateral": {
+      "startM": -40,
+      "stepM": 10,
+      "leftM": [-1.44, -1.53, -1.62, -1.72, -1.8, -1.83, -1.82, -1.86, -2.01]
+    }
+  },
+  "Freibergstraße": {
+    "asset": "freibergstrasse",
+    "center": {
+      "lat": 48.82428692,
+      "lon": 9.22196045
+    },
+    "headingRad": -2.206871,
+    "lines": ["U14"],
+    "south": ["Elbestraße"],
+    "north": ["Münster Rathaus"],
+    "hall": {
+      "startM": -20.5,
+      "endM": 29.5
+    },
+    "lateral": {
+      "startM": -40,
+      "stepM": 10,
+      "leftM": [-0.01, 0.1, 0.2, 0.3, 0.35, 0.32, 0.25, 0.17, 0.07]
+    }
+  },
+  "Münster Rathaus": {
+    "asset": "muenster-rathaus",
+    "center": {
+      "lat": 48.82105857,
+      "lon": 9.22662385
+    },
+    "headingRad": -2.752883,
+    "lines": ["U14"],
+    "south": ["Freibergstraße"],
+    "north": ["Münster Viadukt"],
+    "hall": {
+      "startM": -29,
+      "endM": 23
+    },
+    "lateral": {
+      "startM": -40,
+      "stepM": 10,
+      "leftM": [-2.13, -0.98, -0.23, 0.08, 0.1, -0.19, -0.74, -1.47, -2.39]
+    }
+  },
+  "Münster Viadukt": {
+    "asset": "muenster-viadukt",
+    "center": {
+      "lat": 48.81659796,
+      "lon": 9.22223278
+    },
+    "headingRad": 2.076528,
+    "lines": ["U14"],
+    "south": ["Münster Rathaus"],
+    "north": ["Kraftwerk Münster"],
+    "hall": {
+      "startM": -20.5,
+      "endM": 30.5
+    },
+    "lateral": {
+      "startM": -40,
+      "stepM": 10,
+      "leftM": [-1.42, -0.45, 0.35, 0.92, 1.28, 1.38, 1.34, 1.22, 1.03, 0.81]
+    },
+    "mouthM": 104,
+    "depth": [
+      [90, 0],
+      [104, 0]
+    ]
+  },
+  "Kraftwerk Münster": {
+    "asset": "kraftwerk-muenster",
+    "center": {
+      "lat": 48.81391841,
+      "lon": 9.21744856
+    },
+    "headingRad": 2.821485,
+    "lines": ["U14"],
+    "south": ["Münster Viadukt"],
+    "north": ["Mühlsteg"],
+    "hall": {
+      "startM": -32,
+      "endM": 21.5
+    },
+    "lateral": {
+      "startM": -50,
+      "stepM": 10,
+      "leftM": [0.5, 0.27, 0.28, 0.34, 0.4, 0.46, 0.53, 0.62, 0.74, 0.85]
+    }
+  },
+  "Mühlsteg": {
+    "asset": "muehlsteg",
+    "center": {
+      "lat": 48.80968194,
+      "lon": 9.21563986
+    },
+    "headingRad": 2.463118,
+    "lines": ["U14"],
+    "south": ["Kraftwerk Münster"],
+    "north": ["Rosensteinbrücke"],
+    "hall": {
+      "startM": -30.5,
+      "endM": 30
+    },
+    "lateral": {
+      "startM": -50,
+      "stepM": 10,
+      "leftM": [0.55, 0.62, 0.6, 0.57, 0.54, 0.51, 0.47, 0.39, 0.29, 0.14]
+    }
+  },
+  "Rosensteinbrücke": {
+    "asset": "rosensteinbruecke-u14",
+    "center": {
+      "lat": 48.80595855,
+      "lon": 9.2110973
+    },
+    "headingRad": 2.394062,
+    "lines": ["U14"],
+    "south": ["Mühlsteg"],
+    "north": ["Wilhelma"],
+    "hall": {
+      "startM": -30,
+      "endM": 30.5
+    },
+    "lateral": {
+      "startM": -40,
+      "stepM": 10,
+      "leftM": [0.05, 0.07, 0.13, 0.3, 0.46, 0.47, 0.38, 0.15, -0.22, -0.63]
+    }
+  },
+  "Wilhelma": {
+    "asset": "wilhelma",
+    "center": {
+      "lat": 48.80400334,
+      "lon": 9.20829156
+    },
+    "headingRad": 2.399463,
+    "lines": ["U13", "U14", "U16"],
+    "south": ["Rosensteinbrücke"],
+    "north": ["Mineralbäder", "Mercedesstraße"],
+    "hall": {
+      "startM": -37,
+      "endM": 26
+    },
+    "lateral": {
+      "startM": -50,
+      "stepM": 10,
+      "leftM": [1.28, 0.64, 0.38, 0.38, 0.39, 0.37, 0.34, 0.32, 0.33, 0.39]
+    }
+  },
+  "Vaihingen Schillerplatz": {
+    "asset": "vaihingen-schillerplatz",
+    "center": {
+      "lat": 48.73015178,
+      "lon": 9.11298264
+    },
+    "headingRad": -0.702812,
+    "lines": ["U1", "U14"],
+    "south": ["Vaihingen Bf"],
+    "north": ["Fauststraße"],
+    "hall": {
+      "startM": -28,
+      "endM": 18.5
+    },
+    "lateral": {
+      "startM": -40,
+      "stepM": 10,
+      "leftM": [-0.01, 0.88, 0.92, 0.64, 0.31, -0.0, -0.16, 0.13]
+    }
   }
 }
