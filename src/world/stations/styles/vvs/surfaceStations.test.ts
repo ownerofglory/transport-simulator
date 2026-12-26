@@ -42,7 +42,7 @@ function conformed(model: THREE.Group, route: (typeof routes)[number], name: Sur
 afterEach(() => new Promise<void>(resolve => setTimeout(resolve)));
 
 const BUFFERS_M: Partial<Record<SurfaceStation, number>> = {
-  'Flughafen/Messe': -22, 'Neckargröningen Remseck': -34, 'Mühlhausen (Stgt.) U14': -16
+  'Flughafen/Messe': -22, 'Neckargröningen Remseck': -34, 'Mühlhausen (Stgt.) U14': -16, Gerlingen: -16, 'Giebel U16': -22, Neugereut: -34, Plieningen: -22, Hölderlinplatz: -22
 };
 
 describe.each(surfaceStationNames)('%s surface stop', name => {
@@ -142,7 +142,11 @@ describe('Mühlhausen', () => {
 describe('terminus surroundings', () => {
   it('keeps mapped buildings off both track pairs, whichever line is ridden', () => {
     for (const name of ['Möhringen Bf', 'Möhringen Bf U3'] as const) {
-      expect(terminusAxes(serving(name)[0], 'vvs-stadtbahn'), name).toHaveLength(serving(name)[0].stations.some(stop => stop.name === 'Vaihingen Bf') ? 12 : 6);
+      const route = serving(name)[0];
+      // Two track pairs at Möhringen and Vaihingen, one at Plieningen, with three axes each.
+      const pairs = 2 + (['Vaihingen Bf', 'Plieningen'] as const).reduce((sum, end) =>
+        sum + (route.stations.some(stop => stop.name === end) ? { 'Vaihingen Bf': 2, Plieningen: 1 }[end] : 0), 0);
+      expect(terminusAxes(route, 'vvs-stadtbahn'), name).toHaveLength(pairs * 3);
     }
   });
 });
@@ -166,7 +170,9 @@ describe('open cuttings', () => {
 describe('tunnel mouths beside the surface stops', () => {
   const cases: [SurfaceStation, number, number][] = [['Olgaeck', 232, 7], ['Bopser', -31, 4.55], ['Silberwald', -42, 6.1],
     ['Fasanenhof', -51.4, 6.1], ['Echterdingen Messe West', -138, 5.2],
-    ['Bottroper Straße', -37.7, 7], ['Budapester Platz', 130.5, 1.8], ['Löwentor U13', 147, 6.3]];
+    ['Bottroper Straße', -37.7, 7], ['Budapester Platz', 130.5, 1.8], ['Löwentor U13', 147, 6.3],
+    ['Föhrich', 66, 2.5], ['Rastatter Straße', 81, 5.5], ['Gerlingen Siedlung', -108, 5.6], ['Gerlingen', 43, 6.8], ['Landauer Straße', -174, 0],
+    ['Stöckach', 129.5, 5.5], ['Hauptfriedhof', -59, 3.9], ['Steinhaldenfeld', 16.6, 8.1]];
 
   it.each(cases)('%s opens at the surveyed mouth on every route', (name, mouthM, depthM) => {
     for (const route of serving(name)) {

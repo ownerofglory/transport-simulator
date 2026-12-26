@@ -46,7 +46,7 @@
     "Bad Cannstatt Wilhelmsplatz": {
       "archetype": "surface-interchange",
       "platform": {
-        "layout": "mixed",
+        "layout": "side",
         "lengthM": 80,
         "widthM": 8,
         "heightM": 0.8,
@@ -94,6 +94,26 @@
         "vegetation": "urban"
       }
     },
+    "Bergheimer Hof": {
+      "archetype": "surface-side",
+      "platform": {
+        "layout": "side",
+        "lengthM": 75,
+        "widthM": 2.4,
+        "heightM": 0.9,
+        "curved": true
+      }
+    },
+    "Berliner Platz (Hohe Straße)": {
+      "archetype": "surface-side",
+      "platform": {
+        "layout": "side",
+        "lengthM": 40,
+        "widthM": 2.4,
+        "heightM": 0.9,
+        "curved": true
+      }
+    },
     "Berliner Platz (Liederhalle)": {
       "archetype": "surface-staggered",
       "platform": {
@@ -119,6 +139,16 @@
       "platform": {
         "layout": "side",
         "lengthM": 80,
+        "widthM": 2.4,
+        "heightM": 0.9,
+        "curved": true
+      }
+    },
+    "Brendle (Großmarkt)": {
+      "archetype": "surface-side",
+      "platform": {
+        "layout": "side",
+        "lengthM": 40,
         "widthM": 2.4,
         "heightM": 0.9,
         "curved": true
@@ -385,6 +415,16 @@
         ],
         "platformNumber": "2",
         "nameBandRepeatM": 28
+      }
+    },
+    "Daimlerplatz": {
+      "archetype": "surface-side",
+      "platform": {
+        "layout": "side",
+        "lengthM": 38,
+        "widthM": 2.4,
+        "heightM": 0.9,
+        "curved": true
       }
     },
     "Degerloch": {
@@ -758,12 +798,22 @@
         "vegetation": "urban"
       }
     },
+    "Gaisburg": {
+      "archetype": "surface-side",
+      "platform": {
+        "layout": "side",
+        "lengthM": 40,
+        "widthM": 2.4,
+        "heightM": 0.9,
+        "curved": true
+      }
+    },
     "Gerlingen": {
       "archetype": "terminus",
       "platform": {
         "layout": "island",
         "lengthM": 80,
-        "widthM": 8,
+        "widthM": 7.6,
         "heightM": 0.8,
         "curved": true
       },
@@ -777,6 +827,16 @@
       "environment": {
         "plaza": true,
         "vegetation": "urban"
+      }
+    },
+    "Gerlingen Breitwiesen": {
+      "archetype": "surface-side",
+      "platform": {
+        "layout": "side",
+        "lengthM": 75,
+        "widthM": 2.4,
+        "heightM": 0.9,
+        "curved": true
       }
     },
     "Gerlingen Siedlung": {
@@ -809,17 +869,30 @@
     "Giebel": {
       "archetype": "terminus",
       "platform": {
-        "layout": "mixed",
+        "layout": "island",
         "lengthM": 80,
-        "widthM": 8,
+        "widthM": 3.6,
         "heightM": 0.8,
-        "curved": true
+        "curved": true,
+        "sideLines": [
+          "U6"
+        ]
       },
       "architecture": {
         "family": "three-track-peak-terminus"
       },
       "furniture": {
         "dfiDisplays": 3
+      }
+    },
+    "Gnesener Straße": {
+      "archetype": "surface-island",
+      "platform": {
+        "layout": "island",
+        "lengthM": 60,
+        "widthM": 5.0,
+        "heightM": 0.9,
+        "curved": true
       }
     },
     "Hallschlag": {
@@ -905,9 +978,10 @@
     "Hauptfriedhof": {
       "archetype": "cutting",
       "platform": {
-        "layout": "side",
-        "lengthM": 80,
-        "widthM": 8,
+        "layout": "island",
+        "lengthM": 75,
+        "widthM": 6.7,
+        "spreadLengthM": 142,
         "heightM": 0.8,
         "curved": true
       },
@@ -1021,9 +1095,9 @@
     "Hölderlinplatz": {
       "archetype": "terminus",
       "platform": {
-        "layout": "side",
+        "layout": "island",
         "lengthM": 40,
-        "widthM": 8,
+        "widthM": 5.3,
         "heightM": 0.8,
         "curved": true
       },
@@ -1036,6 +1110,16 @@
       "environment": {
         "roadCrossing": true,
         "vegetation": "urban"
+      }
+    },
+    "Im Degen": {
+      "archetype": "surface-side",
+      "platform": {
+        "layout": "side",
+        "lengthM": 40,
+        "widthM": 2.4,
+        "heightM": 0.9,
+        "curved": true
       }
     },
     "Inselstraße": {
@@ -1070,6 +1154,16 @@
       }
     },
     "Kaltental": {
+      "archetype": "surface-side",
+      "platform": {
+        "layout": "side",
+        "lengthM": 40,
+        "widthM": 2.4,
+        "heightM": 0.9,
+        "curved": true
+      }
+    },
+    "Karl-Olga-Krankenhaus": {
       "archetype": "surface-side",
       "platform": {
         "layout": "side",
@@ -1214,6 +1308,36 @@
         "lengthM": 80,
         "widthM": 8,
         "heightM": 0.8,
+        "curved": true
+      }
+    },
+    "Kursaal": {
+      "archetype": "surface-side",
+      "platform": {
+        "layout": "side",
+        "lengthM": 38,
+        "widthM": 2.4,
+        "heightM": 0.9,
+        "curved": true
+      }
+    },
+    "Landauer Straße": {
+      "archetype": "surface-side",
+      "platform": {
+        "layout": "side",
+        "lengthM": 75,
+        "widthM": 2.4,
+        "heightM": 0.9,
+        "curved": true
+      }
+    },
+    "Landhaus": {
+      "archetype": "surface-side",
+      "platform": {
+        "layout": "side",
+        "lengthM": 40,
+        "widthM": 2.4,
+        "heightM": 0.9,
         "curved": true
       }
     },
@@ -1479,6 +1603,16 @@
         "vegetation": "urban"
       }
     },
+    "Metzstraße": {
+      "archetype": "surface-side",
+      "platform": {
+        "layout": "side",
+        "lengthM": 75,
+        "widthM": 2.4,
+        "heightM": 0.9,
+        "curved": true
+      }
+    },
     "Milchhof": {
       "archetype": "surface-island",
       "platform": {
@@ -1492,9 +1626,9 @@
     "Mineralbäder": {
       "archetype": "surface-interchange",
       "platform": {
-        "layout": "mixed",
+        "layout": "island",
         "lengthM": 80,
-        "widthM": 8,
+        "widthM": 10.2,
         "heightM": 0.8,
         "curved": true
       },
@@ -1743,9 +1877,9 @@
     "Neugereut": {
       "archetype": "terminus",
       "platform": {
-        "layout": "mixed",
-        "lengthM": 80,
-        "widthM": 8,
+        "layout": "island",
+        "lengthM": 75,
+        "widthM": 6.2,
         "heightM": 0.8,
         "curved": true
       },
@@ -1830,12 +1964,42 @@
         "vegetation": "urban"
       }
     },
+    "Obere Ziegelei": {
+      "archetype": "surface-side",
+      "platform": {
+        "layout": "side",
+        "lengthM": 38,
+        "widthM": 2.4,
+        "heightM": 0.9,
+        "curved": true
+      }
+    },
     "Olgaeck": {
       "archetype": "surface-side",
       "platform": {
         "layout": "side",
         "lengthM": 80,
         "widthM": 2.6,
+        "heightM": 0.9,
+        "curved": true
+      }
+    },
+    "Ostendplatz": {
+      "archetype": "surface-island",
+      "platform": {
+        "layout": "island",
+        "lengthM": 80,
+        "widthM": 7.3,
+        "heightM": 0.9,
+        "curved": true
+      }
+    },
+    "Ostheim Leo-Vetter-Bad": {
+      "archetype": "surface-side",
+      "platform": {
+        "layout": "side",
+        "lengthM": 40,
+        "widthM": 2.4,
         "heightM": 0.9,
         "curved": true
       }
@@ -1867,12 +2031,72 @@
         "curved": true
       }
     },
+    "Plieninger Straße": {
+      "archetype": "surface-side",
+      "platform": {
+        "layout": "side",
+        "lengthM": 40,
+        "widthM": 2.4,
+        "heightM": 0.9,
+        "curved": true
+      }
+    },
     "Riethmüllerhaus": {
       "archetype": "surface-island",
       "platform": {
         "layout": "island",
         "lengthM": 80,
         "widthM": 6.2,
+        "heightM": 0.9,
+        "curved": true
+      }
+    },
+    "Rosenberg-/Seidenstraße": {
+      "archetype": "surface-island",
+      "platform": {
+        "layout": "island",
+        "lengthM": 80,
+        "widthM": 5.3,
+        "heightM": 0.9,
+        "curved": true
+      }
+    },
+    "Russische Kirche": {
+      "archetype": "surface-island",
+      "platform": {
+        "layout": "island",
+        "lengthM": 80,
+        "widthM": 4.9,
+        "heightM": 0.9,
+        "curved": true
+      }
+    },
+    "Salamanderweg": {
+      "archetype": "surface-side",
+      "platform": {
+        "layout": "side",
+        "lengthM": 75,
+        "widthM": 2.4,
+        "heightM": 0.9,
+        "curved": true
+      }
+    },
+    "Salzäcker": {
+      "archetype": "surface-side",
+      "platform": {
+        "layout": "side",
+        "lengthM": 40,
+        "widthM": 2.4,
+        "heightM": 0.9,
+        "curved": true
+      }
+    },
+    "Sigmaringer Straße": {
+      "archetype": "surface-side",
+      "platform": {
+        "layout": "side",
+        "lengthM": 40,
+        "widthM": 2.4,
         "heightM": 0.9,
         "curved": true
       }
@@ -1903,6 +2127,26 @@
         "layout": "side",
         "lengthM": 80,
         "widthM": 3.4,
+        "heightM": 0.9,
+        "curved": true
+      }
+    },
+    "Sportpark Feuerbach": {
+      "archetype": "surface-side",
+      "platform": {
+        "layout": "side",
+        "lengthM": 75,
+        "widthM": 2.4,
+        "heightM": 0.9,
+        "curved": true
+      }
+    },
+    "Stöckach": {
+      "archetype": "surface-side",
+      "platform": {
+        "layout": "side",
+        "lengthM": 75,
+        "widthM": 2.4,
         "heightM": 0.9,
         "curved": true
       }
@@ -1942,6 +2186,16 @@
       "platform": {
         "layout": "side",
         "lengthM": 40,
+        "widthM": 2.4,
+        "heightM": 0.9,
+        "curved": true
+      }
+    },
+    "Wolfbusch": {
+      "archetype": "surface-side",
+      "platform": {
+        "layout": "side",
+        "lengthM": 75,
         "widthM": 2.4,
         "heightM": 0.9,
         "curved": true
@@ -2026,9 +2280,10 @@
     "Plieningen": {
       "archetype": "terminus",
       "platform": {
-        "layout": "side",
+        "layout": "island",
         "lengthM": 80,
-        "widthM": 8,
+        "widthM": 4.8,
+        "spreadLengthM": 110,
         "heightM": 0.8,
         "curved": true
       },
@@ -2092,7 +2347,7 @@
     "Rastatter Straße": {
       "archetype": "cutting",
       "platform": {
-        "layout": "island",
+        "layout": "side",
         "lengthM": 80,
         "widthM": 8,
         "heightM": 0.8,
@@ -2654,9 +2909,9 @@
     "Steinhaldenfeld": {
       "archetype": "cutting",
       "platform": {
-        "layout": "side",
-        "lengthM": 80,
-        "widthM": 8,
+        "layout": "island",
+        "lengthM": 75,
+        "widthM": 8.1,
         "heightM": 0.8,
         "curved": true
       },
@@ -2701,11 +2956,14 @@
     "Untertürkheim Bf": {
       "archetype": "surface-interchange",
       "platform": {
-        "layout": "mixed",
+        "layout": "island",
         "lengthM": 80,
-        "widthM": 8,
+        "widthM": 8.1,
         "heightM": 0.8,
-        "curved": true
+        "curved": true,
+        "sideLines": [
+          "U13"
+        ]
       },
       "architecture": {
         "family": "split-rail-interchange"
