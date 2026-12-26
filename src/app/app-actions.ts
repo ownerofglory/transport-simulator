@@ -22,4 +22,5 @@ export type AppAction =
   | { type: 'debug-weather-selected'; weather: DebugWeather }
   | { type: 'camera-selected'; cameraMode: CameraMode }
   | { type: 'pause-changed'; paused: boolean }
+  | { type: 'announcements-toggled' }
   | { type: 'initial-state-loaded'; state: Partial<AppState> };

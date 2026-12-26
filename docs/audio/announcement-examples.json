@@ -1,0 +1,191 @@
+[
+  {
+    "schemaVersion": 1,
+    "kind": "transfer-anchor",
+    "id": "u7-waldau-towards-bopser",
+    "cityId": "stuttgart",
+    "stationId": "waldau",
+    "onLine": {
+      "mode": "stadtbahn",
+      "line": "U7"
+    },
+    "approach": {
+      "previousStationId": "ruhbank-fernsehturm",
+      "nextStationId": "bopser"
+    },
+    "corridorId": "u7-u8-waldau",
+    "lines": [
+      {
+        "mode": "stadtbahn",
+        "line": "U8"
+      }
+    ],
+    "englishTransfer": false,
+    "specialMessages": []
+  },
+  {
+    "schemaVersion": 1,
+    "kind": "transfer-anchor",
+    "id": "u7-bopser-towards-dobelstrasse",
+    "cityId": "stuttgart",
+    "stationId": "bopser",
+    "onLine": {
+      "mode": "stadtbahn",
+      "line": "U7"
+    },
+    "approach": {
+      "previousStationId": "waldau",
+      "nextStationId": "dobelstrasse"
+    },
+    "corridorId": "u7-city-centre-u5-u6-u12",
+    "lines": [
+      {
+        "mode": "stadtbahn",
+        "line": "U5"
+      },
+      {
+        "mode": "stadtbahn",
+        "line": "U6"
+      },
+      {
+        "mode": "stadtbahn",
+        "line": "U12"
+      }
+    ],
+    "englishTransfer": false,
+    "specialMessages": [
+      {
+        "deClip": "phrase.airport-transfer-u6.de",
+        "enClip": "phrase.airport-transfer-u6.en"
+      }
+    ]
+  },
+  {
+    "schemaVersion": 1,
+    "kind": "station-approach",
+    "cityId": "stuttgart",
+    "stationId": "waldau",
+    "context": {
+      "service": {
+        "mode": "stadtbahn",
+        "line": "U7"
+      },
+      "tripId": "example-u7",
+      "stopSequence": 3,
+      "previousStationId": "ruhbank-fernsehturm",
+      "nextStationId": "bopser"
+    },
+    "isTerminal": false,
+    "exitSide": "unknown",
+    "transferAnchorIds": [
+      "u7-waldau-towards-bopser"
+    ],
+    "additionalMessages": []
+  },
+  {
+    "schemaVersion": 1,
+    "kind": "station-approach",
+    "cityId": "stuttgart",
+    "stationId": "bopser",
+    "context": {
+      "service": {
+        "mode": "stadtbahn",
+        "line": "U7"
+      },
+      "tripId": "example-u7",
+      "stopSequence": 4,
+      "previousStationId": "waldau",
+      "nextStationId": "dobelstrasse"
+    },
+    "isTerminal": false,
+    "exitSide": "unknown",
+    "transferAnchorIds": [
+      "u7-bopser-towards-dobelstrasse"
+    ],
+    "additionalMessages": []
+  },
+  {
+    "schemaVersion": 1,
+    "kind": "station-approach",
+    "cityId": "stuttgart",
+    "stationId": "dobelstrasse",
+    "context": {
+      "service": {
+        "mode": "stadtbahn",
+        "line": "U7"
+      },
+      "tripId": "example-u7",
+      "stopSequence": 5,
+      "previousStationId": "bopser",
+      "nextStationId": "olgaeck"
+    },
+    "isTerminal": false,
+    "exitSide": "unknown",
+    "transferAnchorIds": [],
+    "additionalMessages": []
+  },
+  {
+    "schemaVersion": 1,
+    "kind": "station-approach",
+    "cityId": "stuttgart",
+    "stationId": "hauptbahnhof",
+    "context": {
+      "service": {
+        "mode": "stadtbahn",
+        "line": "U7"
+      },
+      "tripId": "example-u7",
+      "stopSequence": 8,
+      "previousStationId": null,
+      "nextStationId": null
+    },
+    "isTerminal": false,
+    "exitSide": "unknown",
+    "transferAnchorIds": [],
+    "additionalMessages": [
+      {
+        "deClip": "phrase.main-station-interchange.de"
+      }
+    ]
+  },
+  {
+    "schemaVersion": 1,
+    "kind": "station-approach",
+    "cityId": "stuttgart",
+    "stationId": "pragsattel",
+    "context": {
+      "service": {
+        "mode": "stadtbahn",
+        "line": "U7"
+      },
+      "tripId": "example-u7",
+      "stopSequence": 12,
+      "previousStationId": null,
+      "nextStationId": null
+    },
+    "isTerminal": false,
+    "exitSide": "both",
+    "transferAnchorIds": [],
+    "additionalMessages": []
+  },
+  {
+    "schemaVersion": 1,
+    "kind": "station-approach",
+    "cityId": "stuttgart",
+    "stationId": "neckargroeningen-remseck",
+    "context": {
+      "service": {
+        "mode": "stadtbahn",
+        "line": "U12"
+      },
+      "tripId": "example-u12",
+      "stopSequence": 30,
+      "previousStationId": null,
+      "nextStationId": null
+    },
+    "isTerminal": true,
+    "exitSide": "unknown",
+    "transferAnchorIds": [],
+    "additionalMessages": []
+  }
+]

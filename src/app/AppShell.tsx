@@ -142,9 +142,10 @@ export function AppShell() {
       time: state.selectedTime,
       cameraMode: state.selectedCameraMode,
       trafficDensity: state.selectedTrafficDensity,
-      debugWeather: state.debugWeather
+      debugWeather: state.debugWeather,
+      announcements: state.announcements
     }
-  }), [session, state.paused, liveShown, state.selectedSeason, state.selectedTime, state.selectedCameraMode, state.selectedTrafficDensity, state.debugWeather]);
+  }), [session, state.paused, liveShown, state.selectedSeason, state.selectedTime, state.selectedCameraMode, state.selectedTrafficDensity, state.debugWeather, state.announcements]);
 
   // Low-frequency notifications (not commands) stay as one-shot subscriptions.
   useEffect(() => { runtime?.onPhotoLabel(setPhotoLabel); }, [runtime]);
@@ -241,6 +242,11 @@ export function AppShell() {
                 <button onClick={() => { const mode = runtime?.cycleCamera(); if (mode) dispatch({ type: 'camera-selected', cameraMode: mode }); }}>Camera</button>
                 <button onClick={() => runtime?.enterPhotoMode()}>Photo</button>
                 <button onClick={() => session && runtime?.resetSimulation(session)}>Restart</button>
+                {route && catalog.currentCity?.announcements?.[routeMode(route)] && (
+                  <button aria-pressed={state.announcements} onClick={() => dispatch({ type: 'announcements-toggled' })}>
+                    {state.announcements ? 'Mute' : 'Unmute'}
+                  </button>
+                )}
                 <LiveEntryButton
                   eligible={LIVE_MODE_ENABLED && !!catalog.currentCity?.liveTraffic}
                   onEnter={() => dispatch({ type: 'view-changed', view: 'live' })}
