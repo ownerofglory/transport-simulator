@@ -237,9 +237,9 @@
     "Bottroper Straße": {
       "archetype": "cutting",
       "platform": {
-        "layout": "side",
+        "layout": "island",
         "lengthM": 80,
-        "widthM": 8,
+        "widthM": 6.8,
         "heightM": 0.8,
         "curved": true
       },
@@ -789,6 +789,16 @@
       },
       "furniture": {
         "dfiDisplays": 3
+      }
+    },
+    "Hallschlag": {
+      "archetype": "surface-island",
+      "platform": {
+        "layout": "island",
+        "lengthM": 80,
+        "widthM": 5.5,
+        "heightM": 0.9,
+        "curved": true
       }
     },
     "Hauptbf (A.-Klett-Pl.)": {
@@ -1424,6 +1434,16 @@
         "vegetation": "urban"
       }
     },
+    "Milchhof": {
+      "archetype": "surface-island",
+      "platform": {
+        "layout": "island",
+        "lengthM": 80,
+        "widthM": 5.3,
+        "heightM": 0.9,
+        "curved": true
+      }
+    },
     "Mineralbäder": {
       "archetype": "surface-interchange",
       "platform": {
@@ -1441,6 +1461,16 @@
       },
       "environment": {
         "vegetation": "urban"
+      }
+    },
+    "Mittnachtstraße": {
+      "archetype": "surface-side",
+      "platform": {
+        "layout": "side",
+        "lengthM": 80,
+        "widthM": 2.4,
+        "heightM": 0.9,
+        "curved": true
       }
     },
     "Möhringen Bf": {
@@ -1792,6 +1822,16 @@
         "curved": true
       }
     },
+    "Riethmüllerhaus": {
+      "archetype": "surface-island",
+      "platform": {
+        "layout": "island",
+        "lengthM": 80,
+        "widthM": 6.2,
+        "heightM": 0.9,
+        "curved": true
+      }
+    },
     "Sonnenberg": {
       "archetype": "surface-side",
       "platform": {
@@ -1838,6 +1878,16 @@
         "layout": "side",
         "lengthM": 80,
         "widthM": 3,
+        "heightM": 0.9,
+        "curved": true
+      }
+    },
+    "Züricher Straße": {
+      "archetype": "surface-side",
+      "platform": {
+        "layout": "side",
+        "lengthM": 80,
+        "widthM": 2.4,
         "heightM": 0.9,
         "curved": true
       }

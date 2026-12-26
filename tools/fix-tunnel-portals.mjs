@@ -7,7 +7,8 @@
 // the descent only began behind it. The real track goes down an open ramp first.
 //
 // configs/surface-stations.json holds the surveyed mouths and the depth of the
-// rails below the street. This writes both into the feed for every route.
+// rails below the street, negative on bridges and where the coarse terrain of the feed
+// lies too low. This writes both into the feed for every route.
 //
 // Cuttings that stay open at both ends have no mouth. For them only the depth is written.
 //
@@ -38,7 +39,7 @@ for (const [name, layout] of Object.entries(layouts)) {
     for (const route of feed.routes) lowerOpenCutting(route, name, layout);
     continue;
   }
-  const mouthM = layout.ramp?.mouthM ?? layout.tunnelEndM ?? layout.cutting?.startM;
+  const mouthM = layout.ramp?.mouthM ?? layout.tunnelEndM ?? cuttingMouth(layout);
   for (const route of feed.routes) {
     const index = route.stations.findIndex(stop => stop.name === name);
     if (index < 0 || !layout.lines.includes(route.line)) continue;
@@ -89,6 +90,11 @@ else {
   const mirror = join('data/generated', relative('public/data', inputPath));
   if (existsSync(mirror)) writeFileSync(mirror, `${JSON.stringify(feed, null, 2)}\n`);
   console.log(`[tunnel-portals] wrote ${inputPath}`);
+}
+
+/** The end where the hall reaches into the tunnel behind the open part. */
+function cuttingMouth({ cutting, hall }) {
+  return cutting && (cutting.startM > hall.startM ? cutting.startM : cutting.endM);
 }
 
 function isOpenCutting({ cutting, hall }) {

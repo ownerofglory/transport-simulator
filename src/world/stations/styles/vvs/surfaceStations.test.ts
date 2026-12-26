@@ -2,7 +2,7 @@ import { readFileSync } from 'node:fs';
 import { gunzipSync } from 'node:zlib';
 import * as THREE from 'three';
 import { GLTFLoader } from 'three/addons/loaders/GLTFLoader.js';
-import { describe, expect, it } from 'vitest';
+import { afterEach, describe, expect, it } from 'vitest';
 import { liveSurfaceStations } from '../../../../features/live/LiveSurfaceStations';
 import { makeProjection } from '../../../../features/live/liveProjection';
 import type { GtfsRouteFeed } from '../../../../route';
@@ -37,6 +37,9 @@ function conformed(model: THREE.Group, route: (typeof routes)[number], name: Sur
   model.updateMatrixWorld(true);
   return [model.getObjectByName('Station')!, model.getObjectByName('Overhead')!];
 }
+
+// The raycasts block for longer than Vitest waits for its worker, so let it report between tests.
+afterEach(() => new Promise<void>(resolve => setTimeout(resolve)));
 
 const BUFFERS_M: Partial<Record<SurfaceStation, number>> = {
   'Flughafen/Messe': -22, 'Neckargröningen Remseck': -34, 'Mühlhausen (Stgt.) U14': -16
@@ -161,7 +164,8 @@ describe('open cuttings', () => {
 
 describe('tunnel mouths beside the surface stops', () => {
   const cases: [SurfaceStation, number, number][] = [['Olgaeck', 232, 7], ['Bopser', -31, 4.55], ['Silberwald', -42, 6.1],
-    ['Fasanenhof', -51.4, 6.1], ['Echterdingen Messe West', -138, 5.2]];
+    ['Fasanenhof', -51.4, 6.1], ['Echterdingen Messe West', -138, 5.2],
+    ['Bottroper Straße', -37.7, 7], ['Budapester Platz', 130.5, 1.8]];
 
   it.each(cases)('%s opens at the surveyed mouth on every route', (name, mouthM, depthM) => {
     for (const route of serving(name)) {
@@ -219,7 +223,7 @@ describe('tunnel mouths beside the surface stops', () => {
 
   it('strings no second set of wires over modelled stops', () => {
     const route = serving('Dobelstraße').find(candidate => candidate.line === 'U12')!;
-    expect(surfaceStationOverheadSpans(route, 'vvs-stadtbahn')).toHaveLength(21);
+    expect(surfaceStationOverheadSpans(route, 'vvs-stadtbahn')).toHaveLength(30);
     expect(surfaceStationOverheadSpans(route)).toEqual([]);
   });
 });

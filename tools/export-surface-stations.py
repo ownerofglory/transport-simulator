@@ -272,8 +272,8 @@ def export(asset, start, end, ramp, surroundings):
                        zip(corners, corners[1:] + corners[:1], original, original[1:] + original[:1])):
                     torn += 1
                     continue
-            if not CUTTING and obj.name.startswith('Bench') and abs(corners[0][0]) > 9:
-                continue  # Park benches stand on ground that only the scene has.
+            if not CUTTING and abs(corners[0][0]) > 9 and (obj.name.startswith('Bench') or group == '03' and not layout.get('pits')):
+                continue  # Park benches and garden walls stand on ground that only the scene has.
             if tree and CUTTING and 'bark' in material.name.lower() and face.area < .08:
                 continue  # Twigs inside the crown.
             if tree and 'bark' not in material.name.lower():
