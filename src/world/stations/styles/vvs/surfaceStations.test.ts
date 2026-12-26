@@ -42,7 +42,7 @@ function conformed(model: THREE.Group, route: (typeof routes)[number], name: Sur
 afterEach(() => new Promise<void>(resolve => setTimeout(resolve)));
 
 const BUFFERS_M: Partial<Record<SurfaceStation, number>> = {
-  'Flughafen/Messe': -22, 'Neckargröningen Remseck': -34, 'Mühlhausen (Stgt.) U14': -16
+  'Flughafen/Messe': -22, 'Neckargröningen Remseck': -34, 'Mühlhausen (Stgt.) U14': -16, Gerlingen: -16, 'Giebel U16': -22
 };
 
 describe.each(surfaceStationNames)('%s surface stop', name => {
@@ -166,7 +166,8 @@ describe('open cuttings', () => {
 describe('tunnel mouths beside the surface stops', () => {
   const cases: [SurfaceStation, number, number][] = [['Olgaeck', 232, 7], ['Bopser', -31, 4.55], ['Silberwald', -42, 6.1],
     ['Fasanenhof', -51.4, 6.1], ['Echterdingen Messe West', -138, 5.2],
-    ['Bottroper Straße', -37.7, 7], ['Budapester Platz', 130.5, 1.8], ['Löwentor U13', 147, 6.3]];
+    ['Bottroper Straße', -37.7, 7], ['Budapester Platz', 130.5, 1.8], ['Löwentor U13', 147, 6.3],
+    ['Föhrich', 66, 2.5], ['Rastatter Straße', 81, 5.5], ['Gerlingen Siedlung', -108, 5.6], ['Gerlingen', 43, 6.8], ['Landauer Straße', -174, 0]];
 
   it.each(cases)('%s opens at the surveyed mouth on every route', (name, mouthM, depthM) => {
     for (const route of serving(name)) {

@@ -94,6 +94,16 @@
         "vegetation": "urban"
       }
     },
+    "Bergheimer Hof": {
+      "archetype": "surface-side",
+      "platform": {
+        "layout": "side",
+        "lengthM": 75,
+        "widthM": 2.4,
+        "heightM": 0.9,
+        "curved": true
+      }
+    },
     "Berliner Platz (Liederhalle)": {
       "archetype": "surface-staggered",
       "platform": {
@@ -763,7 +773,7 @@
       "platform": {
         "layout": "island",
         "lengthM": 80,
-        "widthM": 8,
+        "widthM": 7.6,
         "heightM": 0.8,
         "curved": true
       },
@@ -777,6 +787,16 @@
       "environment": {
         "plaza": true,
         "vegetation": "urban"
+      }
+    },
+    "Gerlingen Breitwiesen": {
+      "archetype": "surface-side",
+      "platform": {
+        "layout": "side",
+        "lengthM": 75,
+        "widthM": 2.4,
+        "heightM": 0.9,
+        "curved": true
       }
     },
     "Gerlingen Siedlung": {
@@ -809,11 +829,14 @@
     "Giebel": {
       "archetype": "terminus",
       "platform": {
-        "layout": "mixed",
+        "layout": "island",
         "lengthM": 80,
-        "widthM": 8,
+        "widthM": 3.6,
         "heightM": 0.8,
-        "curved": true
+        "curved": true,
+        "sideLines": [
+          "U6"
+        ]
       },
       "architecture": {
         "family": "three-track-peak-terminus"
@@ -1214,6 +1237,16 @@
         "lengthM": 80,
         "widthM": 8,
         "heightM": 0.8,
+        "curved": true
+      }
+    },
+    "Landauer Straße": {
+      "archetype": "surface-side",
+      "platform": {
+        "layout": "side",
+        "lengthM": 75,
+        "widthM": 2.4,
+        "heightM": 0.9,
         "curved": true
       }
     },
@@ -1877,6 +1910,16 @@
         "curved": true
       }
     },
+    "Salamanderweg": {
+      "archetype": "surface-side",
+      "platform": {
+        "layout": "side",
+        "lengthM": 75,
+        "widthM": 2.4,
+        "heightM": 0.9,
+        "curved": true
+      }
+    },
     "Sonnenberg": {
       "archetype": "surface-side",
       "platform": {
@@ -1903,6 +1946,16 @@
         "layout": "side",
         "lengthM": 80,
         "widthM": 3.4,
+        "heightM": 0.9,
+        "curved": true
+      }
+    },
+    "Sportpark Feuerbach": {
+      "archetype": "surface-side",
+      "platform": {
+        "layout": "side",
+        "lengthM": 75,
+        "widthM": 2.4,
         "heightM": 0.9,
         "curved": true
       }
@@ -1942,6 +1995,16 @@
       "platform": {
         "layout": "side",
         "lengthM": 40,
+        "widthM": 2.4,
+        "heightM": 0.9,
+        "curved": true
+      }
+    },
+    "Wolfbusch": {
+      "archetype": "surface-side",
+      "platform": {
+        "layout": "side",
+        "lengthM": 75,
         "widthM": 2.4,
         "heightM": 0.9,
         "curved": true
@@ -2092,7 +2155,7 @@
     "Rastatter Straße": {
       "archetype": "cutting",
       "platform": {
-        "layout": "island",
+        "layout": "side",
         "lengthM": 80,
         "widthM": 8,
         "heightM": 0.8,

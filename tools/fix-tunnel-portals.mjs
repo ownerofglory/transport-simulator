@@ -9,6 +9,7 @@
 // configs/surface-stations.json holds the surveyed mouths and the depth of the
 // rails below the street, negative on bridges and where the coarse terrain of the feed
 // lies too low. This writes both into the feed for every route.
+// `mouthM` is a mouth beyond the model. The bore starts at the route point before it, so it needs one nearby.
 //
 // Cuttings that stay open at both ends have no mouth. For them only the depth is written.
 //
@@ -39,7 +40,7 @@ for (const [name, layout] of Object.entries(layouts)) {
     for (const route of feed.routes) lowerOpenCutting(route, name, layout);
     continue;
   }
-  const mouthM = layout.ramp?.mouthM ?? layout.tunnelEndM ?? cuttingMouth(layout);
+  const mouthM = layout.ramp?.mouthM ?? layout.mouthM ?? layout.tunnelEndM ?? cuttingMouth(layout);
   for (const route of feed.routes) {
     const index = route.stations.findIndex(stop => stop.name === (layout.stop ?? name));
     if (index < 0 || !layout.lines.includes(route.line)) continue;

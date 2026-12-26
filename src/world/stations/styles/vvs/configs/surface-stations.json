@@ -1710,5 +1710,465 @@
       "endM": 112
     },
     "treeThinning": 28
+  },
+  "Maybachstraße": {
+    "asset": "maybachstrasse",
+    "center": {
+      "lat": 48.81097501,
+      "lon": 9.17725101
+    },
+    "headingRad": -1.740124,
+    "lines": ["U6", "U13", "U16"],
+    "south": ["Feuerbach Bf"],
+    "north": ["Pragsattel"],
+    "hall": {
+      "startM": -72,
+      "endM": 84
+    },
+    "lateral": {
+      "startM": -90,
+      "stepM": 10,
+      "leftM": [0.3, 0.26, 0.22, 0.21, 0.22, 0.22, 0.23, 0.24, 0.25, 0.25, 0.24, 0.23, 0.23, 0.22, 0.22, 0.21, 0.21, 0.21, 0.24, 0.27]
+    },
+    "cutting": {
+      "startM": -68.4,
+      "endM": 80.5
+    },
+    "daylightShade": 1
+  },
+  "Feuerbach Bf": {
+    "asset": "feuerbach-bahnhof",
+    "center": {
+      "lat": 48.81362329,
+      "lon": 9.16825357
+    },
+    "headingRad": -2.290002,
+    "lines": ["U6", "U13", "U16"],
+    "south": ["Wilhelm-Geiger-Platz"],
+    "north": ["Maybachstraße"],
+    "hall": {
+      "startM": -54,
+      "endM": 50
+    },
+    "lateral": {
+      "startM": -70,
+      "stepM": 10,
+      "leftM": [-11.48, -7.49, -4.82, -3.08, -1.91, -1.09, -0.56, -0.28, -0.09, 0.06, 0.08, -0.09, -0.61, -1.42]
+    }
+  },
+  "Wilhelm-Geiger-Platz": {
+    "asset": "wilhelm-geiger-platz",
+    "center": {
+      "lat": 48.81159969,
+      "lon": 9.15901567
+    },
+    "headingRad": -1.119886,
+    "lines": ["U6", "U13", "U16"],
+    "south": ["Föhrich"],
+    "north": ["Feuerbach Bf"],
+    "hall": {
+      "startM": -52,
+      "endM": 52
+    },
+    "lateral": {
+      "startM": -70,
+      "stepM": 10,
+      "leftM": [0.33, 0.12, -0.09, -0.28, -0.44, -0.58, -0.67, -0.69, -0.7, -0.83, -1.1, -1.42, -1.8, -2.22, -2.63]
+    },
+    "cutting": {
+      "startM": -44.4,
+      "endM": 44
+    },
+    "daylightShade": 0.45
+  },
+  "Föhrich": {
+    "asset": "foehrich",
+    "center": {
+      "lat": 48.81011924,
+      "lon": 9.14988905
+    },
+    "headingRad": -1.782277,
+    "lines": ["U6", "U13", "U16"],
+    "south": ["Sportpark Feuerbach"],
+    "north": ["Wilhelm-Geiger-Platz"],
+    "hall": {
+      "startM": -108,
+      "endM": 80
+    },
+    "lateral": {
+      "startM": -120,
+      "stepM": 10,
+      "leftM": [-27.44, -26.5, -21.81, -17.36, -13.5, -10.07, -7.16, -4.8, -2.89, -1.54, -0.75, -0.46, -0.43, -0.66, -1.09, -1.61, -2.18, -2.77, -3.36, -3.96, -4.55, -5.14]
+    },
+    "cutting": {
+      "startM": -108,
+      "endM": 66
+    },
+    "daylightShade": 0.2,
+    "treeThinning": 14,
+    "depth": [
+      [-245, 0],
+      [-108, 0.3],
+      [0, 1.2],
+      [22, 1.6],
+      [102, 3.2],
+      [171, 4.5],
+      [205, 2.4],
+      [242, 4.1],
+      [330, 8],
+      [420, 10]
+    ]
+  },
+  "Sportpark Feuerbach": {
+    "asset": "sportpark-feuerbach",
+    "center": {
+      "lat": 48.80975113,
+      "lon": 9.14236583
+    },
+    "headingRad": -2.227986,
+    "lines": ["U6", "U13", "U16"],
+    "south": ["Feuerbach Pfostenwäldle"],
+    "north": ["Föhrich"],
+    "hall": {
+      "startM": -112,
+      "endM": 112
+    },
+    "lateral": {
+      "startM": -130,
+      "stepM": 10,
+      "leftM": [12.91, 12.91, 12.62, 11.11, 9.48, 7.78, 6.16, 4.73, 3.5, 2.4, 1.42, 0.59, 0.17, 0.06, 0.07, 0.2, 0.45, 0.94, 1.82, 2.99, 4.64, 6.71, 9.31, 12.66, 16.52, 17.38, 17.38]
+    },
+    "cutting": {
+      "startM": -112,
+      "endM": 112
+    },
+    "treeThinning": 28,
+    "depth": [
+      [-330, 0],
+      [0, 0],
+      [200, 0]
+    ]
+  },
+  "Feuerbach Pfostenwäldle": {
+    "asset": "feuerbach-pfostenwaeldle",
+    "center": {
+      "lat": 48.81217839,
+      "lon": 9.13549017
+    },
+    "headingRad": -1.870898,
+    "lines": ["U6", "U13", "U16"],
+    "south": ["Landauer Straße"],
+    "north": ["Sportpark Feuerbach"],
+    "hall": {
+      "startM": -120,
+      "endM": 120
+    },
+    "lateral": {
+      "startM": -130,
+      "stepM": 10,
+      "leftM": [-2.58, -2.44, -2.11, -1.79, -1.49, -1.18, -0.88, -0.58, -0.3, -0.07, 0.13, 0.32, 0.5, 0.62, 0.64, 0.5, 0.25, -0.04, -0.34, -0.65, -1.05, -1.57, -2.15, -2.74, -3.36, -4.09, -4.43]
+    },
+    "cutting": {
+      "startM": -120,
+      "endM": 120
+    },
+    "treeThinning": 28,
+    "stopM": 62.0,
+    "depth": [
+      [-200, 0],
+      [0, 0],
+      [330, 0]
+    ]
+  },
+  "Landauer Straße": {
+    "asset": "landauer-strasse",
+    "center": {
+      "lat": 48.81460136,
+      "lon": 9.12397078
+    },
+    "headingRad": -1.557135,
+    "lines": ["U6", "U16"],
+    "south": ["Weilimdorf Löwen-Markt"],
+    "north": ["Feuerbach Pfostenwäldle"],
+    "hall": {
+      "startM": -66,
+      "endM": 58
+    },
+    "lateral": {
+      "startM": -80,
+      "stepM": 10,
+      "leftM": [-5.69, -4.84, -4.04, -3.33, -2.74, -2.26, -1.82, -1.39, -1.06, -0.91, -0.86, -0.86, -0.98, -1.24, -1.67, -2.24]
+    },
+    "mouthM": -174,
+    "depth": [
+      [-420, 10],
+      [-174, 0],
+      [-167, 0]
+    ]
+  },
+  "Weilimdorf Löwen-Markt": {
+    "asset": "weilimdorf-loewen-markt",
+    "center": {
+      "lat": 48.81370914,
+      "lon": 9.11281044
+    },
+    "headingRad": -1.396504,
+    "lines": ["U6", "U16"],
+    "south": ["Rastatter Straße"],
+    "north": ["Landauer Straße"],
+    "hall": {
+      "startM": -36,
+      "endM": 90
+    },
+    "lateral": {
+      "startM": -50,
+      "stepM": 10,
+      "leftM": [-1.96, -0.57, 0.61, 1.26, 1.46, 1.4, 1.08, 0.5, -0.36, -1.41, -2.49, -3.57, -4.65, -5.64, -6.41, -6.95]
+    },
+    "cutting": {
+      "startM": -28,
+      "endM": 80.5
+    },
+    "daylightShade": 0.25
+  },
+  "Rastatter Straße": {
+    "asset": "rastatter-strasse",
+    "center": {
+      "lat": 48.81017082,
+      "lon": 9.10798282
+    },
+    "headingRad": -0.593339,
+    "lines": ["U6", "U16"],
+    "south": ["Wolfbusch"],
+    "north": ["Weilimdorf Löwen-Markt"],
+    "hall": {
+      "startM": -108,
+      "endM": 91
+    },
+    "lateral": {
+      "startM": -120,
+      "stepM": 10,
+      "leftM": [-1.7, -1.67, -1.51, -1.34, -1.18, -1.01, -0.85, -0.69, -0.57, -0.52, -0.49, -0.48, -0.46, -0.46, -0.45, -0.44, -0.43, -0.41, -0.38, -0.34, -0.35, -0.47, -0.64, -0.81]
+    },
+    "cutting": {
+      "startM": -108,
+      "endM": 81
+    },
+    "treeThinning": 14,
+    "depth": [
+      [-112, 0],
+      [-80, 0],
+      [-40, 1.1],
+      [0, 2.6],
+      [40, 4.2],
+      [81, 5.5],
+      [150, 8],
+      [230, 10],
+      [320, 10]
+    ]
+  },
+  "Wolfbusch": {
+    "asset": "wolfbusch",
+    "center": {
+      "lat": 48.80755201,
+      "lon": 9.10534284
+    },
+    "headingRad": -0.589669,
+    "lines": ["U6", "U16"],
+    "south": ["Bergheimer Hof"],
+    "north": ["Rastatter Straße"],
+    "hall": {
+      "startM": -66,
+      "endM": 50
+    },
+    "lateral": {
+      "startM": -80,
+      "stepM": 10,
+      "leftM": [-0.51, -0.51, -0.51, -0.53, -0.56, -0.58, -0.59, -0.6, -0.61, -0.63, -0.64, -0.65, -0.65, -0.65, -0.65]
+    }
+  },
+  "Bergheimer Hof": {
+    "asset": "bergheimer-hof",
+    "center": {
+      "lat": 48.80419272,
+      "lon": 9.10108164
+    },
+    "headingRad": -1.198751,
+    "lines": ["U6", "U16"],
+    "south": ["Salamanderweg"],
+    "north": ["Wolfbusch"],
+    "hall": {
+      "startM": -66,
+      "endM": 60
+    },
+    "lateral": {
+      "startM": -80,
+      "stepM": 10,
+      "leftM": [-1.11, -0.59, -0.17, 0.06, 0.2, 0.27, 0.3, 0.32, 0.37, 0.48, 0.62, 0.8, 1.12, 1.67, 2.68, 4.18]
+    }
+  },
+  "Salamanderweg": {
+    "asset": "salamanderweg",
+    "center": {
+      "lat": 48.80263021,
+      "lon": 9.09324433
+    },
+    "headingRad": -1.567951,
+    "lines": ["U6", "U16"],
+    "south": ["Giebel"],
+    "north": ["Bergheimer Hof"],
+    "hall": {
+      "startM": -62,
+      "endM": 66
+    },
+    "lateral": {
+      "startM": -80,
+      "stepM": 10,
+      "leftM": [0.62, 0.63, 0.67, 0.7, 0.71, 0.71, 0.71, 0.71, 0.71, 0.71, 0.73, 0.75, 0.76, 0.78, 0.79, 0.78, 0.76]
+    }
+  },
+  "Giebel": {
+    "asset": "giebel",
+    "center": {
+      "lat": 48.80263443,
+      "lon": 9.08790813
+    },
+    "headingRad": -1.562755,
+    "lines": ["U6"],
+    "south": ["Gerlingen Breitwiesen"],
+    "north": ["Salamanderweg"],
+    "hall": {
+      "startM": -56,
+      "endM": 90
+    },
+    "lateral": {
+      "startM": -70,
+      "stepM": 10,
+      "leftM": [-0.55, -0.66, -0.75, -0.8, -0.83, -0.87, -0.91, -0.95, -0.98, -1.0, -1.01, -1.02, -1.02, -1.03, -1.04, -1.05, -1.09, -1.19]
+    },
+    "otherTracks": true
+  },
+  "Giebel U16": {
+    "asset": "giebel-u16",
+    "stop": "Giebel",
+    "center": {
+      "lat": 48.80266976,
+      "lon": 9.08819425
+    },
+    "headingRad": -1.562755,
+    "lines": ["U16"],
+    "south": [],
+    "north": ["Salamanderweg"],
+    "hall": {
+      "startM": -74,
+      "endM": 29
+    },
+    "lateral": {
+      "startM": -90,
+      "stepM": 10,
+      "leftM": [0.71, 0.61, 0.56, 0.54, 0.54, 0.54, 0.51, 0.41, 0.23, 0.0, -0.27, -0.64, -1.19, -1.85]
+    },
+    "originM": 21,
+    "otherTracks": true,
+    "terminus": true,
+    "frameTracks": ["U16", "left"],
+    "liveHost": {
+      "station": "Giebel",
+      "startM": -60,
+      "stepM": 10,
+      "northM": [2.1, 2.1, 2.1, 2.1, 2.1, 2.1, 2.1, 2.1, 2.1, 2.1, 2.1, 2.1, 2.1, 2.1, 2.1, 2.1],
+      "southM": [9.13, 9.25, 9.29, 9.3, 9.3, 9.27, 9.08, 8.73, 8.31, 7.83, 7.17, 6.16, 4.91, 3.76, 2.81, 2.62]
+    }
+  },
+  "Gerlingen Breitwiesen": {
+    "asset": "gerlingen-breitwiesen",
+    "center": {
+      "lat": 48.80245858,
+      "lon": 9.08254442
+    },
+    "headingRad": -1.482508,
+    "lines": ["U6"],
+    "south": ["Gerlingen Siedlung"],
+    "north": ["Giebel"],
+    "hall": {
+      "startM": -110,
+      "endM": 110
+    },
+    "lateral": {
+      "startM": -120,
+      "stepM": 10,
+      "leftM": [0.77, 0.7, 0.61, 0.5, 0.34, 0.17, 0.04, -0.05, -0.11, -0.17, -0.22, -0.27, -0.27, -0.24, -0.16, -0.06, 0.05, 0.18, 0.31, 0.44, 0.56, 0.68, 0.76, 0.8, 0.83]
+    },
+    "stopM": 67.0
+  },
+  "Gerlingen Siedlung": {
+    "asset": "gerlingen-siedlung",
+    "center": {
+      "lat": 48.80127819,
+      "lon": 9.0728232
+    },
+    "headingRad": -1.215902,
+    "lines": ["U6"],
+    "south": ["Gerlingen"],
+    "north": ["Gerlingen Breitwiesen"],
+    "hall": {
+      "startM": -112,
+      "endM": 108
+    },
+    "lateral": {
+      "startM": -130,
+      "stepM": 10,
+      "leftM": [5.88, 5.88, 5.53, 4.07, 2.9, 1.83, 1.11, 0.93, 0.93, 0.95, 0.96, 0.97, 0.98, 0.98, 0.94, 0.89, 0.84, 0.78, 0.73, 0.71, 0.7, 0.64, 0.57, 0.49, 0.39, 0.37]
+    },
+    "cutting": {
+      "startM": -108,
+      "endM": 108
+    },
+    "treeThinning": 14,
+    "otherTracks": true,
+    "depth": [
+      [-260, 10],
+      [-180, 8],
+      [-108, 5.6],
+      [-75, 4.3],
+      [-38, 3],
+      [0, 1.6],
+      [45, 0],
+      [108, 0]
+    ]
+  },
+  "Gerlingen": {
+    "asset": "gerlingen",
+    "center": {
+      "lat": 48.80022684,
+      "lon": 9.06405547
+    },
+    "headingRad": -0.915061,
+    "lines": ["U6"],
+    "south": [],
+    "north": ["Gerlingen Siedlung"],
+    "hall": {
+      "startM": -48,
+      "endM": 52
+    },
+    "lateral": {
+      "startM": -60,
+      "stepM": 10,
+      "leftM": [6.13, 6.09, 6.04, 5.99, 5.95, 5.89, 5.82, 5.75, 5.73, 5.76, 5.8, 5.91, 6.09, 6.09]
+    },
+    "cutting": {
+      "startM": -48,
+      "endM": 43
+    },
+    "daylightShade": 0.2,
+    "terminus": true,
+    "depth": [
+      [-20, 6.7],
+      [0, 6.7],
+      [43, 6.8],
+      [110, 8],
+      [200, 9.5],
+      [300, 10]
+    ]
   }
 }
