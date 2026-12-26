@@ -144,6 +144,8 @@ def smoothstep(t):
 def track_offset(along):
     if not ISLAND:
         return BASE_TRACK
+    if CUTTING and layout.get('terminus') and along < 0:
+        along = 0  # The tracks end at the platform, and the forecourt behind it keeps its width.
     full = platform.get('spreadLengthM', platform['lengthM']) / 2 + END_CLEARANCE
     return BASE_TRACK + (platform['widthM'] / 2 + CAR_HALF - BASE_TRACK) * (1 - smoothstep((abs(along) - full) / TAPER))
 
@@ -341,7 +343,7 @@ def export(asset, start, end, ramp, surroundings):
 
     if CUTTING:
         # The app hides its ground here, so the space between and beside the two ballast beds needs a floor.
-        floor = next(m for m in bpy.data.materials if m.name in ('Grey-brown track ballast bed', 'Grey track ballast'))
+        floor = next(m for m in bpy.data.materials if m.name in ('Grey-brown track ballast bed', 'Grey track ballast', 'Red porphyry ballast'))
         beside = 3.4 if TWIN_BORE else 1.9
         steps = [start + (end - start) * k / 60 for k in range(61)]
         add('Station', floor, True, [[(-r0, FLOOR_HEIGHT, a0), (r0, FLOOR_HEIGHT, a0), (r1, FLOOR_HEIGHT, a1), (-r1, FLOOR_HEIGHT, a1)]
