@@ -1375,6 +1375,42 @@
       "leftM": [4.82, 3.65, 2.83, 2.33, 1.96, 1.62, 1.41, 1.37, 1.5, 1.85, 2.38, 3.11, 3.99, 4.99, 6.11]
     }
   },
+  "Löwentor U13": {
+    "asset": "loewentor-u13",
+    "stop": "Löwentor",
+    "center": {
+      "lat": 48.80786428,
+      "lon": 9.18817221
+    },
+    "headingRad": 1.150176,
+    "lines": ["U13", "U16"],
+    "south": ["Rosensteinpark"],
+    "north": ["Pragsattel"],
+    "hall": {
+      "startM": -108,
+      "endM": 158
+    },
+    "lateral": {
+      "startM": -120,
+      "stepM": 10,
+      "leftM": [-5.95, -5.71, -4.57, -3.47, -2.45, -1.56, -0.82, -0.25, 0.14, 0.48, 0.85, 1.17, 1.42, 1.53, 1.59, 1.65, 1.72, 1.77, 1.75, 1.71, 1.67, 1.64, 1.63, 1.64, 1.79, 2.25, 3.15, 4.48, 5.48, 5.48]
+    },
+    "cutting": {
+      "startM": -108,
+      "endM": 147
+    },
+    "otherTracks": true,
+    "treeThinning": 14,
+    "depth": [
+      [-108, 0],
+      [50, 0],
+      [75, 1.4],
+      [110, 4.2],
+      [147, 6.3],
+      [200, 8.5],
+      [276, 10]
+    ]
+  },
   "Nordbahnhof": {
     "asset": "nordbahnhof",
     "center": {
@@ -1476,5 +1512,203 @@
       [180, 5],
       [235, 9.5]
     ]
+  },
+  "Erwin-Schoettle-Platz": {
+    "asset": "erwin-schoettle-platz",
+    "center": {
+      "lat": 48.7628731,
+      "lon": 9.16009219
+    },
+    "headingRad": -1.113525,
+    "lines": ["U1", "U14"],
+    "south": ["Bihlplatz"],
+    "north": ["Marienplatz"],
+    "hall": {
+      "startM": -44,
+      "endM": 70
+    },
+    "lateral": {
+      "startM": -60,
+      "stepM": 10,
+      "leftM": [4.99, 3.78, 2.46, 1.43, 0.86, 0.54, 0.36, 0.27, 0.17, -0.09, -0.61, -1.42, -2.51, -3.8, -5.34]
+    }
+  },
+  "Bihlplatz": {
+    "asset": "bihlplatz",
+    "center": {
+      "lat": 48.75971951,
+      "lon": 9.1514386
+    },
+    "headingRad": -0.799127,
+    "lines": ["U1", "U14"],
+    "south": ["Südheimer Platz"],
+    "north": ["Erwin-Schoettle-Platz"],
+    "hall": {
+      "startM": -104,
+      "endM": 122
+    },
+    "lateral": {
+      "startM": -120,
+      "stepM": 10,
+      "leftM": [-3.68, -2.97, -2.18, -1.48, -0.73, 0.07, 0.87, 1.68, 2.49, 3.28, 3.95, 4.27, 4.33, 4.18, 3.71, 3.1, 2.16, 0.57, -1.4, -3.58, -5.83, -8.07, -10.25, -12.32, -13.78, -14.25, -14.26]
+    },
+    "stopM": -72.7
+  },
+  "Südheimer Platz": {
+    "asset": "suedheimer-platz",
+    "center": {
+      "lat": 48.75663615,
+      "lon": 9.14363629
+    },
+    "headingRad": -1.204684,
+    "lines": ["U1", "U14"],
+    "south": ["Heslach Vogelrain"],
+    "north": ["Bihlplatz"],
+    "hall": {
+      "startM": -112,
+      "endM": 112
+    },
+    "lateral": {
+      "startM": -130,
+      "stepM": 10,
+      "leftM": [-12.17, -12.17, -11.72, -9.61, -7.69, -6.08, -4.75, -3.54, -2.46, -1.59, -0.97, -0.52, -0.26, -0.17, -0.16, -0.37, -0.84, -1.41, -1.98, -2.63, -3.49, -4.49, -5.6, -6.78, -8.11, -8.41, -8.41]
+    },
+    "cutting": {
+      "startM": -112,
+      "endM": 112
+    },
+    "treeThinning": 14
+  },
+  "Heslach Vogelrain": {
+    "asset": "heslach-vogelrain",
+    "center": {
+      "lat": 48.75364822,
+      "lon": 9.13831712
+    },
+    "headingRad": -0.487628,
+    "lines": ["U1", "U14"],
+    "south": ["Waldeck"],
+    "north": ["Südheimer Platz"],
+    "hall": {
+      "startM": -86,
+      "endM": 80
+    },
+    "lateral": {
+      "startM": -100,
+      "stepM": 10,
+      "leftM": [-6.25, -5.12, -4.11, -3.14, -2.24, -1.64, -1.33, -1.13, -1.04, -1.14, -1.44, -1.99, -2.79, -3.7, -4.68, -5.74, -6.94, -8.45, -10.18, -11.95]
+    },
+    "otherTracks": true
+  },
+  "Waldeck": {
+    "asset": "waldeck",
+    "center": {
+      "lat": 48.74482232,
+      "lon": 9.13439721
+    },
+    "headingRad": -0.443937,
+    "lines": ["U1", "U14"],
+    "south": ["Kaltental"],
+    "north": ["Heslach Vogelrain"],
+    "hall": {
+      "startM": -32,
+      "endM": 46
+    },
+    "lateral": {
+      "startM": -50,
+      "stepM": 10,
+      "leftM": [-0.03, -0.04, -0.04, -0.03, 0.02, 0.08, 0.15, 0.26, 0.4, 0.66, 1.21, 2.19]
+    }
+  },
+  "Kaltental": {
+    "asset": "kaltental",
+    "center": {
+      "lat": 48.73965232,
+      "lon": 9.12993755
+    },
+    "headingRad": -0.555197,
+    "lines": ["U1", "U14"],
+    "south": ["Engelboldstraße"],
+    "north": ["Waldeck"],
+    "hall": {
+      "startM": -30,
+      "endM": 44
+    },
+    "lateral": {
+      "startM": -40,
+      "stepM": 10,
+      "leftM": [-0.29, -0.43, -0.55, -0.61, -0.63, -0.61, -0.4, 0.17, 1.23, 2.88, 5.06]
+    }
+  },
+  "Engelboldstraße": {
+    "asset": "engelboldstrasse",
+    "center": {
+      "lat": 48.73733893,
+      "lon": 9.12802145
+    },
+    "headingRad": -0.271223,
+    "lines": ["U1", "U14"],
+    "south": ["Vaihingen Viadukt"],
+    "north": ["Kaltental"],
+    "hall": {
+      "startM": -76,
+      "endM": 78
+    },
+    "lateral": {
+      "startM": -90,
+      "stepM": 10,
+      "leftM": [7.67, 5.58, 3.56, 1.77, 0.41, -0.39, -0.82, -0.94, -0.91, -0.86, -0.81, -0.75, -0.82, -1.23, -2.12, -3.44, -5.31, -7.81, -10.55]
+    },
+    "stopM": -49.0
+  },
+  "Vaihingen Viadukt": {
+    "asset": "vaihingen-viadukt",
+    "center": {
+      "lat": 48.73324387,
+      "lon": 9.11872628
+    },
+    "headingRad": -1.001247,
+    "lines": ["U1", "U14"],
+    "south": ["Fauststraße"],
+    "north": ["Engelboldstraße"],
+    "hall": {
+      "startM": -112,
+      "endM": 112
+    },
+    "lateral": {
+      "startM": -130,
+      "stepM": 10,
+      "leftM": [-3.43, -3.43, -3.4, -3.21, -2.96, -2.6, -2.21, -1.83, -1.44, -1.05, -0.66, -0.27, 0.13, 0.42, 0.48, 0.31, -0.19, -1.12, -2.54, -4.53, -7.1, -10.01, -13.01, -16.12, -19.3, -19.94, -19.94]
+    },
+    "cutting": {
+      "startM": -112,
+      "endM": 112
+    },
+    "treeThinning": 28
+  },
+  "Fauststraße": {
+    "asset": "fauststrasse",
+    "center": {
+      "lat": 48.73190767,
+      "lon": 9.11513439
+    },
+    "headingRad": -1.198687,
+    "lines": ["U1", "U14"],
+    "south": ["Vaihingen Schillerplatz"],
+    "north": ["Vaihingen Viadukt"],
+    "hall": {
+      "startM": -84,
+      "endM": 112
+    },
+    "lateral": {
+      "startM": -100,
+      "stepM": 10,
+      "leftM": [-16.31, -16.31, -12.36, -7.13, -3.69, -1.72, -0.88, -0.67, -0.67, -0.69, -0.71, -0.73, -0.74, -0.72, -0.69, -0.66, -0.57, -0.39, -0.2, 0.01, 0.41, 1.37, 1.63, 1.63]
+    },
+    "cutting": {
+      "startM": -84,
+      "endM": 112
+    },
+    "treeThinning": 28
   }
 }
