@@ -46,13 +46,23 @@ export function surfaceStopName(name: SurfaceStation): string {
 /** The model this route uses at a stop. */
 export function surfaceStationAt(route: StationRoute, stopName: string): SurfaceStation | undefined {
   const line = route.line.trim();
-  return surfaceStationNames.find(name => surfaceStopName(name) === stopName && SURFACE_STATIONS[name].lines.includes(line));
+  const names = surfaceStationNames.filter(name => surfaceStopName(name) === stopName && SURFACE_STATIONS[name].lines.includes(line));
+  if (names.length < 2) return names[0];
+  // The U9 stops at a different platform pair of Wasenstraße in each direction.
+  const stop = route.stations.find(({ name }) => name === stopName);
+  if (stop?.lat === undefined || stop.lon === undefined) return names[0];
+  const { lat, lon } = stop;
+  const distanceM = (name: SurfaceStation) => {
+    const { center } = SURFACE_STATIONS[name];
+    return Math.hypot((center.lon - lon) * 73_367, (center.lat - lat) * 111_320);
+  };
+  return names.reduce((nearest, name) => distanceM(name) < distanceM(nearest) ? name : nearest);
 }
 
 /** 1 northbound, -1 southbound. */
 export function surfaceStationDirection(route: StationRoute, name: SurfaceStation): Direction | undefined {
   const { lines, south, north, center, headingRad, stopM } = SURFACE_STATIONS[name];
-  if (!lines.includes(route.line.trim())) return undefined;
+  if (!lines.includes(route.line.trim()) || surfaceStationAt(route, surfaceStopName(name)) !== name) return undefined;
   const index = route.stations.findIndex(stop => stop.name === surfaceStopName(name));
   if (index < 0) return undefined;
   const previous = route.stations[index - 1]?.name ?? '';

@@ -187,6 +187,15 @@ def coordinates(p, ramp, upright=False):
     return side * distance, height, along
 
 
+def covered(corner):
+    """Keep the ground above the app's tunnel roof, which is higher than the surveyed one where a tunnel lies shallow."""
+    x, height, along = corner
+    if CUTTING['startM'] <= along <= CUTTING['endM'] or height < 3.5:
+        return corner  # Open cutting, or its floor and slopes at the mouth.
+    lift = max(0, layout['coverM'] - height) * (1 - smoothstep((abs(x) - 6) / 10))
+    return x, height + lift, along
+
+
 def clip(face, axis, limit, sign):
     result = []
     for a, b in zip(face, face[1:] + face[:1]):
@@ -281,6 +290,8 @@ def export(asset, start, end, ramp, surroundings):
                     continue
                 middle = [sum(c[i] for c in corners) / len(corners) for i in range(3)]
                 corners = [tuple(m + (c - m) * leaf_scale for c, m in zip(corner, middle)) for corner in corners]
+            if is_street and 'coverM' in layout:
+                corners = [covered(corner) for corner in corners]
             part_of, limited = section, bounded
             if section == 'RunningWay' and min(abs(abs(x) - track_offset(a)) for x, _, a in corners) > (1.9 if OTHER_TRACKS else 2.6):
                 if not OTHER_TRACKS:

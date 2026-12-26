@@ -2,6 +2,16 @@
   "schemaVersion": 2,
   "style": "vvs-stadtbahn",
   "stations": {
+    "Arndt-/Spittastraße": {
+      "archetype": "surface-side",
+      "platform": {
+        "layout": "side",
+        "lengthM": 40,
+        "widthM": 2.4,
+        "heightM": 0.9,
+        "curved": true
+      }
+    },
     "Auwiesen": {
       "archetype": "surface-side",
       "platform": {
@@ -78,6 +88,16 @@
           "U13",
           "U16"
         ]
+      }
+    },
+    "Beethovenstraße": {
+      "archetype": "surface-side",
+      "platform": {
+        "layout": "side",
+        "lengthM": 40,
+        "widthM": 2.4,
+        "heightM": 0.9,
+        "curved": true
       }
     },
     "Bergfriedhof": {
@@ -251,9 +271,9 @@
     "Botnang": {
       "archetype": "terminus",
       "platform": {
-        "layout": "side",
+        "layout": "island",
         "lengthM": 40,
-        "widthM": 8,
+        "widthM": 6.2,
         "heightM": 0.8,
         "curved": true
       },
@@ -546,6 +566,16 @@
         "lengthM": 80,
         "widthM": 6.2,
         "heightM": 0.8,
+        "curved": true
+      }
+    },
+    "Eltinger Straße": {
+      "archetype": "surface-side",
+      "platform": {
+        "layout": "side",
+        "lengthM": 40,
+        "widthM": 2.4,
+        "heightM": 0.9,
         "curved": true
       }
     },
@@ -996,9 +1026,9 @@
     "Hedelfingen": {
       "archetype": "terminus",
       "platform": {
-        "layout": "side",
+        "layout": "island",
         "lengthM": 80,
-        "widthM": 8,
+        "widthM": 4.4,
         "heightM": 0.8,
         "curved": true
       },
@@ -1381,6 +1411,16 @@
         "vegetation": "urban"
       }
     },
+    "Lindpaintnerstraße": {
+      "archetype": "surface-side",
+      "platform": {
+        "layout": "side",
+        "lengthM": 40,
+        "widthM": 2.4,
+        "heightM": 0.9,
+        "curved": true
+      }
+    },
     "Löwentor": {
       "archetype": "surface-staggered",
       "platform": {
@@ -1619,6 +1659,16 @@
         "layout": "island",
         "lengthM": 80,
         "widthM": 5.3,
+        "heightM": 0.9,
+        "curved": true
+      }
+    },
+    "Millöckerstraße": {
+      "archetype": "surface-side",
+      "platform": {
+        "layout": "side",
+        "lengthM": 40,
+        "widthM": 2.4,
         "heightM": 0.9,
         "curved": true
       }
@@ -2041,6 +2091,16 @@
         "curved": true
       }
     },
+    "Raitelsberg": {
+      "archetype": "surface-side",
+      "platform": {
+        "layout": "side",
+        "lengthM": 40,
+        "widthM": 2.4,
+        "heightM": 0.9,
+        "curved": true
+      }
+    },
     "Riethmüllerhaus": {
       "archetype": "surface-island",
       "platform": {
@@ -2082,6 +2142,36 @@
       }
     },
     "Salzäcker": {
+      "archetype": "surface-side",
+      "platform": {
+        "layout": "side",
+        "lengthM": 40,
+        "widthM": 2.4,
+        "heightM": 0.9,
+        "curved": true
+      }
+    },
+    "Schlachthof": {
+      "archetype": "surface-side",
+      "platform": {
+        "layout": "side",
+        "lengthM": 40,
+        "widthM": 2.4,
+        "heightM": 0.9,
+        "curved": true
+      }
+    },
+    "Schloss-/Johannesstraße": {
+      "archetype": "surface-side",
+      "platform": {
+        "layout": "side",
+        "lengthM": 40,
+        "widthM": 2.4,
+        "heightM": 0.9,
+        "curved": true
+      }
+    },
+    "Schwab-/Bebelstraße": {
       "archetype": "surface-side",
       "platform": {
         "layout": "side",
@@ -2141,6 +2231,16 @@
         "curved": true
       }
     },
+    "Stadtwerke Stuttgart": {
+      "archetype": "surface-side",
+      "platform": {
+        "layout": "side",
+        "lengthM": 40,
+        "widthM": 2.4,
+        "heightM": 0.9,
+        "curved": true
+      }
+    },
     "Stöckach": {
       "archetype": "surface-side",
       "platform": {
@@ -2181,7 +2281,27 @@
         "curved": true
       }
     },
+    "Vogelsang": {
+      "archetype": "surface-side",
+      "platform": {
+        "layout": "side",
+        "lengthM": 40,
+        "widthM": 2.4,
+        "heightM": 0.9,
+        "curved": true
+      }
+    },
     "Waldeck": {
+      "archetype": "surface-side",
+      "platform": {
+        "layout": "side",
+        "lengthM": 40,
+        "widthM": 2.4,
+        "heightM": 0.9,
+        "curved": true
+      }
+    },
+    "Wangen Marktplatz": {
       "archetype": "surface-side",
       "platform": {
         "layout": "side",
