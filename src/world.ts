@@ -152,7 +152,8 @@ export class TransitWorld {
         this.route.sceneryStations ?? this.route.stations,
         this.guidewayKind,
         this.oppositeLaneOffsetM,
-        this.modeDefinition?.stationStyleId
+        this.modeDefinition?.stationStyleId,
+        this.route.line
       ),
       ...staatsgalerieTrackSpread(this.route, this.modeDefinition?.stationStyleId),
       ...cityTunnelTrackSpread(this.route, this.modeDefinition?.stationStyleId)

@@ -57,7 +57,8 @@ export class OsmSceneStreamer {
     private readonly buildingModels?: (lat: number, lon: number, height?: number) => readonly string[] | undefined,
     private readonly trackFootprintClearance?: (ring: THREE.Vector3[]) => boolean,
     private readonly nearestTrackPoint?: (lat: number, lon: number) => THREE.Vector3,
-    private readonly mappedModels: readonly MappedSceneryModel[] = []
+    private readonly mappedModels: readonly MappedSceneryModel[] = [],
+    private readonly runsAlongTrack?: (a: THREE.Vector3, b: THREE.Vector3) => boolean
   ) {
     if (stuttgartKit) this.kit = fetch('/data/scenery/stuttgart-kit.json.gz')
       .then(async response => {
@@ -338,7 +339,8 @@ export class OsmSceneStreamer {
         : geometry.type === 'MultiLineString'
           ? geometry.coordinates as number[][][]
           : [];
-      for (const line of lines) {
+      const drawn = pedestrian && !railway && !brunnel ? lines.flatMap(line => this.clearOfSelectedTrack(line)) : lines;
+      for (const line of drawn) {
         if (line.length < 2 || lineCount++ >= 260) break;
         if (subclass === 'platform' && this.touchesSelectedTrack(line)) continue;
         const lift = brunnel === 'bridge' ? 2.4 : 0;
@@ -1038,6 +1040,18 @@ export class OsmSceneStreamer {
   }
 
   /** The selected route's stops bring their own platforms, on tracks that can lie beside the mapped ones. */
+  /** Drops the parts of a path that lie along the selected tracks. Paths across them stay. */
+  private clearOfSelectedTrack(line: number[][]): number[][][] {
+    if (!this.runsAlongTrack) return [line];
+    const points = line.map(([lon, lat]) => this.projectGeo(lat, lon));
+    const runs: number[][][] = [[line[0]]];
+    for (let i = 1; i < line.length; i++) {
+      if (this.runsAlongTrack(points[i - 1], points[i])) runs.push([line[i]]);
+      else runs.at(-1)!.push(line[i]);
+    }
+    return runs.filter(run => run.length > 1);
+  }
+
   private touchesSelectedTrack(ring: number[][]): boolean {
     return !!this.trackClearance && ring.some(([lon, lat], index) => {
       const next = ring[(index + 1) % ring.length];

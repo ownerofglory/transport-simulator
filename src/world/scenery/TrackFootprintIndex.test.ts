@@ -18,3 +18,14 @@ it('reads the height of the drawn track in the open only', () => {
   expect(index.trackHeightNear(new THREE.Vector3(100,0,30), 20)).toBeUndefined();
   expect(index.trackHeightNear(new THREE.Vector3(180,0,0), 20)).toBeUndefined();
 });
+
+it('tells paths along the tracks from paths across or away from them', () => {
+  const curve = new THREE.LineCurve3(new THREE.Vector3(0,0,0), new THREE.Vector3(200,0,0));
+  const index = new TrackFootprintIndex(curve, { routeLengthM: 200, tunnelRanges: [] });
+  const along = (ax: number, az: number, bx: number, bz: number) => index.runsAlong(new THREE.Vector3(ax,0,az), new THREE.Vector3(bx,0,bz));
+  expect(along(20,3,60,4)).toBe(true);
+  expect(along(60,-4,20,-3)).toBe(true);
+  expect(along(40,-5,42,5)).toBe(false);
+  expect(along(20,3,60,20)).toBe(false);
+  expect(along(20,9,60,9)).toBe(false);
+});

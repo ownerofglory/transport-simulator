@@ -1017,5 +1017,235 @@
       "endM": 67
     },
     "terminus": true
+  },
+  "Neckargröningen Remseck": {
+    "asset": "neckargroeningen-remseck",
+    "center": {
+      "lat": 48.87358165,
+      "lon": 9.27066131
+    },
+    "headingRad": 1.960609,
+    "lines": ["U12"],
+    "south": [],
+    "north": ["Aldingen Brückenstraße"],
+    "hall": {
+      "startM": -52,
+      "endM": 46
+    },
+    "lateral": {
+      "startM": -70,
+      "stepM": 10,
+      "leftM": [6.18, 5.98, 5.77, 5.57, 5.36, 5.16, 4.96, 4.76, 4.57, 4.38, 4.19, 4.0, 3.76, 3.49]
+    },
+    "terminus": true
+  },
+  "Aldingen Brückenstraße": {
+    "asset": "aldingen-brueckenstrasse",
+    "center": {
+      "lat": 48.86677654,
+      "lon": 9.25804387
+    },
+    "headingRad": 2.482544,
+    "lines": ["U12"],
+    "south": ["Neckargröningen Remseck"],
+    "north": ["Aldingen Mühle"],
+    "hall": {
+      "startM": -100,
+      "endM": 100
+    },
+    "lateral": {
+      "startM": -110,
+      "stepM": 10,
+      "leftM": [3.76, 2.98, 1.99, 1.19, 0.66, 0.23, -0.09, -0.23, -0.25, -0.3, -0.38, -0.38, -0.13, 0.31, 0.85, 1.52, 2.34, 3.49, 4.85, 6.37, 8.1, 9.91, 11.73]
+    },
+    "cutting": {
+      "startM": -100,
+      "endM": 100
+    },
+    "treeThinning": 14
+  },
+  "Aldingen Mühle": {
+    "asset": "aldingen-muehle",
+    "center": {
+      "lat": 48.86137328,
+      "lon": 9.25351174
+    },
+    "headingRad": 2.783162,
+    "lines": ["U12"],
+    "south": ["Aldingen Brückenstraße"],
+    "north": ["Aldingen Hornbach"],
+    "hall": {
+      "startM": -104,
+      "endM": 100
+    },
+    "lateral": {
+      "startM": -120,
+      "stepM": 10,
+      "leftM": [6.4, 6.4, 5.57, 4.78, 4.08, 3.5, 2.98, 2.45, 1.94, 1.56, 1.29, 1.06, 0.89, 0.77, 0.7, 0.73, 0.82, 1.02, 1.36, 1.76, 2.15, 2.54, 2.94, 3.34]
+    },
+    "cutting": {
+      "startM": -104,
+      "endM": 100
+    },
+    "pits": [
+      [-1.55, 1.55, -70.2, -52.2]
+    ],
+    "treeThinning": 14
+  },
+  "Aldingen Hornbach": {
+    "asset": "aldingen-hornbach",
+    "center": {
+      "lat": 48.8569858,
+      "lon": 9.24906059
+    },
+    "headingRad": 2.271867,
+    "lines": ["U12"],
+    "south": ["Aldingen Mühle"],
+    "north": ["Mühlhausen (Stgt.)"],
+    "hall": {
+      "startM": -60,
+      "endM": 62
+    },
+    "lateral": {
+      "startM": -70,
+      "stepM": 10,
+      "leftM": [0.84, 0.88, 0.91, 0.93, 0.95, 0.96, 0.98, 0.99, 1.01, 1.04, 1.07, 1.13, 1.3, 1.57, 2.0, 2.7]
+    },
+    "otherTracks": true
+  },
+  "Mühlhausen (Stgt.)": {
+    "asset": "muehlhausen",
+    "center": {
+      "lat": 48.84119865,
+      "lon": 9.23022293
+    },
+    "headingRad": 2.05095,
+    "lines": ["U12"],
+    "south": ["Aldingen Hornbach"],
+    "north": ["Auwiesen"],
+    "hall": {
+      "startM": -62,
+      "endM": 64
+    },
+    "lateral": {
+      "startM": -80,
+      "stepM": 10,
+      "leftM": [4.87, 3.27, 1.99, 1.2, 0.74, 0.51, 0.42, 0.36, 0.31, 0.35, 0.5, 0.68, 0.86, 1.05, 1.25, 1.43, 1.59]
+    },
+    "otherTracks": true
+  },
+  "Mühlhausen (Stgt.) U14": {
+    "asset": "muehlhausen-u14",
+    "stop": "Mühlhausen (Stgt.)",
+    "center": {
+      "lat": 48.84100903,
+      "lon": 9.22983449
+    },
+    "headingRad": 2.05095,
+    "lines": ["U14"],
+    "south": [],
+    "north": ["Auwiesen"],
+    "hall": {
+      "startM": -88,
+      "endM": 27
+    },
+    "lateral": {
+      "startM": -100,
+      "stepM": 10,
+      "leftM": [1.24, 0.69, 0.42, 0.31, 0.23, 0.17, 0.11, 0.06, 0.04, 0.03, 0.0, -0.09, -0.21, -0.29, -0.41]
+    },
+    "originM": 35,
+    "otherTracks": true,
+    "terminus": true,
+    "frameTracks": ["U14", "left"],
+    "liveHost": {
+      "station": "Mühlhausen (Stgt.)",
+      "startM": -70,
+      "stepM": 10,
+      "northM": [2.18, 2.82, 3.53, 3.7, 3.7, 3.7, 3.7, 3.7, 3.7, 3.7, 3.7, 3.7, 3.53, 2.82, 2.18, 2.1],
+      "southM": [3.18, 4.42, 5.94, 6.44, 6.62, 6.76, 6.88, 7.0, 7.06, 7.03, 6.95, 6.85, 6.58, 5.78, 5.04, 4.48]
+    }
+  },
+  "Auwiesen": {
+    "asset": "auwiesen",
+    "center": {
+      "lat": 48.83944675,
+      "lon": 9.22487476
+    },
+    "headingRad": 2.056874,
+    "lines": ["U12", "U14"],
+    "south": ["Mühlhausen (Stgt.)"],
+    "north": ["Hofen"],
+    "hall": {
+      "startM": -50,
+      "endM": 50
+    },
+    "lateral": {
+      "startM": -60,
+      "stepM": 10,
+      "leftM": [1.14, 0.89, 0.82, 0.81, 0.83, 0.84, 0.88, 1.02, 1.24, 1.48, 1.85, 2.96, 5.57]
+    }
+  },
+  "Hofen": {
+    "asset": "hofen",
+    "center": {
+      "lat": 48.83636779,
+      "lon": 9.2221025
+    },
+    "headingRad": 2.234628,
+    "lines": ["U12", "U14"],
+    "south": ["Auwiesen"],
+    "north": ["Max-Eyth-See"],
+    "hall": {
+      "startM": -58,
+      "endM": 58
+    },
+    "lateral": {
+      "startM": -70,
+      "stepM": 10,
+      "leftM": [-0.7, -0.65, -0.6, -0.55, -0.51, -0.47, -0.45, -0.39, -0.19, 0.09, 0.33, 0.61, 0.94, 1.27, 1.59]
+    },
+    "stopM": 32.4
+  },
+  "Max-Eyth-See": {
+    "asset": "max-eyth-see",
+    "center": {
+      "lat": 48.83271914,
+      "lon": 9.21622252
+    },
+    "headingRad": 2.391107,
+    "lines": ["U12", "U14"],
+    "south": ["Hofen"],
+    "north": ["Wagrainäcker"],
+    "hall": {
+      "startM": -56,
+      "endM": 46
+    },
+    "lateral": {
+      "startM": -70,
+      "stepM": 10,
+      "leftM": [0.85, 0.85, 0.84, 0.82, 0.81, 0.84, 0.89, 0.95, 1.04, 1.13, 1.24, 1.34, 1.44, 1.55]
+    }
+  },
+  "Wagrainäcker": {
+    "asset": "wagrainaecker",
+    "center": {
+      "lat": 48.82964684,
+      "lon": 9.21215729
+    },
+    "headingRad": 2.548737,
+    "lines": ["U12", "U14"],
+    "south": ["Max-Eyth-See"],
+    "north": ["Bottroper Straße", "Elbestraße"],
+    "hall": {
+      "startM": -104,
+      "endM": 104
+    },
+    "lateral": {
+      "startM": -120,
+      "stepM": 10,
+      "leftM": [8.86, 7.52, 6.19, 4.85, 3.51, 2.22, 1.21, 0.51, -0.07, -0.51, -0.78, -0.9, -0.84, -0.59, -0.23, 0.41, 1.45, 2.68, 3.94, 5.34, 7.11, 9.11, 11.16, 13.44, 14.72]
+    },
+    "stopM": 47.8
   }
 }

@@ -82,7 +82,8 @@ const spreads = new Map<SurfaceStation, TrackSpreadProfile>();
 export function surfaceStationTrackX(name: SurfaceStation, direction: Direction, along: number): number {
   let spread = spreads.get(name);
   if (!spread) {
-    spread = new TrackSpreadProfile(islandSpreadZones([{ name: surfaceStopName(name), distanceM: 0 }], 'stadtbahn', TRACK_OFFSET_M, HAUPTBAHNHOF_STYLE));
+    spread = new TrackSpreadProfile(islandSpreadZones(
+      [{ name: surfaceStopName(name), distanceM: 0 }], 'stadtbahn', TRACK_OFFSET_M, HAUPTBAHNHOF_STYLE, SURFACE_STATIONS[name].lines[0]));
     spreads.set(name, spread);
   }
   return spread.laneOffsetAt(along, -direction * TRACK_OFFSET_M);

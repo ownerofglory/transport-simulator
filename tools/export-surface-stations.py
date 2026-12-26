@@ -96,7 +96,7 @@ CUTTING = layout.get('cutting')
 # Keep in step with trackLayout.ts.
 BASE_TRACK, CAR_HALF, END_CLEARANCE, TAPER = 2.1, 1.3, 4, 30
 platform = catalog[layout.get('stop', NAME)]['platform']
-ISLAND = platform['layout'] == 'island'
+ISLAND = platform['layout'] == 'island' and not set(layout['lines']) & set(platform.get('sideLines', []))
 # Platform edge, coping and guidance strips keep their real size. Only the paving between them stretches.
 RIGID = 2.4 if ISLAND else 1.5
 
@@ -124,7 +124,9 @@ centre = [(row[1] + row[2]) / 2 for row in frame]
 arc = [0.0]
 for a, b in zip(centre, centre[1:]):
     arc.append(arc[-1] + math.hypot(1, b - a))
-arc = [value - arc[ys.index(0)] for value in arc]
+# A second track pair can have its boarding position elsewhere in the shared scene.
+origin = arc[ys.index(layout.get('originM', 0))]
+arc = [value - origin for value in arc]
 
 
 def at(values, y):
@@ -157,7 +159,7 @@ def interpolate(knots, x):
     return knots[-1][1]
 
 
-def coordinates(p, ramp):
+def coordinates(p, ramp, upright=False):
     """Blender position to (left of the route, height above the rails, along the route)."""
     y = p.y
     for _ in range(6):
@@ -172,7 +174,8 @@ def coordinates(p, ramp):
     offset = track_offset(along)
     side, distance = math.copysign(1, lateral), abs(lateral)
     inner, target = max(half - RIGID, .05), max(offset - RIGID, .05)
-    distance = distance - half + offset if distance >= inner else distance * target / inner
+    if not (upright and distance < .45):  # Masts between the tracks keep their thickness.
+        distance = distance - half + offset if distance >= inner else distance * target / inner
     height = p.z - at(columns['rail'], y)
     if ramp:
         # The app's tunnel lies deeper than the surveyed one. Stretch the walls, not the portal opening.
@@ -255,12 +258,13 @@ def export(asset, start, end, ramp, surroundings):
         if not any(near):
             evaluated.to_mesh_clear()
             continue
-        positions = [coordinates(p, ramp) if inside or is_street else None for p, inside in zip(points, near)]
+        upright = obj.name.startswith(('Overhead line masts', 'Mast foundations'))
+        positions = [coordinates(p, ramp, upright) if inside or is_street else None for p, inside in zip(points, near)]
         for face in mesh.polygons:
             if face.index // fold % keep:
                 continue
             material = mesh.materials[face.material_index]
-            corners = [positions[i] or coordinates(points[i], ramp) for i in face.vertices]
+            corners = [positions[i] or coordinates(points[i], ramp, upright) for i in face.vertices]
             if is_street and CUTTING:
                 # Behind a tight bend one place has two positions along the track, which tears faces apart.
                 original = [points[i] for i in face.vertices]
@@ -268,6 +272,8 @@ def export(asset, start, end, ramp, surroundings):
                        zip(corners, corners[1:] + corners[:1], original, original[1:] + original[:1])):
                     torn += 1
                     continue
+            if not CUTTING and obj.name.startswith('Bench') and abs(corners[0][0]) > 9:
+                continue  # Park benches stand on ground that only the scene has.
             if tree and CUTTING and 'bark' in material.name.lower() and face.area < .08:
                 continue  # Twigs inside the crown.
             if tree and 'bark' not in material.name.lower():
@@ -343,12 +349,18 @@ def export(asset, start, end, ramp, surroundings):
 
     if CUTTING:
         # The app hides its ground here, so the space between and beside the two ballast beds needs a floor.
-        floor = next(m for m in bpy.data.materials if m.name in ('Grey-brown track ballast bed', 'Grey track ballast', 'Red porphyry ballast'))
+        floor = next(m for m in bpy.data.materials if m.name in ('Grey-brown track ballast bed', 'Grey track ballast', 'Red porphyry ballast', 'Grassed track'))
         beside = 3.4 if TWIN_BORE else 1.9
         steps = [start + (end - start) * k / 60 for k in range(61)]
-        add('Station', floor, True, [[(-r0, FLOOR_HEIGHT, a0), (r0, FLOOR_HEIGHT, a0), (r1, FLOOR_HEIGHT, a1), (-r1, FLOOR_HEIGHT, a1)]
-                                     for a0, a1 in zip(steps, steps[1:])
-                                     for r0, r1 in [(track_offset(a0) + beside, track_offset(a1) + beside)]], False)
+        between = [p for p in layout.get('pits', []) if p[0] < 0 < p[1]]
+        steps = sorted({*steps, *(a for p in between for a in p[2:4])})
+        for a0, a1 in zip(steps, steps[1:]):
+            r0, r1 = track_offset(a0) + beside, track_offset(a1) + beside
+            # Leave ramps and stairs between the tracks open.
+            pit = next((p for p in between if p[2] <= (a0 + a1) / 2 <= p[3]), None)
+            strips = [(-r0, pit[0], -r1, pit[0]), (pit[1], r0, pit[1], r1)] if pit else [(-r0, r0, -r1, r1)]
+            add('Station', floor, True, [[(x0, FLOOR_HEIGHT, a0), (x1, FLOOR_HEIGHT, a0), (x3, FLOOR_HEIGHT, a1), (x2, FLOOR_HEIGHT, a1)]
+                                         for x0, x1, x2, x3 in strips], False)
         if TWIN_BORE:
             # The vault is wider than the bores it opens into. Close the ends of the hall around them.
             vault = next(m for m in bpy.data.materials if m.name.startswith('Warm grey board-marked'))

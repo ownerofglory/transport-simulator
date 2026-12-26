@@ -115,17 +115,18 @@ export function islandSpreadZones(
   stations: readonly RouteStation[],
   guidewayKind: GuidewayKind,
   baseTrackOffsetM: number,
-  stationStyleId?: string
+  stationStyleId?: string,
+  line?: string
 ): TrackSpreadZone[] {
   const catalog = catalogFor(stationStyleId);
   if (!catalog) return [];
   const zones: TrackSpreadZone[] = [];
   for (const station of stations) {
     const widthM = catalogIslandWidthM(station.name, guidewayKind, stationStyleId);
-    if (widthM === null) continue;
+    const platform = catalog.get(station.name)?.platform;
+    if (widthM === null || (line && platform?.sideLines?.includes(line.trim()))) continue;
     const spreadM = islandTrackSpreadM(widthM, baseTrackOffsetM, vehicleHalfWidthM(guidewayKind));
     if (spreadM <= 0) continue;
-    const platform = catalog.get(station.name)?.platform;
     zones.push({
       centerM: station.distanceM,
       halfLengthM: islandSpreadHalfLengthM(platform?.spreadLengthM ?? platform?.lengthM ?? DEFAULT_ISLAND_LENGTH_M),
