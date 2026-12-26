@@ -46,7 +46,7 @@
     "Bad Cannstatt Wilhelmsplatz": {
       "archetype": "surface-interchange",
       "platform": {
-        "layout": "mixed",
+        "layout": "side",
         "lengthM": 80,
         "widthM": 8,
         "heightM": 0.8,
@@ -395,6 +395,16 @@
         ],
         "platformNumber": "2",
         "nameBandRepeatM": 28
+      }
+    },
+    "Daimlerplatz": {
+      "archetype": "surface-side",
+      "platform": {
+        "layout": "side",
+        "lengthM": 38,
+        "widthM": 2.4,
+        "heightM": 0.9,
+        "curved": true
       }
     },
     "Degerloch": {
@@ -845,6 +855,16 @@
         "dfiDisplays": 3
       }
     },
+    "Gnesener Straße": {
+      "archetype": "surface-island",
+      "platform": {
+        "layout": "island",
+        "lengthM": 60,
+        "widthM": 5.0,
+        "heightM": 0.9,
+        "curved": true
+      }
+    },
     "Hallschlag": {
       "archetype": "surface-island",
       "platform": {
@@ -928,9 +948,10 @@
     "Hauptfriedhof": {
       "archetype": "cutting",
       "platform": {
-        "layout": "side",
-        "lengthM": 80,
-        "widthM": 8,
+        "layout": "island",
+        "lengthM": 75,
+        "widthM": 6.7,
+        "spreadLengthM": 142,
         "heightM": 0.8,
         "curved": true
       },
@@ -1240,6 +1261,16 @@
         "curved": true
       }
     },
+    "Kursaal": {
+      "archetype": "surface-side",
+      "platform": {
+        "layout": "side",
+        "lengthM": 38,
+        "widthM": 2.4,
+        "heightM": 0.9,
+        "curved": true
+      }
+    },
     "Landauer Straße": {
       "archetype": "surface-side",
       "platform": {
@@ -1512,6 +1543,16 @@
         "vegetation": "urban"
       }
     },
+    "Metzstraße": {
+      "archetype": "surface-side",
+      "platform": {
+        "layout": "side",
+        "lengthM": 75,
+        "widthM": 2.4,
+        "heightM": 0.9,
+        "curved": true
+      }
+    },
     "Milchhof": {
       "archetype": "surface-island",
       "platform": {
@@ -1525,9 +1566,9 @@
     "Mineralbäder": {
       "archetype": "surface-interchange",
       "platform": {
-        "layout": "mixed",
+        "layout": "island",
         "lengthM": 80,
-        "widthM": 8,
+        "widthM": 10.2,
         "heightM": 0.8,
         "curved": true
       },
@@ -1776,9 +1817,9 @@
     "Neugereut": {
       "archetype": "terminus",
       "platform": {
-        "layout": "mixed",
-        "lengthM": 80,
-        "widthM": 8,
+        "layout": "island",
+        "lengthM": 75,
+        "widthM": 6.2,
         "heightM": 0.8,
         "curved": true
       },
@@ -1861,6 +1902,16 @@
       "environment": {
         "roadCrossing": true,
         "vegetation": "urban"
+      }
+    },
+    "Obere Ziegelei": {
+      "archetype": "surface-side",
+      "platform": {
+        "layout": "side",
+        "lengthM": 38,
+        "widthM": 2.4,
+        "heightM": 0.9,
+        "curved": true
       }
     },
     "Olgaeck": {
@@ -1951,6 +2002,16 @@
       }
     },
     "Sportpark Feuerbach": {
+      "archetype": "surface-side",
+      "platform": {
+        "layout": "side",
+        "lengthM": 75,
+        "widthM": 2.4,
+        "heightM": 0.9,
+        "curved": true
+      }
+    },
+    "Stöckach": {
       "archetype": "surface-side",
       "platform": {
         "layout": "side",
@@ -2717,9 +2778,9 @@
     "Steinhaldenfeld": {
       "archetype": "cutting",
       "platform": {
-        "layout": "side",
-        "lengthM": 80,
-        "widthM": 8,
+        "layout": "island",
+        "lengthM": 75,
+        "widthM": 8.1,
         "heightM": 0.8,
         "curved": true
       },

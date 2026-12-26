@@ -2170,5 +2170,305 @@
       [200, 9.5],
       [300, 10]
     ]
+  },
+  "Stöckach": {
+    "asset": "stoeckach",
+    "center": {
+      "lat": 48.7889825,
+      "lon": 9.19497396
+    },
+    "headingRad": 2.301762,
+    "lines": ["U1", "U2", "U4", "U9", "U11", "U14"],
+    "south": ["Metzstraße", "Karl-Olga-Krankenhaus"],
+    "north": ["Neckartor"],
+    "hall": {
+      "startM": -62,
+      "endM": 137
+    },
+    "lateral": {
+      "startM": -80,
+      "stepM": 10,
+      "leftM": [1.22, 1.22, 1.2, 1.13, 1.04, 1.0, 1.03, 1.1, 1.17, 1.24, 1.31, 1.37, 1.4, 1.4, 1.4, 1.4, 1.4, 1.4, 1.4, 1.4, 1.4, 1.41, 1.42, 1.42]
+    },
+    "cutting": {
+      "startM": -62,
+      "endM": 129.5
+    },
+    "treeThinning": 14,
+    "depth": [
+      [58, 0],
+      [90, 2.6],
+      [129.5, 5.5],
+      [200, 8.5],
+      [250, 10]
+    ]
+  },
+  "Metzstraße": {
+    "asset": "metzstrasse",
+    "center": {
+      "lat": 48.79223266,
+      "lon": 9.20053946
+    },
+    "headingRad": 2.294809,
+    "lines": ["U1", "U2", "U11", "U14"],
+    "south": ["Mineralbäder"],
+    "north": ["Stöckach"],
+    "hall": {
+      "startM": -46,
+      "endM": 60
+    },
+    "lateral": {
+      "startM": -60,
+      "stepM": 10,
+      "leftM": [0.77, 0.84, 0.88, 0.88, 0.85, 0.83, 0.81, 0.8, 0.8, 0.8, 0.8, 0.78, 0.68, 0.52]
+    }
+  },
+  "Mineralbäder": {
+    "asset": "mineralbaeder",
+    "center": {
+      "lat": 48.79693099,
+      "lon": 9.20572371
+    },
+    "headingRad": 2.227143,
+    "lines": ["U1", "U2", "U11", "U14"],
+    "south": ["Mercedesstraße", "Wilhelma"],
+    "north": ["Metzstraße"],
+    "hall": {
+      "startM": -46,
+      "endM": 56
+    },
+    "lateral": {
+      "startM": -60,
+      "stepM": 10,
+      "leftM": [-1.81, -1.47, -1.05, -0.64, -0.32, -0.02, 0.32, 0.72, 1.27, 2.18, 3.61, 5.75, 8.94, 13.49]
+    },
+    "otherTracks": true
+  },
+  "Mercedesstraße": {
+    "asset": "mercedesstrasse",
+    "center": {
+      "lat": 48.79998206,
+      "lon": 9.21168469
+    },
+    "headingRad": 2.124479,
+    "lines": ["U1", "U2", "U11", "U13", "U16"],
+    "south": ["Bad Cannstatt Wilhelmsplatz", "NeckarPark (Stadion)"],
+    "north": ["Mineralbäder", "Wilhelma"],
+    "hall": {
+      "startM": -64,
+      "endM": 104
+    },
+    "lateral": {
+      "startM": -80,
+      "stepM": 10,
+      "leftM": [-2.66, -1.67, -0.92, -0.28, 0.27, 0.61, 0.7, 0.7, 0.7, 0.7, 0.7, 0.7, 0.74, 0.86, 1.09, 1.51, 2.17, 2.92, 3.72, 4.65, 4.85]
+    },
+    "cutting": {
+      "startM": -64,
+      "endM": 104
+    },
+    "treeThinning": 14
+  },
+  "Bad Cannstatt Wilhelmsplatz": {
+    "asset": "bad-cannstatt-wilhelmsplatz",
+    "center": {
+      "lat": 48.80276655,
+      "lon": 9.21578709
+    },
+    "headingRad": 2.412786,
+    "lines": ["U1", "U2", "U13", "U16", "U19"],
+    "south": ["Daimlerplatz", "Uff-Kirchhof"],
+    "north": ["Mercedesstraße", "Cannstatter Wasen"],
+    "hall": {
+      "startM": -56,
+      "endM": 90
+    },
+    "lateral": {
+      "startM": -70,
+      "stepM": 10,
+      "leftM": [3.75, 0.78, -0.62, -0.79, -0.24, 0.38, 0.78, 0.93, 0.97, 0.87, 0.57, 0.13, -0.47, -1.09, -1.59, -1.81, -1.79, -1.67]
+    },
+    "cutting": {
+      "startM": -56,
+      "endM": 90
+    }
+  },
+  "Daimlerplatz": {
+    "asset": "daimlerplatz",
+    "center": {
+      "lat": 48.80530529,
+      "lon": 9.2190108
+    },
+    "headingRad": 2.425387,
+    "lines": ["U2", "U19"],
+    "south": ["Kursaal"],
+    "north": ["Bad Cannstatt Wilhelmsplatz"],
+    "hall": {
+      "startM": -28,
+      "endM": 30
+    },
+    "lateral": {
+      "startM": -40,
+      "stepM": 10,
+      "leftM": [0.78, 0.8, 0.8, 0.82, 0.84, 0.87, 0.9, 0.98, 1.09]
+    }
+  },
+  "Kursaal": {
+    "asset": "kursaal",
+    "center": {
+      "lat": 48.80914312,
+      "lon": 9.2223359
+    },
+    "headingRad": -2.823747,
+    "lines": ["U2", "U19"],
+    "south": ["Gnesener Straße"],
+    "north": ["Daimlerplatz"],
+    "hall": {
+      "startM": -34,
+      "endM": 34
+    },
+    "lateral": {
+      "startM": -50,
+      "stepM": 10,
+      "leftM": [-2.73, -1.21, -0.2, 0.23, 0.26, 0.21, 0.1, -0.06, -0.23, -0.38, -0.57]
+    }
+  },
+  "Gnesener Straße": {
+    "asset": "gnesener-strasse",
+    "center": {
+      "lat": 48.81245803,
+      "lon": 9.22858646
+    },
+    "headingRad": 2.009144,
+    "lines": ["U2", "U19"],
+    "south": ["Obere Ziegelei"],
+    "north": ["Kursaal"],
+    "hall": {
+      "startM": -44,
+      "endM": 36
+    },
+    "lateral": {
+      "startM": -60,
+      "stepM": 10,
+      "leftM": [0.28, 0.58, 0.89, 1.09, 1.21, 1.2, 1.1, 0.97, 0.84, 0.71, 0.58, 0.49]
+    }
+  },
+  "Obere Ziegelei": {
+    "asset": "obere-ziegelei",
+    "center": {
+      "lat": 48.81515103,
+      "lon": 9.23537278
+    },
+    "headingRad": 2.344716,
+    "lines": ["U2", "U19"],
+    "south": ["Hauptfriedhof"],
+    "north": ["Gnesener Straße"],
+    "hall": {
+      "startM": -34,
+      "endM": 44
+    },
+    "lateral": {
+      "startM": -50,
+      "stepM": 10,
+      "leftM": [-0.47, -0.36, -0.25, -0.17, -0.13, -0.09, -0.09, -0.12, -0.13, -0.17, -0.28, -0.63]
+    }
+  },
+  "Hauptfriedhof": {
+    "asset": "hauptfriedhof",
+    "center": {
+      "lat": 48.81900054,
+      "lon": 9.2371747
+    },
+    "headingRad": -2.949086,
+    "lines": ["U2", "U19"],
+    "south": ["Steinhaldenfeld"],
+    "north": ["Obere Ziegelei"],
+    "hall": {
+      "startM": -75,
+      "endM": 108
+    },
+    "lateral": {
+      "startM": -90,
+      "stepM": 10,
+      "leftM": [2.11, 2.03, 1.94, 1.8, 1.55, 1.23, 0.91, 0.64, 0.44, 0.25, 0.06, -0.13, -0.29, -0.44, -0.62, -0.8, -0.98, -1.17, -1.35, -1.53, -1.72, -1.77]
+    },
+    "cutting": {
+      "startM": -59,
+      "endM": 108
+    },
+    "treeThinning": 28,
+    "depth": [
+      [-281, 10],
+      [-205, 9],
+      [-104, 5.3],
+      [-59, 3.9],
+      [0, 2.5],
+      [24, 2.0],
+      [46, 1.4],
+      [78, 1.5],
+      [112, 2.3],
+      [150, 1],
+      [180, 0]
+    ]
+  },
+  "Steinhaldenfeld": {
+    "asset": "steinhaldenfeld",
+    "center": {
+      "lat": 48.82837727,
+      "lon": 9.2316554
+    },
+    "headingRad": -3.115645,
+    "lines": ["U2", "U19"],
+    "south": ["Neugereut"],
+    "north": ["Hauptfriedhof"],
+    "hall": {
+      "startM": -108,
+      "endM": 31
+    },
+    "lateral": {
+      "startM": -120,
+      "stepM": 10,
+      "leftM": [9.38, 8.79, 6.2, 4.21, 2.72, 1.51, 0.63, 0.06, -0.34, -0.57, -0.66, -0.68, -0.67, -0.59, -0.46, -0.31, -0.14, 0.17]
+    },
+    "cutting": {
+      "startM": -108,
+      "endM": 16.6
+    },
+    "treeThinning": 14,
+    "depth": [
+      [-300, 0],
+      [-240, 1.2],
+      [-180, 1.5],
+      [-112, 1.6],
+      [-75, 2.7],
+      [-50, 4.0],
+      [-25, 5.9],
+      [0, 7.3],
+      [17, 8.1],
+      [50, 9.8],
+      [110, 10],
+      [200, 10]
+    ]
+  },
+  "Neugereut": {
+    "asset": "neugereut",
+    "center": {
+      "lat": 48.83204117,
+      "lon": 9.23630339
+    },
+    "headingRad": 2.271263,
+    "lines": ["U2", "U19"],
+    "south": [],
+    "north": ["Steinhaldenfeld"],
+    "hall": {
+      "startM": -44,
+      "endM": 66
+    },
+    "lateral": {
+      "startM": -60,
+      "stepM": 10,
+      "leftM": [5.2, 5.18, 5.15, 5.13, 5.12, 5.15, 5.2, 5.26, 5.31, 5.34, 5.21, 4.92, 4.55, 4.08, 3.56]
+    },
+    "terminus": true
   }
 }
