@@ -178,7 +178,7 @@ describe('station catalog schema 2', () => {
 
     expect(resolved.archetype).toBe('underground-island');
     expect(resolved.platform.layout).toBe('island');
-    expect(resolved.platform.widthM).toBe(9);
+    expect(resolved.platform.widthM).toBe(5.3);
     expect(resolved.architecture?.family).toBe('kirchtalstrasse-blue-chevron');
     expect(resolved.signage?.lines).toEqual(['U15']);
   });

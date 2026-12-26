@@ -343,6 +343,7 @@ export class OsmSceneStreamer {
       for (const line of drawn) {
         if (line.length < 2 || lineCount++ >= 260) break;
         if (subclass === 'platform' && this.touchesSelectedTrack(line)) continue;
+        if (subclass === 'light_rail' && this.doublesSelectedTrack(line)) continue;
         const lift = brunnel === 'bridge' ? 2.4 : 0;
         const points = await this.projectLine(line, lift);
         if (railway) {
@@ -1050,6 +1051,15 @@ export class OsmSceneStreamer {
       else runs.at(-1)!.push(line[i]);
     }
     return runs.filter(run => run.length > 1);
+  }
+
+  /** The app centres its tracks on the route line, so the mapped pair can lie a whole island platform beside them and run on past the last stop. */
+  private doublesSelectedTrack(line: number[][]): boolean {
+    return !!this.trackClearance && !!this.nearestTrackPoint && line.every(([lon, lat]) => {
+      const point = this.projectGeo(lat, lon);
+      const track = this.nearestTrackPoint!(lat, lon);
+      return Math.hypot(point.x - track.x, point.z - track.z) < 25;
+    });
   }
 
   private touchesSelectedTrack(ring: number[][]): boolean {

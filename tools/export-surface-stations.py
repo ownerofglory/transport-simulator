@@ -176,7 +176,7 @@ def coordinates(p, ramp, upright=False):
     inner, target = max(half - RIGID, .05), max(offset - RIGID, .05)
     if not (upright and distance < .45):  # Posts between the tracks keep their thickness.
         distance = distance - half + offset if distance >= inner else distance * target / inner
-    height = p.z - at(columns['rail'], y)
+    height = p.z - at(columns['rail'], p.y)  # The scenes set heights by y, not by the foot of the perpendicular.
     if ramp:
         # The app's tunnel lies deeper than the surveyed one. Stretch the walls, not the portal opening.
         street, depth = at(columns['street'], y), interpolate(layout['ramp']['depth'], along)
