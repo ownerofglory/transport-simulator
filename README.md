@@ -59,11 +59,11 @@ The app uses:
 
 | | |
 |---|---|
-| ![Simulator chase view](docs/assets/01_simulator_chase_view.png) Chase-camera view of a Stadtbahn U12 service | ![Simulator passenger view](docs/assets/02_simulator_passenger_view.png) Passenger ride view |
-| ![Simulator tunnel](docs/assets/03_simulator_tunnel.png) Underground Stadtbahn tunnel section | ![Simulator photo mode](docs/assets/04_simulator_photo_mode.png) Photo mode |
-| ![Simulator S-Bahn](docs/assets/05_simulator_s-bahn.png) S-Bahn service | ![Live mode 3D map](docs/assets/06_live_mode_3d_map.png) Live mode, 3D map |
+| ![Simulator chase view](docs/assets/01_simulator_chase_view.png) Chase-camera view of a Stadtbahn U12 service at Löwentor | ![Simulator passenger view](docs/assets/02_simulator_passenger_view.png) Passenger ride view on the Stadtbahn U6 |
+| ![Simulator tunnel](docs/assets/03_simulator_tunnel.png) Underground Stadtbahn station Hauptbahnhof (Arnulf-Klett-Platz) | ![Simulator photo mode](docs/assets/04_simulator_photo_mode.png) Photo mode, Stadtbahn U12 at Budapester Platz |
+| ![Simulator S-Bahn](docs/assets/05_simulator_s-bahn.png) S-Bahn S1 service at Bad Cannstatt | ![Live mode 3D map](docs/assets/06_live_mode_3d_map.png) Live mode, 3D map |
 | ![Live mode 2D top view](docs/assets/07_live_mode_2d_map_top_view.png) Live mode, 2D top-down map | ![Live mode follow view](docs/assets/08_live_mode_follow_view.png) Live mode, follow view |
-| ![Karlsruhe underground station](docs/assets/09_underground_station_karlsruhe.png) Karlsruhe Kombilösung underground Stadtbahn station | ![Stuttgart underground S-Bahn station](docs/assets/10_underground_sbahn_station_stuttgart.png) Stuttgart Stammstrecke underground S-Bahn station |
+| ![Karlsruhe underground station](docs/assets/09_underground_station_karlsruhe.png) Karlsruhe Kombilösung underground Stadtbahn station | ![Stuttgart underground S-Bahn station](docs/assets/10_underground_sbahn_station_stuttgart.png) Stuttgart Stammstrecke underground S-Bahn station Stadtmitte |
 
 ## Requirements
 
