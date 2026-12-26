@@ -2607,8 +2607,8 @@
       "lon": 9.24282933
     },
     "headingRad": 1.361505,
-    "lines": ["U4"],
-    "south": ["Untertürkheim Bf"],
+    "lines": ["U4", "U9"],
+    "south": ["Untertürkheim Bf", "Wangen Marktplatz"],
     "north": ["Inselstraße"],
     "hall": {
       "startM": -34,
@@ -2939,5 +2939,904 @@
       "leftM": [2.5, 2.49, 2.44, 2.3, 2.13, 2.03, 2.09, 2.41, 3.1, 4.42]
     },
     "terminus": true
+  },
+  "Hedelfingen": {
+    "asset": "hedelfingen",
+    "center": {
+      "lat": 48.76009991,
+      "lon": 9.25431302
+    },
+    "headingRad": 0.499948,
+    "lines": ["U9", "U13"],
+    "south": [],
+    "north": ["Stadtwerke Stuttgart"],
+    "hall": {
+      "startM": -33.6,
+      "endM": 52
+    },
+    "lateral": {
+      "startM": -50,
+      "stepM": 10,
+      "leftM": [4.28, 4.07, 3.86, 3.65, 3.44, 3.23, 3.02, 2.82, 2.62, 2.43, 2.24, 2.06, 1.92]
+    },
+    "cutting": {
+      "startM": -33.6,
+      "endM": 52
+    },
+    "terminus": true,
+    "treeThinning": 14
+  },
+  "Stadtwerke Stuttgart": {
+    "asset": "stadtwerke-stuttgart",
+    "center": {
+      "lat": 48.76691877,
+      "lon": 9.2490083
+    },
+    "headingRad": 0.46068,
+    "lines": ["U9", "U13"],
+    "south": ["Hedelfingen"],
+    "north": ["Wangen Marktplatz"],
+    "hall": {
+      "startM": -41,
+      "endM": 30.4
+    },
+    "lateral": {
+      "startM": -60,
+      "stepM": 10,
+      "leftM": [-0.78, -0.7, -0.61, -0.49, -0.36, -0.28, -0.24, -0.21, -0.15, -0.05, 0.09, 0.23]
+    }
+  },
+  "Wangen Marktplatz": {
+    "asset": "wangen-marktplatz",
+    "center": {
+      "lat": 48.77153963,
+      "lon": 9.24539884
+    },
+    "headingRad": 0.438115,
+    "lines": ["U9", "U13"],
+    "south": ["Stadtwerke Stuttgart"],
+    "north": ["Wasenstraße"],
+    "hall": {
+      "startM": -30,
+      "endM": 40
+    },
+    "lateral": {
+      "startM": -40,
+      "stepM": 10,
+      "leftM": [-0.93, -0.64, -0.43, -0.3, -0.24, -0.19, -0.19, -0.26, -0.43, -1.24]
+    }
+  },
+  "Wasenstraße U9": {
+    "asset": "wasenstrasse-u9",
+    "stop": "Wasenstraße",
+    "center": {
+      "lat": 48.77548887,
+      "lon": 9.24465623
+    },
+    "headingRad": 0.699598,
+    "lines": ["U9", "U13"],
+    "south": ["Wangen Marktplatz"],
+    "north": ["Inselstraße", "Untertürkheim Bf"],
+    "hall": {
+      "startM": -24,
+      "endM": 38.2
+    },
+    "lateral": {
+      "startM": -40,
+      "stepM": 10,
+      "leftM": [4.42, 2.27, 0.88, 0.14, -0.25, -0.32, -0.0, 0.6, 1.33, 2.25]
+    }
+  },
+  "Schlachthof": {
+    "asset": "schlachthof",
+    "center": {
+      "lat": 48.78718391,
+      "lon": 9.21759127
+    },
+    "headingRad": 0.710572,
+    "lines": ["U9"],
+    "south": ["Wangener-/Landhausstraße"],
+    "north": ["Raitelsberg"],
+    "hall": {
+      "startM": -31.4,
+      "endM": 32.4
+    },
+    "lateral": {
+      "startM": -50,
+      "stepM": 10,
+      "leftM": [4.05, 2.48, 1.16, 0.43, 0.16, 0.04, 0.02, 0.13, 0.44, 1.11, 2.2]
+    }
+  },
+  "Raitelsberg": {
+    "asset": "raitelsberg",
+    "center": {
+      "lat": 48.78895183,
+      "lon": 9.21228459
+    },
+    "headingRad": 1.814847,
+    "lines": ["U9"],
+    "south": ["Schlachthof"],
+    "north": ["Bergfriedhof"],
+    "hall": {
+      "startM": -30,
+      "endM": 32
+    },
+    "lateral": {
+      "startM": -40,
+      "stepM": 10,
+      "leftM": [3.57, 2.3, 1.4, 0.84, 0.59, 0.49, 0.37, 0.03, -0.61, -1.64]
+    }
+  },
+  "Berliner Platz (Liederhalle) U9": {
+    "asset": "berliner-platz-liederhalle-u9",
+    "stop": "Berliner Platz (Liederhalle)",
+    "center": {
+      "lat": 48.77855184,
+      "lon": 9.16913597
+    },
+    "headingRad": 1.947812,
+    "lines": ["U1", "U9", "U11"],
+    "south": ["Börsenplatz"],
+    "north": ["Schloss-/Johannesstraße", "Berliner Platz (Hohe Straße)", "Rotebühlplatz"],
+    "hall": {
+      "startM": -49,
+      "endM": 56.4
+    },
+    "lateral": {
+      "startM": -60,
+      "stepM": 10,
+      "leftM": [1.32, 0.9, 0.69, 0.65, 0.65, 0.67, 0.73, 0.85, 1.08, 1.45, 1.88, 2.36, 2.86, 3.48]
+    }
+  },
+  "Schloss-/Johannesstraße": {
+    "asset": "schloss-johannesstrasse",
+    "center": {
+      "lat": 48.77637646,
+      "lon": 9.16237342
+    },
+    "headingRad": 1.991902,
+    "lines": ["U2", "U9"],
+    "south": ["Berliner Platz (Hohe Straße)", "Berliner Platz (Liederhalle)"],
+    "north": ["Schwab-/Bebelstraße"],
+    "hall": {
+      "startM": -68,
+      "endM": 73
+    },
+    "lateral": {
+      "startM": -80,
+      "stepM": 10,
+      "leftM": [-1.27, -0.97, -0.67, -0.37, -0.11, 0.03, 0.09, 0.13, 0.16, 0.17, 0.26, 0.41, 0.55, 0.75, 1.03, 1.34, 1.69, 2.08]
+    },
+    "stopM": 42.0
+  },
+  "Schwab-/Bebelstraße": {
+    "asset": "schwab-bebelstrasse",
+    "center": {
+      "lat": 48.77503777,
+      "lon": 9.15501541
+    },
+    "headingRad": 1.617568,
+    "lines": ["U2", "U9"],
+    "south": ["Schloss-/Johannesstraße"],
+    "north": ["Arndt-/Spittastraße"],
+    "hall": {
+      "startM": -51.4,
+      "endM": 64
+    },
+    "lateral": {
+      "startM": -70,
+      "stepM": 10,
+      "leftM": [1.81, 1.1, 0.58, 0.35, 0.35, 0.52, 0.67, 0.72, 0.73, 0.76, 0.84, 0.96, 1.1, 1.32, 1.76, 2.32]
+    }
+  },
+  "Arndt-/Spittastraße": {
+    "asset": "arndt-spittastrasse",
+    "center": {
+      "lat": 48.77486356,
+      "lon": 9.15078364
+    },
+    "headingRad": 1.622482,
+    "lines": ["U2", "U9"],
+    "south": ["Schwab-/Bebelstraße"],
+    "north": ["Vogelsang"],
+    "hall": {
+      "startM": -43.8,
+      "endM": 22
+    },
+    "lateral": {
+      "startM": -60,
+      "stepM": 10,
+      "leftM": [0.61, 0.59, 0.56, 0.55, 0.55, 0.55, 0.55, 0.55, 0.55, 0.55, 0.55]
+    }
+  },
+  "Vogelsang": {
+    "asset": "vogelsang",
+    "center": {
+      "lat": 48.77467649,
+      "lon": 9.14593962
+    },
+    "headingRad": 1.62723,
+    "lines": ["U2", "U9"],
+    "south": ["Arndt-/Spittastraße"],
+    "north": ["Herderplatz"],
+    "hall": {
+      "startM": -25,
+      "endM": 36
+    },
+    "lateral": {
+      "startM": -40,
+      "stepM": 10,
+      "leftM": [-0.36, 0.05, 0.3, 0.38, 0.42, 0.53, 0.66, 0.81, 1.16, 2.1]
+    }
+  },
+  "Herderplatz": {
+    "asset": "herderplatz",
+    "center": {
+      "lat": 48.77227663,
+      "lon": 9.14145674
+    },
+    "headingRad": 2.357948,
+    "lines": ["U2", "U9"],
+    "south": ["Vogelsang"],
+    "north": ["Lindpaintnerstraße"],
+    "hall": {
+      "startM": -76,
+      "endM": 80
+    },
+    "lateral": {
+      "startM": -90,
+      "stepM": 10,
+      "leftM": [-0.86, -0.6, -0.35, -0.1, 0.16, 0.39, 0.53, 0.57, 0.58, 0.55, 0.25, -0.39, -1.25, -2.66, -4.72, -7.06, -9.59, -12.57, -15.85]
+    },
+    "cutting": {
+      "startM": -35.4,
+      "endM": 41.4
+    },
+    "coverM": 6.2,
+    "treeThinning": 44,
+    "mouthM": -117,
+    "depth": [
+      [-245, 0],
+      [-117, 1.4],
+      [-35.4, 5.1],
+      [0, 5],
+      [41.4, 12],
+      [69, 16.9],
+      [128, 26.9],
+      [184, 31.1],
+      [251, 35.1],
+      [298, 38.5],
+      [408, 34],
+      [470, 27.9],
+      [551, 15.1],
+      [591, 5.1]
+    ]
+  },
+  "Lindpaintnerstraße": {
+    "asset": "lindpaintnerstrasse",
+    "center": {
+      "lat": 48.77400728,
+      "lon": 9.13429177
+    },
+    "headingRad": 0.317724,
+    "lines": ["U2", "U9"],
+    "south": ["Herderplatz"],
+    "north": ["Beethovenstraße"],
+    "hall": {
+      "startM": -78,
+      "endM": 60
+    },
+    "lateral": {
+      "startM": -90,
+      "stepM": 10,
+      "leftM": [-7.51, -5.51, -3.6, -2.17, -1.43, -1.05, -0.8, -0.64, -0.55, -0.49, -0.44, -0.45, -0.46, -0.41, -0.35, -0.28, -0.21]
+    },
+    "cutting": {
+      "startM": -62.4,
+      "endM": 60
+    },
+    "coverM": 6.2,
+    "treeThinning": 72,
+    "depth": [
+      [-62.4, 5.1],
+      [-31, 2.6],
+      [0, 0],
+      [30, 0]
+    ]
+  },
+  "Beethovenstraße": {
+    "asset": "beethovenstrasse",
+    "center": {
+      "lat": 48.77721417,
+      "lon": 9.13334114
+    },
+    "headingRad": -0.486066,
+    "lines": ["U2", "U9"],
+    "south": ["Lindpaintnerstraße"],
+    "north": ["Millöckerstraße"],
+    "hall": {
+      "startM": -37.2,
+      "endM": 33.2
+    },
+    "lateral": {
+      "startM": -50,
+      "stepM": 10,
+      "leftM": [-5.34, -2.88, -1.41, -0.66, -0.32, -0.18, -0.14, -0.12, -0.1, -0.07, -0.04]
+    }
+  },
+  "Millöckerstraße": {
+    "asset": "milloeckerstrasse",
+    "center": {
+      "lat": 48.77942331,
+      "lon": 9.13204079
+    },
+    "headingRad": 1.73053,
+    "lines": ["U2", "U9"],
+    "south": ["Beethovenstraße"],
+    "north": ["Eltinger Straße"],
+    "hall": {
+      "startM": -51,
+      "endM": 42
+    },
+    "lateral": {
+      "startM": -70,
+      "stepM": 10,
+      "leftM": [6.53, 3.62, 1.7, 0.65, 0.25, 0.17, 0.17, 0.19, 0.23, 0.29, 0.37, 0.46, 0.53, 0.61]
+    },
+    "pits": [
+      [-60, 60, -60, -40]
+    ]
+  },
+  "Eltinger Straße": {
+    "asset": "eltinger-strasse",
+    "center": {
+      "lat": 48.77924033,
+      "lon": 9.12683585
+    },
+    "headingRad": 1.502644,
+    "lines": ["U2", "U9"],
+    "south": ["Millöckerstraße"],
+    "north": ["Botnang"],
+    "hall": {
+      "startM": -32.6,
+      "endM": 39.8
+    },
+    "lateral": {
+      "startM": -50,
+      "stepM": 10,
+      "leftM": [0.98, 0.92, 0.85, 0.78, 0.71, 0.66, 0.62, 0.6, 0.57, 0.5, 0.41]
+    }
+  },
+  "Botnang": {
+    "asset": "botnang",
+    "center": {
+      "lat": 48.77866988,
+      "lon": 9.12218106
+    },
+    "headingRad": -1.282312,
+    "lines": ["U2", "U9"],
+    "south": [],
+    "north": ["Eltinger Straße"],
+    "hall": {
+      "startM": -54,
+      "endM": 47.2
+    },
+    "lateral": {
+      "startM": -70,
+      "stepM": 10,
+      "leftM": [-4.74, -4.7, -4.67, -4.63, -4.59, -4.53, -4.42, -4.3, -4.18, -4.03, -3.86, -3.68, -3.48, -3.18]
+    },
+    "terminus": true
+  },
+  "Stammheim": {
+    "asset": "stammheim",
+    "center": {
+      "lat": 48.85004562,
+      "lon": 9.15617426
+    },
+    "headingRad": 3.131837,
+    "lines": ["U15"],
+    "south": [],
+    "north": ["Korntaler Straße"],
+    "hall": {
+      "startM": -30,
+      "endM": 30
+    },
+    "lateral": {
+      "startM": -40,
+      "stepM": 10,
+      "leftM": [6.89, 6.4, 5.9, 5.38, 4.83, 4.17, 3.23, 2.04, 0.8]
+    },
+    "terminus": true
+  },
+  "Korntaler Straße": {
+    "asset": "korntaler-strasse",
+    "center": {
+      "lat": 48.84673967,
+      "lon": 9.15712448
+    },
+    "headingRad": -2.817655,
+    "lines": ["U15"],
+    "south": ["Stammheim"],
+    "north": ["Heutingsheimer Straße"],
+    "hall": {
+      "startM": -26,
+      "endM": 34
+    },
+    "lateral": {
+      "startM": -40,
+      "stepM": 10,
+      "leftM": [-2.6, -1.95, -1.38, -0.9, -0.54, -0.33, -0.24, -0.27, -0.4, -0.55]
+    }
+  },
+  "Heutingsheimer Straße": {
+    "asset": "heutingsheimer-strasse",
+    "center": {
+      "lat": 48.84244734,
+      "lon": 9.15931802
+    },
+    "headingRad": -2.826346,
+    "lines": ["U15"],
+    "south": ["Korntaler Straße"],
+    "north": ["Wimpfener Straße"],
+    "hall": {
+      "startM": -33,
+      "endM": 26
+    },
+    "lateral": {
+      "startM": -50,
+      "stepM": 10,
+      "leftM": [0.73, 0.41, 0.31, 0.26, 0.2, 0.14, 0.06, -0.03, -0.13, -0.24]
+    }
+  },
+  "Wimpfener Straße": {
+    "asset": "wimpfener-strasse",
+    "center": {
+      "lat": 48.8382861,
+      "lon": 9.16097352
+    },
+    "headingRad": -2.12078,
+    "lines": ["U15"],
+    "south": ["Heutingsheimer Straße"],
+    "north": ["Salzwiesenstraße"],
+    "hall": {
+      "startM": -24,
+      "endM": 24
+    },
+    "lateral": {
+      "startM": -40,
+      "stepM": 10,
+      "leftM": [1.06, 0.18, -0.11, -0.16, -0.19, -0.25, -0.37, -0.92, -2.41]
+    }
+  },
+  "Salzwiesenstraße": {
+    "asset": "salzwiesenstrasse",
+    "center": {
+      "lat": 48.83641307,
+      "lon": 9.16284051
+    },
+    "headingRad": -2.644065,
+    "lines": ["U15"],
+    "south": ["Wimpfener Straße"],
+    "north": ["Kirchtalstraße"],
+    "hall": {
+      "startM": -70,
+      "endM": 80
+    },
+    "lateral": {
+      "startM": -80,
+      "stepM": 10,
+      "leftM": [4.03, 3.17, 2.11, 1.32, 0.76, 0.29, -0.04, -0.16, -0.17, -0.09, 0.01, -0.02, -0.14, -0.27, -0.35, -0.28, -0.03, 0.25]
+    },
+    "cutting": {
+      "startM": -70,
+      "endM": 65
+    },
+    "treeThinning": 28,
+    "depth": [
+      [-60, 0],
+      [-40, 0.1],
+      [-20, 0.5],
+      [0, 1.6],
+      [20, 2.6],
+      [40, 3.8],
+      [65, 5.2],
+      [100, 7.4],
+      [160, 10],
+      [240, 10]
+    ]
+  },
+  "Kirchtalstraße": {
+    "asset": "kirchtalstrasse",
+    "center": {
+      "lat": 48.83223838,
+      "lon": 9.17060441
+    },
+    "headingRad": -1.791963,
+    "lines": ["U15"],
+    "south": ["Salzwiesenstraße"],
+    "north": ["Zuffenhausen Rathaus"],
+    "hall": {
+      "startM": -76,
+      "endM": 101
+    },
+    "lateral": {
+      "startM": -90,
+      "stepM": 10,
+      "leftM": [8.01, 5.16, 2.39, 0.14, -1.13, -1.7, -1.9, -1.91, -1.87, -1.83, -1.79, -1.75, -1.73, -1.71, -1.7, -1.68, -1.6, -1.43, -1.34, -1.27, -1.17, -1.15]
+    },
+    "cutting": {
+      "startM": -37.6,
+      "endM": 78
+    },
+    "daylightShade": 1,
+    "treeThinning": 28
+  },
+  "Zuffenhausen Rathaus": {
+    "asset": "zuffenhausen-rathaus",
+    "center": {
+      "lat": 48.83059116,
+      "lon": 9.17468489
+    },
+    "headingRad": -3.028497,
+    "lines": ["U15"],
+    "south": ["Kirchtalstraße"],
+    "north": ["Hohensteinstraße"],
+    "hall": {
+      "startM": -52,
+      "endM": 104
+    },
+    "lateral": {
+      "startM": -70,
+      "stepM": 10,
+      "leftM": [-1.21, -0.28, 0.15, 0.43, 0.56, 0.55, 0.51, 0.44, 0.34, 0.23, 0.12, 0.01, -0.04, -0.14, -0.62, -1.52, -3.02, -5.09, -7.54, -8.06]
+    },
+    "cutting": {
+      "startM": -33.6,
+      "endM": 104
+    },
+    "treeThinning": 28,
+    "depth": [
+      [-640, 10],
+      [-540, 8],
+      [-470, 6.2],
+      [-393, 5.6],
+      [-292, 5.6],
+      [-185, 9],
+      [-153, 7.8],
+      [-134, 6.2],
+      [-106, 5.8],
+      [-70, 5],
+      [-33.6, 4.2],
+      [0, 2.6],
+      [30, 1.6],
+      [60, 1],
+      [104, 0.3],
+      [130, 0]
+    ]
+  },
+  "Eugensplatz": {
+    "asset": "eugensplatz",
+    "center": {
+      "lat": 48.7780059,
+      "lon": 9.19046171
+    },
+    "headingRad": -0.30884,
+    "lines": ["U15"],
+    "south": ["Olgaeck"],
+    "north": ["Heidehofstraße"],
+    "hall": {
+      "startM": -21,
+      "endM": 22
+    },
+    "lateral": {
+      "startM": -40,
+      "stepM": 10,
+      "leftM": [-0.47, -0.42, -0.38, -0.39, -0.43, -0.51, -0.58, -0.68, -0.98]
+    }
+  },
+  "Heidehofstraße": {
+    "asset": "heidehofstrasse",
+    "center": {
+      "lat": 48.77883397,
+      "lon": 9.19269629
+    },
+    "headingRad": 2.935926,
+    "lines": ["U15"],
+    "south": ["Eugensplatz"],
+    "north": ["Stafflenbergstraße"],
+    "hall": {
+      "startM": -25,
+      "endM": 30
+    },
+    "lateral": {
+      "startM": -40,
+      "stepM": 10,
+      "leftM": [0.25, 0.19, 0.08, 0.03, 0.01, 0.02, 0.03, 0.01, -0.07]
+    }
+  },
+  "Stafflenbergstraße": {
+    "asset": "stafflenbergstrasse",
+    "center": {
+      "lat": 48.77541366,
+      "lon": 9.19192806
+    },
+    "headingRad": -2.247631,
+    "lines": ["U15"],
+    "south": ["Heidehofstraße"],
+    "north": ["Bubenbad"],
+    "hall": {
+      "startM": -22,
+      "endM": 34
+    },
+    "lateral": {
+      "startM": -40,
+      "stepM": 10,
+      "leftM": [8.63, 5.73, 4.08, 3.07, 2.4, 2.04, 1.84, 1.64, 1.48, 1.4]
+    }
+  },
+  "Bubenbad": {
+    "asset": "bubenbad",
+    "center": {
+      "lat": 48.77337696,
+      "lon": 9.19455282
+    },
+    "headingRad": -2.950744,
+    "lines": ["U15"],
+    "south": ["Stafflenbergstraße"],
+    "north": ["Payerstraße"],
+    "hall": {
+      "startM": -66,
+      "endM": 67
+    },
+    "lateral": {
+      "startM": -80,
+      "stepM": 10,
+      "leftM": [-22.6, -16.78, -11.04, -5.33, 0.44, 5.89, 10.22, 12.88, 13.57, 12.57, 10.83, 8.93, 6.98, 5.01, 3.02, 1.05, -0.89]
+    },
+    "stopM": -48.7
+  },
+  "Payerstraße": {
+    "asset": "payerstrasse",
+    "center": {
+      "lat": 48.76976042,
+      "lon": 9.19549788
+    },
+    "headingRad": 2.543388,
+    "lines": ["U15"],
+    "south": ["Bubenbad"],
+    "north": ["Geroksruhe"],
+    "hall": {
+      "startM": -64,
+      "endM": 73
+    },
+    "lateral": {
+      "startM": -80,
+      "stepM": 10,
+      "leftM": [-46.92, -34.99, -23.05, -11.22, -0.19, 8.53, 14.17, 17.26, 18.37, 17.78, 16.32, 14.75, 13.25, 11.84, 10.65, 9.65, 8.86, 8.29]
+    },
+    "stopM": 58.7
+  },
+  "Geroksruhe": {
+    "asset": "geroksruhe",
+    "center": {
+      "lat": 48.76622117,
+      "lon": 9.20114292
+    },
+    "headingRad": -2.641064,
+    "lines": ["U15"],
+    "south": ["Payerstraße"],
+    "north": ["Stelle"],
+    "hall": {
+      "startM": -33,
+      "endM": 33
+    },
+    "lateral": {
+      "startM": -50,
+      "stepM": 10,
+      "leftM": [-8.59, -4.37, -1.88, -0.59, -0.03, 0.09, -0.08, -0.48, -1.24, -2.79, -5.47]
+    }
+  },
+  "Stelle": {
+    "asset": "stelle",
+    "center": {
+      "lat": 48.76124167,
+      "lon": 9.19983082
+    },
+    "headingRad": 2.155729,
+    "lines": ["U15"],
+    "south": ["Geroksruhe"],
+    "north": ["Ruhbank (Fernsehturm)"],
+    "hall": {
+      "startM": -27.5,
+      "endM": 28
+    },
+    "lateral": {
+      "startM": -40,
+      "stepM": 10,
+      "leftM": [-3.66, -1.22, 0.08, 0.62, 0.74, 0.62, 0.35, 0.03, -0.36]
+    }
+  },
+  "Fellbach Lutherkirche": {
+    "asset": "fellbach-lutherkirche",
+    "center": {
+      "lat": 48.80904532,
+      "lon": 9.27645161
+    },
+    "headingRad": 1.523324,
+    "lines": ["U1", "U16"],
+    "south": [],
+    "north": ["Fellbach Schwabenlandhalle"],
+    "hall": {
+      "startM": -32,
+      "endM": 34
+    },
+    "lateral": {
+      "startM": -50,
+      "stepM": 10,
+      "leftM": [-0.31, -0.25, -0.19, -0.13, -0.07, 0.0, 0.11, 0.24, 0.38, 0.51, 0.65]
+    },
+    "originM": 4,
+    "terminus": true
+  },
+  "Fellbach Schwabenlandhalle": {
+    "asset": "fellbach-schwabenlandhalle",
+    "center": {
+      "lat": 48.80881503,
+      "lon": 9.27053642
+    },
+    "headingRad": 1.730287,
+    "lines": ["U1", "U16"],
+    "south": ["Fellbach Lutherkirche"],
+    "north": ["Fellbach Esslinger Straße"],
+    "hall": {
+      "startM": -54,
+      "endM": 39
+    },
+    "lateral": {
+      "startM": -70,
+      "stepM": 10,
+      "leftM": [1.0, 0.88, 0.83, 0.8, 0.78, 0.79, 0.79, 0.8, 0.79, 0.78, 0.77, 0.76, 0.74]
+    }
+  },
+  "Fellbach Esslinger Straße": {
+    "asset": "fellbach-esslinger-strasse",
+    "center": {
+      "lat": 48.81222144,
+      "lon": 9.26933621
+    },
+    "headingRad": 3.123977,
+    "lines": ["U1", "U16"],
+    "south": ["Fellbach Höhenstraße"],
+    "north": ["Fellbach Schwabenlandhalle"],
+    "hall": {
+      "startM": -28,
+      "endM": 55
+    },
+    "lateral": {
+      "startM": -40,
+      "stepM": 10,
+      "leftM": [-0.97, -0.18, 0.05, 0.14, 0.19, 0.2, 0.2, 0.2, 0.2, 0.2, 0.22, 0.27]
+    }
+  },
+  "Fellbach Höhenstraße": {
+    "asset": "fellbach-hoehenstrasse",
+    "center": {
+      "lat": 48.81183744,
+      "lon": 9.26234271
+    },
+    "headingRad": 1.863023,
+    "lines": ["U1", "U16"],
+    "south": ["Fellbach Esslinger Straße"],
+    "north": ["Beskidenstraße"],
+    "hall": {
+      "startM": -55,
+      "endM": 35
+    },
+    "lateral": {
+      "startM": -70,
+      "stepM": 10,
+      "leftM": [0.45, 0.49, 0.5, 0.5, 0.5, 0.5, 0.5, 0.46, 0.33, 0.16, -0.04, -0.24, -0.46]
+    }
+  },
+  "Beskidenstraße": {
+    "asset": "beskidenstrasse",
+    "center": {
+      "lat": 48.81017955,
+      "lon": 9.25379754
+    },
+    "headingRad": 1.865149,
+    "lines": ["U1", "U16"],
+    "south": ["Fellbach Höhenstraße"],
+    "north": ["Antwerpener Straße"],
+    "hall": {
+      "startM": -56,
+      "endM": 34
+    },
+    "lateral": {
+      "startM": -70,
+      "stepM": 10,
+      "leftM": [0.38, 0.37, 0.37, 0.36, 0.36, 0.35, 0.35, 0.34, 0.32, 0.3, 0.27, 0.24, 0.2]
+    }
+  },
+  "Antwerpener Straße": {
+    "asset": "antwerpener-strasse",
+    "center": {
+      "lat": 48.80841353,
+      "lon": 9.24293797
+    },
+    "headingRad": 1.873748,
+    "lines": ["U1", "U16"],
+    "south": ["Beskidenstraße"],
+    "north": ["Nürnberger Straße"],
+    "hall": {
+      "startM": -66,
+      "endM": 23.5
+    },
+    "lateral": {
+      "startM": -80,
+      "stepM": 10,
+      "leftM": [2.64, 2.0, 1.51, 1.13, 0.84, 0.67, 0.56, 0.5, 0.52, 0.59, 0.72, 0.92, 1.22]
+    }
+  },
+  "Nürnberger Straße": {
+    "asset": "nuernberger-strasse",
+    "center": {
+      "lat": 48.80683957,
+      "lon": 9.23661349
+    },
+    "headingRad": 1.93886,
+    "lines": ["U1", "U16"],
+    "south": ["Antwerpener Straße"],
+    "north": ["Augsburger Platz"],
+    "hall": {
+      "startM": -68,
+      "endM": 30
+    },
+    "lateral": {
+      "startM": -80,
+      "stepM": 10,
+      "leftM": [0.06, 0.05, 0.05, 0.06, 0.09, 0.12, 0.15, 0.17, 0.18, 0.15, 0.11, 0.06, -0.02]
+    }
+  },
+  "Augsburger Platz": {
+    "asset": "augsburger-platz",
+    "center": {
+      "lat": 48.80591719,
+      "lon": 9.23253185
+    },
+    "headingRad": 1.873221,
+    "lines": ["U1", "U16"],
+    "south": ["Nürnberger Straße"],
+    "north": ["Uff-Kirchhof"],
+    "hall": {
+      "startM": -56,
+      "endM": 56
+    },
+    "lateral": {
+      "startM": -70,
+      "stepM": 10,
+      "leftM": [0.26, 0.39, 0.52, 0.65, 0.78, 0.88, 0.94, 0.99, 1.04, 1.12, 1.23, 1.34, 1.33, 0.77, -0.92]
+    }
+  },
+  "Uff-Kirchhof": {
+    "asset": "uff-kirchhof",
+    "center": {
+      "lat": 48.80500865,
+      "lon": 9.22592512
+    },
+    "headingRad": 1.946613,
+    "lines": ["U1", "U13", "U16"],
+    "south": ["Augsburger Platz", "Ebitzweg"],
+    "north": ["Bad Cannstatt Wilhelmsplatz"],
+    "hall": {
+      "startM": -32.5,
+      "endM": 54.5
+    },
+    "lateral": {
+      "startM": -50,
+      "stepM": 10,
+      "leftM": [0.75, 0.75, 0.73, 0.71, 0.7, 0.69, 0.68, 0.65, 0.6, 0.55, 0.46, 0.27, 0.02]
+    }
   }
 }

@@ -2,6 +2,36 @@
   "schemaVersion": 2,
   "style": "vvs-stadtbahn",
   "stations": {
+    "Antwerpener Straße": {
+      "archetype": "surface-side",
+      "platform": {
+        "layout": "side",
+        "lengthM": 40,
+        "widthM": 2.4,
+        "heightM": 0.9,
+        "curved": true
+      }
+    },
+    "Arndt-/Spittastraße": {
+      "archetype": "surface-side",
+      "platform": {
+        "layout": "side",
+        "lengthM": 40,
+        "widthM": 2.4,
+        "heightM": 0.9,
+        "curved": true
+      }
+    },
+    "Augsburger Platz": {
+      "archetype": "surface-side",
+      "platform": {
+        "layout": "side",
+        "lengthM": 40,
+        "widthM": 2.4,
+        "heightM": 0.9,
+        "curved": true
+      }
+    },
     "Auwiesen": {
       "archetype": "surface-side",
       "platform": {
@@ -80,6 +110,16 @@
         ]
       }
     },
+    "Beethovenstraße": {
+      "archetype": "surface-side",
+      "platform": {
+        "layout": "side",
+        "lengthM": 40,
+        "widthM": 2.4,
+        "heightM": 0.9,
+        "curved": true
+      }
+    },
     "Bergfriedhof": {
       "archetype": "surface-staggered",
       "platform": {
@@ -134,6 +174,16 @@
         "vegetation": "urban"
       }
     },
+    "Beskidenstraße": {
+      "archetype": "surface-side",
+      "platform": {
+        "layout": "side",
+        "lengthM": 40,
+        "widthM": 2.4,
+        "heightM": 0.9,
+        "curved": true
+      }
+    },
     "Borsigstraße": {
       "archetype": "surface-side",
       "platform": {
@@ -145,6 +195,16 @@
       }
     },
     "Brendle (Großmarkt)": {
+      "archetype": "surface-side",
+      "platform": {
+        "layout": "side",
+        "lengthM": 40,
+        "widthM": 2.4,
+        "heightM": 0.9,
+        "curved": true
+      }
+    },
+    "Bubenbad": {
       "archetype": "surface-side",
       "platform": {
         "layout": "side",
@@ -251,9 +311,9 @@
     "Botnang": {
       "archetype": "terminus",
       "platform": {
-        "layout": "side",
+        "layout": "island",
         "lengthM": 40,
-        "widthM": 8,
+        "widthM": 6.2,
         "heightM": 0.8,
         "curved": true
       },
@@ -549,6 +609,16 @@
         "curved": true
       }
     },
+    "Eltinger Straße": {
+      "archetype": "surface-side",
+      "platform": {
+        "layout": "side",
+        "lengthM": 40,
+        "widthM": 2.4,
+        "heightM": 0.9,
+        "curved": true
+      }
+    },
     "EnBW City": {
       "archetype": "surface-island",
       "platform": {
@@ -639,6 +709,16 @@
         "curved": true
       }
     },
+    "Eugensplatz": {
+      "archetype": "surface-side",
+      "platform": {
+        "layout": "side",
+        "lengthM": 40,
+        "widthM": 2.4,
+        "heightM": 0.9,
+        "curved": true
+      }
+    },
     "Europaplatz": {
       "archetype": "cutting",
       "platform": {
@@ -683,6 +763,26 @@
         "curved": true
       }
     },
+    "Fellbach Esslinger Straße": {
+      "archetype": "surface-side",
+      "platform": {
+        "layout": "side",
+        "lengthM": 40,
+        "widthM": 2.4,
+        "heightM": 0.9,
+        "curved": true
+      }
+    },
+    "Fellbach Höhenstraße": {
+      "archetype": "surface-side",
+      "platform": {
+        "layout": "side",
+        "lengthM": 40,
+        "widthM": 2.4,
+        "heightM": 0.9,
+        "curved": true
+      }
+    },
     "Fellbach Lutherkirche": {
       "archetype": "terminus",
       "platform": {
@@ -701,6 +801,16 @@
       "environment": {
         "plaza": true,
         "vegetation": "urban"
+      }
+    },
+    "Fellbach Schwabenlandhalle": {
+      "archetype": "surface-side",
+      "platform": {
+        "layout": "side",
+        "lengthM": 40,
+        "widthM": 2.4,
+        "heightM": 0.9,
+        "curved": true
       }
     },
     "Feuerbach Bf": {
@@ -861,7 +971,7 @@
       "platform": {
         "layout": "island",
         "lengthM": 80,
-        "widthM": 8,
+        "widthM": 6.7,
         "heightM": 0.8,
         "curved": true
       }
@@ -996,9 +1106,9 @@
     "Hedelfingen": {
       "archetype": "terminus",
       "platform": {
-        "layout": "side",
+        "layout": "island",
         "lengthM": 80,
-        "widthM": 8,
+        "widthM": 4.4,
         "heightM": 0.8,
         "curved": true
       },
@@ -1007,6 +1117,16 @@
       },
       "furniture": {
         "dfiDisplays": 2
+      }
+    },
+    "Heidehofstraße": {
+      "archetype": "surface-side",
+      "platform": {
+        "layout": "side",
+        "lengthM": 40,
+        "widthM": 2.4,
+        "heightM": 0.9,
+        "curved": true
       }
     },
     "Herderplatz": {
@@ -1069,6 +1189,16 @@
         "lengthM": 80,
         "widthM": 4.5,
         "heightM": 0.8,
+        "curved": true
+      }
+    },
+    "Heutingsheimer Straße": {
+      "archetype": "surface-side",
+      "platform": {
+        "layout": "side",
+        "lengthM": 40,
+        "widthM": 2.4,
+        "heightM": 0.9,
         "curved": true
       }
     },
@@ -1246,7 +1376,7 @@
       "platform": {
         "layout": "island",
         "lengthM": 80,
-        "widthM": 9,
+        "widthM": 5.3,
         "heightM": 0.8,
         "curved": false
       },
@@ -1306,7 +1436,7 @@
       "platform": {
         "layout": "island",
         "lengthM": 80,
-        "widthM": 8,
+        "widthM": 5.4,
         "heightM": 0.8,
         "curved": true
       }
@@ -1379,6 +1509,16 @@
       "environment": {
         "plaza": true,
         "vegetation": "urban"
+      }
+    },
+    "Lindpaintnerstraße": {
+      "archetype": "surface-side",
+      "platform": {
+        "layout": "side",
+        "lengthM": 40,
+        "widthM": 2.4,
+        "heightM": 0.9,
+        "curved": true
       }
     },
     "Löwentor": {
@@ -1619,6 +1759,16 @@
         "layout": "island",
         "lengthM": 80,
         "widthM": 5.3,
+        "heightM": 0.9,
+        "curved": true
+      }
+    },
+    "Millöckerstraße": {
+      "archetype": "surface-side",
+      "platform": {
+        "layout": "side",
+        "lengthM": 40,
+        "widthM": 2.4,
         "heightM": 0.9,
         "curved": true
       }
@@ -2021,6 +2171,16 @@
         "vegetation": "suburban"
       }
     },
+    "Payerstraße": {
+      "archetype": "surface-side",
+      "platform": {
+        "layout": "side",
+        "lengthM": 40,
+        "widthM": 2.4,
+        "heightM": 0.9,
+        "curved": true
+      }
+    },
     "Peregrinastraße": {
       "archetype": "surface-side",
       "platform": {
@@ -2032,6 +2192,16 @@
       }
     },
     "Plieninger Straße": {
+      "archetype": "surface-side",
+      "platform": {
+        "layout": "side",
+        "lengthM": 40,
+        "widthM": 2.4,
+        "heightM": 0.9,
+        "curved": true
+      }
+    },
+    "Raitelsberg": {
       "archetype": "surface-side",
       "platform": {
         "layout": "side",
@@ -2091,6 +2261,36 @@
         "curved": true
       }
     },
+    "Schlachthof": {
+      "archetype": "surface-side",
+      "platform": {
+        "layout": "side",
+        "lengthM": 40,
+        "widthM": 2.4,
+        "heightM": 0.9,
+        "curved": true
+      }
+    },
+    "Schloss-/Johannesstraße": {
+      "archetype": "surface-side",
+      "platform": {
+        "layout": "side",
+        "lengthM": 40,
+        "widthM": 2.4,
+        "heightM": 0.9,
+        "curved": true
+      }
+    },
+    "Schwab-/Bebelstraße": {
+      "archetype": "surface-side",
+      "platform": {
+        "layout": "side",
+        "lengthM": 40,
+        "widthM": 2.4,
+        "heightM": 0.9,
+        "curved": true
+      }
+    },
     "Sigmaringer Straße": {
       "archetype": "surface-side",
       "platform": {
@@ -2141,11 +2341,41 @@
         "curved": true
       }
     },
+    "Stadtwerke Stuttgart": {
+      "archetype": "surface-side",
+      "platform": {
+        "layout": "side",
+        "lengthM": 40,
+        "widthM": 2.4,
+        "heightM": 0.9,
+        "curved": true
+      }
+    },
+    "Stafflenbergstraße": {
+      "archetype": "surface-island",
+      "platform": {
+        "layout": "island",
+        "lengthM": 80,
+        "widthM": 4.2,
+        "heightM": 0.9,
+        "curved": true
+      }
+    },
     "Stöckach": {
       "archetype": "surface-side",
       "platform": {
         "layout": "side",
         "lengthM": 75,
+        "widthM": 2.4,
+        "heightM": 0.9,
+        "curved": true
+      }
+    },
+    "Uff-Kirchhof": {
+      "archetype": "surface-side",
+      "platform": {
+        "layout": "side",
+        "lengthM": 40,
         "widthM": 2.4,
         "heightM": 0.9,
         "curved": true
@@ -2181,7 +2411,37 @@
         "curved": true
       }
     },
+    "Vogelsang": {
+      "archetype": "surface-side",
+      "platform": {
+        "layout": "side",
+        "lengthM": 40,
+        "widthM": 2.4,
+        "heightM": 0.9,
+        "curved": true
+      }
+    },
     "Waldeck": {
+      "archetype": "surface-side",
+      "platform": {
+        "layout": "side",
+        "lengthM": 40,
+        "widthM": 2.4,
+        "heightM": 0.9,
+        "curved": true
+      }
+    },
+    "Wangen Marktplatz": {
+      "archetype": "surface-side",
+      "platform": {
+        "layout": "side",
+        "lengthM": 40,
+        "widthM": 2.4,
+        "heightM": 0.9,
+        "curved": true
+      }
+    },
+    "Wimpfener Straße": {
       "archetype": "surface-side",
       "platform": {
         "layout": "side",
@@ -2597,7 +2857,7 @@
       "platform": {
         "layout": "island",
         "lengthM": 80,
-        "widthM": 8,
+        "widthM": 5.6,
         "heightM": 0.8,
         "curved": true
       },
@@ -2891,7 +3151,7 @@
       "platform": {
         "layout": "island",
         "lengthM": 40,
-        "widthM": 8,
+        "widthM": 7.1,
         "heightM": 0.8,
         "curved": true
       },
@@ -2928,7 +3188,7 @@
       "platform": {
         "layout": "island",
         "lengthM": 80,
-        "widthM": 8,
+        "widthM": 5.1,
         "heightM": 0.8,
         "curved": true
       }
