@@ -184,6 +184,16 @@
         "curved": true
       }
     },
+    "Blick": {
+      "archetype": "surface-side",
+      "platform": {
+        "layout": "side",
+        "lengthM": 40,
+        "widthM": 2.4,
+        "heightM": 0.9,
+        "curved": true
+      }
+    },
     "Borsigstraße": {
       "archetype": "surface-side",
       "platform": {
@@ -576,9 +586,9 @@
     "Dürrlewang": {
       "archetype": "terminus",
       "platform": {
-        "layout": "side",
+        "layout": "island",
         "lengthM": 80,
-        "widthM": 8,
+        "widthM": 5.1,
         "heightM": 0.8,
         "curved": true
       },
@@ -587,6 +597,16 @@
       },
       "furniture": {
         "dfiDisplays": 2
+      }
+    },
+    "Ebitzweg": {
+      "archetype": "surface-island",
+      "platform": {
+        "layout": "island",
+        "lengthM": 40,
+        "widthM": 4.1,
+        "heightM": 0.9,
+        "curved": true
       }
     },
     "Echterdingen Messe West": {
@@ -715,6 +735,16 @@
         "lengthM": 75,
         "widthM": 4.2,
         "spreadLengthM": 116,
+        "heightM": 0.9,
+        "curved": true
+      }
+    },
+    "Eszet": {
+      "archetype": "surface-side",
+      "platform": {
+        "layout": "side",
+        "lengthM": 40,
+        "widthM": 2.4,
         "heightM": 0.9,
         "curved": true
       }
@@ -1023,6 +1053,16 @@
       },
       "furniture": {
         "dfiDisplays": 3
+      }
+    },
+    "Glockenstraße": {
+      "archetype": "surface-side",
+      "platform": {
+        "layout": "side",
+        "lengthM": 40,
+        "widthM": 2.4,
+        "heightM": 0.9,
+        "curved": true
       }
     },
     "Gnesener Straße": {
@@ -1343,6 +1383,16 @@
         "curved": true
       }
     },
+    "Kienbachstraße": {
+      "archetype": "surface-side",
+      "platform": {
+        "layout": "side",
+        "lengthM": 40,
+        "widthM": 2.4,
+        "heightM": 0.9,
+        "curved": true
+      }
+    },
     "Killesberg": {
       "archetype": "terminus",
       "platform": {
@@ -1521,6 +1571,26 @@
         "curved": true
       }
     },
+    "Lapp Kabel": {
+      "archetype": "surface-side",
+      "platform": {
+        "layout": "side",
+        "lengthM": 80,
+        "widthM": 2.4,
+        "heightM": 0.9,
+        "curved": true
+      }
+    },
+    "Leinf. Unteraichen": {
+      "archetype": "surface-side",
+      "platform": {
+        "layout": "side",
+        "lengthM": 40,
+        "widthM": 2.4,
+        "heightM": 0.9,
+        "curved": true
+      }
+    },
     "Leinfelden Bf": {
       "archetype": "surface-interchange",
       "platform": {
@@ -1539,6 +1609,16 @@
       "environment": {
         "plaza": true,
         "vegetation": "urban"
+      }
+    },
+    "Leinfelden Frank": {
+      "archetype": "surface-side",
+      "platform": {
+        "layout": "side",
+        "lengthM": 40,
+        "widthM": 2.4,
+        "heightM": 0.9,
+        "curved": true
       }
     },
     "Leinfelden Neuer Markt": {
@@ -1959,9 +2039,9 @@
     "NeckarPark (Stadion)": {
       "archetype": "terminus",
       "platform": {
-        "layout": "mixed",
+        "layout": "island",
         "lengthM": 80,
-        "widthM": 8,
+        "widthM": 10.9,
         "heightM": 0.8,
         "curved": true
       },
@@ -2311,6 +2391,16 @@
         "curved": true
       }
     },
+    "Rosensteinpark": {
+      "archetype": "surface-side",
+      "platform": {
+        "layout": "side",
+        "lengthM": 40,
+        "widthM": 2.4,
+        "heightM": 0.9,
+        "curved": true
+      }
+    },
     "Russische Kirche": {
       "archetype": "surface-island",
       "platform": {
@@ -2357,6 +2447,16 @@
         "layout": "side",
         "lengthM": 40,
         "widthM": 2.4,
+        "heightM": 0.9,
+        "curved": true
+      }
+    },
+    "Schlotterbeckstraße": {
+      "archetype": "surface-island",
+      "platform": {
+        "layout": "island",
+        "lengthM": 40,
+        "widthM": 5.0,
         "heightM": 0.9,
         "curved": true
       }

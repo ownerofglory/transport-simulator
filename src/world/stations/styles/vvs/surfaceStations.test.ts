@@ -42,7 +42,7 @@ function conformed(model: THREE.Group, route: (typeof routes)[number], name: Sur
 afterEach(() => new Promise<void>(resolve => setTimeout(resolve)));
 
 const BUFFERS_M: Partial<Record<SurfaceStation, number>> = {
-  'Flughafen/Messe': -22, 'Neckargröningen Remseck': -34, 'Mühlhausen (Stgt.) U14': -16, Gerlingen: -16, 'Giebel U16': -22, Neugereut: -34, Plieningen: -22, Hölderlinplatz: -22, Hedelfingen: -22, Botnang: -38, Stammheim: -18, Mönchfeld: -34, 'Fellbach Lutherkirche': -22
+  'Flughafen/Messe': -22, 'Neckargröningen Remseck': -34, 'Mühlhausen (Stgt.) U14': -16, Gerlingen: -16, 'Giebel U16': -22, Neugereut: -34, Plieningen: -22, Hölderlinplatz: -22, Hedelfingen: -22, Botnang: -38, Stammheim: -18, Mönchfeld: -34, 'Fellbach Lutherkirche': -22, Dürrlewang: -32, 'NeckarPark (Stadion)': -38
 };
 
 describe.each(surfaceStationNames)('%s surface stop', name => {
@@ -143,9 +143,9 @@ describe('terminus surroundings', () => {
   it('keeps mapped buildings off both track pairs, whichever line is ridden', () => {
     for (const name of ['Möhringen Bf', 'Möhringen Bf U3'] as const) {
       const route = serving(name)[0];
-      // Two track pairs at Möhringen and Vaihingen, one at Plieningen, with three axes each.
-      const pairs = 2 + (['Vaihingen Bf', 'Plieningen'] as const).reduce((sum, end) =>
-        sum + (route.stations.some(stop => stop.name === end) ? { 'Vaihingen Bf': 2, Plieningen: 1 }[end] : 0), 0);
+      // Two track pairs at Möhringen and Vaihingen, one at Plieningen and Leinfelden, with three axes each.
+      const pairs = 2 + (['Vaihingen Bf', 'Plieningen', 'Leinfelden Neuer Markt'] as const).reduce((sum, end) =>
+        sum + (route.stations.some(stop => stop.name === end) ? { 'Vaihingen Bf': 2, Plieningen: 1, 'Leinfelden Neuer Markt': 1 }[end] : 0), 0);
       expect(terminusAxes(route, 'vvs-stadtbahn'), name).toHaveLength(pairs * 3);
     }
   });
@@ -232,7 +232,7 @@ describe('tunnel mouths beside the surface stops', () => {
 
   it('strings no second set of wires over modelled stops', () => {
     const route = serving('Dobelstraße').find(candidate => candidate.line === 'U12')!;
-    expect(surfaceStationOverheadSpans(route, 'vvs-stadtbahn')).toHaveLength(30);
+    expect(surfaceStationOverheadSpans(route, 'vvs-stadtbahn')).toHaveLength(32);
     expect(surfaceStationOverheadSpans(route)).toEqual([]);
   });
 });

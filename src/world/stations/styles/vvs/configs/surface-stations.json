@@ -4184,5 +4184,343 @@
       "stepM": 10,
       "leftM": [-0.01, 0.88, 0.92, 0.64, 0.31, -0.0, -0.16, 0.13]
     }
+  },
+  "Rosensteinpark": {
+    "asset": "rosensteinpark",
+    "center": {
+      "lat": 48.80687488,
+      "lon": 9.1963777
+    },
+    "headingRad": -1.563789,
+    "lines": ["U13", "U16"],
+    "south": ["Löwentor"],
+    "north": ["Glockenstraße"],
+    "hall": {
+      "startM": -65.5,
+      "endM": 65.5
+    },
+    "lateral": {
+      "startM": -80,
+      "stepM": 10,
+      "leftM": [1.36, 0.33, -0.55, -1.29, -1.89, -2.3, -2.56, -2.66, -2.65, -2.54, -2.27, -1.89, -1.33, -0.55, 0.41, 1.45, 2.63]
+    },
+    "stopM": 44.0
+  },
+  "Glockenstraße": {
+    "asset": "glockenstrasse",
+    "center": {
+      "lat": 48.80808865,
+      "lon": 9.20423107
+    },
+    "headingRad": -1.391871,
+    "lines": ["U13", "U16"],
+    "south": ["Rosensteinpark"],
+    "north": ["Rosensteinbrücke"],
+    "hall": {
+      "startM": -34.4,
+      "endM": 25
+    },
+    "lateral": {
+      "startM": -50,
+      "stepM": 10,
+      "leftM": [-3.43, -2.77, -2.11, -1.53, -1.13, -0.9, -0.84, -1.01, -1.78, -3.22]
+    }
+  },
+  "Rosensteinbrücke U13": {
+    "asset": "rosensteinbruecke-u13",
+    "stop": "Rosensteinbrücke",
+    "center": {
+      "lat": 48.80591176,
+      "lon": 9.20964044
+    },
+    "headingRad": -2.31007,
+    "lines": ["U13", "U16"],
+    "south": ["Glockenstraße"],
+    "north": ["Wilhelma"],
+    "hall": {
+      "startM": -22.8,
+      "endM": 30.8
+    },
+    "lateral": {
+      "startM": -40,
+      "stepM": 10,
+      "leftM": [-0.09, -0.08, -0.07, -0.02, 0.08, 0.17, 0.1, -0.77, -3.43, -6.86]
+    }
+  },
+  "Ebitzweg": {
+    "asset": "ebitzweg",
+    "center": {
+      "lat": 48.80372397,
+      "lon": 9.23207926
+    },
+    "headingRad": -2.755947,
+    "lines": ["U13"],
+    "south": ["Uff-Kirchhof"],
+    "north": ["Kienbachstraße"],
+    "hall": {
+      "startM": -33.2,
+      "endM": 20.4
+    },
+    "lateral": {
+      "startM": -50,
+      "stepM": 10,
+      "leftM": [-1.48, -1.06, -0.78, -0.66, -0.64, -0.75, -0.98, -1.29, -1.67, -2.07]
+    }
+  },
+  "Kienbachstraße": {
+    "asset": "kienbachstrasse",
+    "center": {
+      "lat": 48.79967709,
+      "lon": 9.23445625
+    },
+    "headingRad": -2.76108,
+    "lines": ["U13"],
+    "south": ["Ebitzweg"],
+    "north": ["Blick"],
+    "hall": {
+      "startM": -58.8,
+      "endM": 60.4
+    },
+    "lateral": {
+      "startM": -70,
+      "stepM": 10,
+      "leftM": [0.24, 0.36, 0.47, 0.56, 0.57, 0.55, 0.53, 0.49, 0.41, 0.31, 0.2, 0.09, -0.06, -0.22, -0.38, -0.54]
+    },
+    "stopM": 39.0
+  },
+  "Blick": {
+    "asset": "blick",
+    "center": {
+      "lat": 48.79321827,
+      "lon": 9.24208863
+    },
+    "headingRad": -2.64505,
+    "lines": ["U13"],
+    "south": ["Kienbachstraße"],
+    "north": ["Eszet"],
+    "hall": {
+      "startM": -63,
+      "endM": 56.8
+    },
+    "lateral": {
+      "startM": -80,
+      "stepM": 10,
+      "leftM": [-5.74, -4.35, -3.05, -1.91, -0.97, -0.24, 0.32, 0.84, 1.24, 1.42, 1.51, 1.58, 1.61, 1.56, 1.5, 1.43]
+    },
+    "stopM": 37.1
+  },
+  "Eszet": {
+    "asset": "eszet",
+    "center": {
+      "lat": 48.78761538,
+      "lon": 9.24662053
+    },
+    "headingRad": -2.654351,
+    "lines": ["U13"],
+    "south": ["Blick"],
+    "north": ["Schlotterbeckstraße"],
+    "hall": {
+      "startM": -20.8,
+      "endM": 32
+    },
+    "lateral": {
+      "startM": -40,
+      "stepM": 10,
+      "leftM": [-0.07, -0.07, -0.06, -0.06, -0.06, -0.07, -0.09, -0.12, -0.16, -0.26]
+    }
+  },
+  "Schlotterbeckstraße": {
+    "asset": "schlotterbeckstrasse",
+    "center": {
+      "lat": 48.78409885,
+      "lon": 9.24895061
+    },
+    "headingRad": -2.864881,
+    "lines": ["U13"],
+    "south": ["Eszet"],
+    "north": ["Untertürkheim Bf"],
+    "hall": {
+      "startM": -32.4,
+      "endM": 31.8
+    },
+    "lateral": {
+      "startM": -50,
+      "stepM": 10,
+      "leftM": [-0.44, -0.19, -0.02, 0.07, 0.07, 0.02, -0.1, -0.25, -0.44, -0.71, -1.08]
+    }
+  },
+  "Leinfelden Frank": {
+    "asset": "leinfelden-frank",
+    "center": {
+      "lat": 48.70723704,
+      "lon": 9.14293121
+    },
+    "headingRad": -2.856216,
+    "lines": ["U5"],
+    "south": ["Möhringen Freibad"],
+    "north": ["Leinf. Unteraichen"],
+    "hall": {
+      "startM": -58,
+      "endM": 62
+    },
+    "lateral": {
+      "startM": -70,
+      "stepM": 10,
+      "leftM": [2.3, 1.94, 1.6, 1.23, 0.86, 0.6, 0.45, 0.25, -0.17, -0.7, -1.23, -1.71, -2.13, -2.55, -3.08, -3.85]
+    },
+    "stopM": 25.0
+  },
+  "Leinf. Unteraichen": {
+    "asset": "leinfelden-unteraichen",
+    "center": {
+      "lat": 48.70371148,
+      "lon": 9.14333556
+    },
+    "headingRad": 3.107924,
+    "lines": ["U5"],
+    "south": ["Leinfelden Frank"],
+    "north": ["Leinfelden Bf"],
+    "hall": {
+      "startM": -28.2,
+      "endM": 34.6
+    },
+    "lateral": {
+      "startM": -40,
+      "stepM": 10,
+      "leftM": [-1.32, -0.79, -0.24, 0.02, 0.05, -0.15, -0.56, -1.24, -2.06, -2.88]
+    }
+  },
+  "Leinfelden Bf": {
+    "asset": "leinfelden-bahnhof",
+    "center": {
+      "lat": 48.69703066,
+      "lon": 9.14285464
+    },
+    "headingRad": -2.913425,
+    "lines": ["U5"],
+    "south": ["Leinf. Unteraichen"],
+    "north": ["Leinfelden Neuer Markt"],
+    "hall": {
+      "startM": -36.4,
+      "endM": 34.6
+    },
+    "lateral": {
+      "startM": -50,
+      "stepM": 10,
+      "leftM": [-2.06, -1.71, -1.45, -1.32, -1.22, -1.17, -1.13, -1.1, -1.06, -0.98, -0.82]
+    }
+  },
+  "Leinfelden Neuer Markt": {
+    "asset": "leinfelden-neuer-markt",
+    "center": {
+      "lat": 48.69335702,
+      "lon": 9.1465864
+    },
+    "headingRad": -1.892127,
+    "lines": ["U5"],
+    "south": ["Leinfelden Bf"],
+    "north": [],
+    "hall": {
+      "startM": -46,
+      "endM": 22
+    },
+    "lateral": {
+      "startM": -60,
+      "stepM": 10,
+      "leftM": [5.74, 5.6, 5.53, 5.48, 5.45, 5.44, 5.43, 5.41, 5.39, 5.36, 5.36]
+    },
+    "terminus": true
+  },
+  "Lapp Kabel": {
+    "asset": "lapp-kabel",
+    "center": {
+      "lat": 48.72263965,
+      "lon": 9.12076026
+    },
+    "headingRad": 2.546439,
+    "lines": ["U12"],
+    "south": ["SSB am Wallgraben"],
+    "north": ["Dürrlewang"],
+    "hall": {
+      "startM": -52.4,
+      "endM": 40
+    },
+    "lateral": {
+      "startM": -70,
+      "stepM": 10,
+      "leftM": [-0.37, -0.41, -0.38, -0.31, -0.28, -0.31, -0.35, -0.38, -0.4, -0.4, -0.41, -0.46, -0.5]
+    }
+  },
+  "Dürrlewang": {
+    "asset": "duerrlewang",
+    "center": {
+      "lat": 48.71901851,
+      "lon": 9.11805389
+    },
+    "headingRad": -0.142498,
+    "lines": ["U12"],
+    "south": [],
+    "north": ["Lapp Kabel"],
+    "hall": {
+      "startM": -39,
+      "endM": 55
+    },
+    "lateral": {
+      "startM": -50,
+      "stepM": 10,
+      "leftM": [2.75, 2.77, 2.81, 2.82, 2.8, 2.77, 2.75, 2.72, 2.64, 2.43, 2.11, 1.58, 0.72]
+    },
+    "cutting": {
+      "startM": -39,
+      "endM": 55
+    },
+    "terminus": true,
+    "treeThinning": 14
+  },
+  "Cannstatter Wasen": {
+    "asset": "cannstatter-wasen",
+    "center": {
+      "lat": 48.79649955,
+      "lon": 9.22018375
+    },
+    "headingRad": -2.28916,
+    "lines": ["U19"],
+    "south": ["Bad Cannstatt Wilhelmsplatz"],
+    "north": ["NeckarPark (Stadion)"],
+    "hall": {
+      "startM": -55,
+      "endM": 47.8
+    },
+    "lateral": {
+      "startM": -70,
+      "stepM": 10,
+      "leftM": [0.72, 0.17, -0.17, -0.34, -0.35, -0.31, -0.27, -0.22, -0.15, -0.08, -0.01, 0.05, 0.09, 0.14]
+    }
+  },
+  "NeckarPark (Stadion)": {
+    "asset": "neckarpark-stadion",
+    "center": {
+      "lat": 48.79372895,
+      "lon": 9.22531631
+    },
+    "headingRad": 0.943287,
+    "lines": ["U11", "U19"],
+    "south": [],
+    "north": ["Cannstatter Wasen", "Mercedesstraße"],
+    "hall": {
+      "startM": -43.8,
+      "endM": 42.4
+    },
+    "lateral": {
+      "startM": -60,
+      "stepM": 10,
+      "leftM": [9.0, 8.98, 8.81, 8.29, 7.6, 6.9, 6.19, 5.48, 4.77, 4.07, 3.36, 2.65, 1.96]
+    },
+    "cutting": {
+      "startM": -43.8,
+      "endM": 42.4
+    },
+    "terminus": true,
+    "treeThinning": 14
   }
 }
