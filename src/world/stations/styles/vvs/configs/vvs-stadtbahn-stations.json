@@ -2,7 +2,27 @@
   "schemaVersion": 2,
   "style": "vvs-stadtbahn",
   "stations": {
+    "Antwerpener Straße": {
+      "archetype": "surface-side",
+      "platform": {
+        "layout": "side",
+        "lengthM": 40,
+        "widthM": 2.4,
+        "heightM": 0.9,
+        "curved": true
+      }
+    },
     "Arndt-/Spittastraße": {
+      "archetype": "surface-side",
+      "platform": {
+        "layout": "side",
+        "lengthM": 40,
+        "widthM": 2.4,
+        "heightM": 0.9,
+        "curved": true
+      }
+    },
+    "Augsburger Platz": {
       "archetype": "surface-side",
       "platform": {
         "layout": "side",
@@ -152,6 +172,16 @@
       "environment": {
         "plaza": true,
         "vegetation": "urban"
+      }
+    },
+    "Beskidenstraße": {
+      "archetype": "surface-side",
+      "platform": {
+        "layout": "side",
+        "lengthM": 40,
+        "widthM": 2.4,
+        "heightM": 0.9,
+        "curved": true
       }
     },
     "Borsigstraße": {
@@ -733,6 +763,26 @@
         "curved": true
       }
     },
+    "Fellbach Esslinger Straße": {
+      "archetype": "surface-side",
+      "platform": {
+        "layout": "side",
+        "lengthM": 40,
+        "widthM": 2.4,
+        "heightM": 0.9,
+        "curved": true
+      }
+    },
+    "Fellbach Höhenstraße": {
+      "archetype": "surface-side",
+      "platform": {
+        "layout": "side",
+        "lengthM": 40,
+        "widthM": 2.4,
+        "heightM": 0.9,
+        "curved": true
+      }
+    },
     "Fellbach Lutherkirche": {
       "archetype": "terminus",
       "platform": {
@@ -751,6 +801,16 @@
       "environment": {
         "plaza": true,
         "vegetation": "urban"
+      }
+    },
+    "Fellbach Schwabenlandhalle": {
+      "archetype": "surface-side",
+      "platform": {
+        "layout": "side",
+        "lengthM": 40,
+        "widthM": 2.4,
+        "heightM": 0.9,
+        "curved": true
       }
     },
     "Feuerbach Bf": {
@@ -2306,6 +2366,16 @@
       "platform": {
         "layout": "side",
         "lengthM": 75,
+        "widthM": 2.4,
+        "heightM": 0.9,
+        "curved": true
+      }
+    },
+    "Uff-Kirchhof": {
+      "archetype": "surface-side",
+      "platform": {
+        "layout": "side",
+        "lengthM": 40,
         "widthM": 2.4,
         "heightM": 0.9,
         "curved": true

@@ -42,7 +42,7 @@ function conformed(model: THREE.Group, route: (typeof routes)[number], name: Sur
 afterEach(() => new Promise<void>(resolve => setTimeout(resolve)));
 
 const BUFFERS_M: Partial<Record<SurfaceStation, number>> = {
-  'Flughafen/Messe': -22, 'Neckargröningen Remseck': -34, 'Mühlhausen (Stgt.) U14': -16, Gerlingen: -16, 'Giebel U16': -22, Neugereut: -34, Plieningen: -22, Hölderlinplatz: -22, Hedelfingen: -22, Botnang: -38, Stammheim: -18
+  'Flughafen/Messe': -22, 'Neckargröningen Remseck': -34, 'Mühlhausen (Stgt.) U14': -16, Gerlingen: -16, 'Giebel U16': -22, Neugereut: -34, Plieningen: -22, Hölderlinplatz: -22, Hedelfingen: -22, Botnang: -38, Stammheim: -18, 'Fellbach Lutherkirche': -22
 };
 
 describe.each(surfaceStationNames)('%s surface stop', name => {

@@ -3656,5 +3656,187 @@
       "stepM": 10,
       "leftM": [-3.66, -1.22, 0.08, 0.62, 0.74, 0.62, 0.35, 0.03, -0.36]
     }
+  },
+  "Fellbach Lutherkirche": {
+    "asset": "fellbach-lutherkirche",
+    "center": {
+      "lat": 48.80904532,
+      "lon": 9.27645161
+    },
+    "headingRad": 1.523324,
+    "lines": ["U1", "U16"],
+    "south": [],
+    "north": ["Fellbach Schwabenlandhalle"],
+    "hall": {
+      "startM": -32,
+      "endM": 34
+    },
+    "lateral": {
+      "startM": -50,
+      "stepM": 10,
+      "leftM": [-0.31, -0.25, -0.19, -0.13, -0.07, 0.0, 0.11, 0.24, 0.38, 0.51, 0.65]
+    },
+    "originM": 4,
+    "terminus": true
+  },
+  "Fellbach Schwabenlandhalle": {
+    "asset": "fellbach-schwabenlandhalle",
+    "center": {
+      "lat": 48.80881503,
+      "lon": 9.27053642
+    },
+    "headingRad": 1.730287,
+    "lines": ["U1", "U16"],
+    "south": ["Fellbach Lutherkirche"],
+    "north": ["Fellbach Esslinger Straße"],
+    "hall": {
+      "startM": -54,
+      "endM": 39
+    },
+    "lateral": {
+      "startM": -70,
+      "stepM": 10,
+      "leftM": [1.0, 0.88, 0.83, 0.8, 0.78, 0.79, 0.79, 0.8, 0.79, 0.78, 0.77, 0.76, 0.74]
+    }
+  },
+  "Fellbach Esslinger Straße": {
+    "asset": "fellbach-esslinger-strasse",
+    "center": {
+      "lat": 48.81222144,
+      "lon": 9.26933621
+    },
+    "headingRad": 3.123977,
+    "lines": ["U1", "U16"],
+    "south": ["Fellbach Höhenstraße"],
+    "north": ["Fellbach Schwabenlandhalle"],
+    "hall": {
+      "startM": -28,
+      "endM": 55
+    },
+    "lateral": {
+      "startM": -40,
+      "stepM": 10,
+      "leftM": [-0.97, -0.18, 0.05, 0.14, 0.19, 0.2, 0.2, 0.2, 0.2, 0.2, 0.22, 0.27]
+    }
+  },
+  "Fellbach Höhenstraße": {
+    "asset": "fellbach-hoehenstrasse",
+    "center": {
+      "lat": 48.81183744,
+      "lon": 9.26234271
+    },
+    "headingRad": 1.863023,
+    "lines": ["U1", "U16"],
+    "south": ["Fellbach Esslinger Straße"],
+    "north": ["Beskidenstraße"],
+    "hall": {
+      "startM": -55,
+      "endM": 35
+    },
+    "lateral": {
+      "startM": -70,
+      "stepM": 10,
+      "leftM": [0.45, 0.49, 0.5, 0.5, 0.5, 0.5, 0.5, 0.46, 0.33, 0.16, -0.04, -0.24, -0.46]
+    }
+  },
+  "Beskidenstraße": {
+    "asset": "beskidenstrasse",
+    "center": {
+      "lat": 48.81017955,
+      "lon": 9.25379754
+    },
+    "headingRad": 1.865149,
+    "lines": ["U1", "U16"],
+    "south": ["Fellbach Höhenstraße"],
+    "north": ["Antwerpener Straße"],
+    "hall": {
+      "startM": -56,
+      "endM": 34
+    },
+    "lateral": {
+      "startM": -70,
+      "stepM": 10,
+      "leftM": [0.38, 0.37, 0.37, 0.36, 0.36, 0.35, 0.35, 0.34, 0.32, 0.3, 0.27, 0.24, 0.2]
+    }
+  },
+  "Antwerpener Straße": {
+    "asset": "antwerpener-strasse",
+    "center": {
+      "lat": 48.80841353,
+      "lon": 9.24293797
+    },
+    "headingRad": 1.873748,
+    "lines": ["U1", "U16"],
+    "south": ["Beskidenstraße"],
+    "north": ["Nürnberger Straße"],
+    "hall": {
+      "startM": -66,
+      "endM": 23.5
+    },
+    "lateral": {
+      "startM": -80,
+      "stepM": 10,
+      "leftM": [2.64, 2.0, 1.51, 1.13, 0.84, 0.67, 0.56, 0.5, 0.52, 0.59, 0.72, 0.92, 1.22]
+    }
+  },
+  "Nürnberger Straße": {
+    "asset": "nuernberger-strasse",
+    "center": {
+      "lat": 48.80683957,
+      "lon": 9.23661349
+    },
+    "headingRad": 1.93886,
+    "lines": ["U1", "U16"],
+    "south": ["Antwerpener Straße"],
+    "north": ["Augsburger Platz"],
+    "hall": {
+      "startM": -68,
+      "endM": 30
+    },
+    "lateral": {
+      "startM": -80,
+      "stepM": 10,
+      "leftM": [0.06, 0.05, 0.05, 0.06, 0.09, 0.12, 0.15, 0.17, 0.18, 0.15, 0.11, 0.06, -0.02]
+    }
+  },
+  "Augsburger Platz": {
+    "asset": "augsburger-platz",
+    "center": {
+      "lat": 48.80591719,
+      "lon": 9.23253185
+    },
+    "headingRad": 1.873221,
+    "lines": ["U1", "U16"],
+    "south": ["Nürnberger Straße"],
+    "north": ["Uff-Kirchhof"],
+    "hall": {
+      "startM": -56,
+      "endM": 56
+    },
+    "lateral": {
+      "startM": -70,
+      "stepM": 10,
+      "leftM": [0.26, 0.39, 0.52, 0.65, 0.78, 0.88, 0.94, 0.99, 1.04, 1.12, 1.23, 1.34, 1.33, 0.77, -0.92]
+    }
+  },
+  "Uff-Kirchhof": {
+    "asset": "uff-kirchhof",
+    "center": {
+      "lat": 48.80500865,
+      "lon": 9.22592512
+    },
+    "headingRad": 1.946613,
+    "lines": ["U1", "U13", "U16"],
+    "south": ["Augsburger Platz", "Ebitzweg"],
+    "north": ["Bad Cannstatt Wilhelmsplatz"],
+    "hall": {
+      "startM": -32.5,
+      "endM": 54.5
+    },
+    "lateral": {
+      "startM": -50,
+      "stepM": 10,
+      "leftM": [0.75, 0.75, 0.73, 0.71, 0.7, 0.69, 0.68, 0.65, 0.6, 0.55, 0.46, 0.27, 0.02]
+    }
   }
 }
