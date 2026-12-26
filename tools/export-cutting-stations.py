@@ -28,7 +28,9 @@ def authored_center(y):
 def coordinates(point, origin):
     x, y, z = point
     grade = -.0246 if is_staatsgalerie else .031
-    return authored_center(y) - x, origin - y, z - grade * y
+    lateral = x - authored_center(y)
+    # Toward Degerloch, glTF +X is the left (uphill) side of the alignment.
+    return (-lateral if is_staatsgalerie else lateral), origin - y, z - grade * y
 
 
 def track_centers(y):
@@ -85,7 +87,17 @@ def export_station(filename, start, end, origin):
             continue
         ev = obj.evaluated_get(depsgraph)
         mesh = ev.to_mesh()
-        bounds = [obj.matrix_world @ vertex.co for vertex in mesh.vertices]
+        mirror_text = not is_staatsgalerie and obj.type == 'FONT' and len(mesh.vertices) > 0
+        if mirror_text:
+            # Counter-mirror each label about its own centre before reflecting the scene.
+            center_x = (min(v.co.x for v in mesh.vertices) + max(v.co.x for v in mesh.vertices)) / 2
+            bounds = []
+            for vertex in mesh.vertices:
+                point = vertex.co.copy()
+                point.x = 2 * center_x - point.x
+                bounds.append(obj.matrix_world @ point)
+        else:
+            bounds = [obj.matrix_world @ vertex.co for vertex in mesh.vertices]
         is_rails = obj.name.startswith(RAILS) or ' · ballast bed' in obj.name
         is_landscape = obj.name.startswith(SCENERY)
         for face in mesh.polygons:
@@ -96,6 +108,8 @@ def export_station(filename, start, end, origin):
             if obj.name.startswith(('Baseplates', 'Rail fastenings')) and face.index // 12 % 2:
                 continue
             points = [bounds[index] for index in face.vertices]
+            if not is_staatsgalerie and not mirror_text:
+                points.reverse()
             if is_landscape and (max(p.y for p in points) > end + 4 or min(p.y for p in points) < start - 4
                                 or abs(sum(p.x - authored_center(p.y) for p in points) / len(points)) > 43):
                 continue
