@@ -182,6 +182,12 @@ for obj in source.objects:
                 if len(part) >= 3:
                     add('RunningWay' + ('South' if sum(c[2] for c in part) < 0 else 'North'), material, [part], face.use_smooth)
             continue
+        if part_of == 'RunningWay' and layout.get('terminus'):
+            # Routes start at the platform. The track beyond it always belongs to the model.
+            for part in parts:
+                if len(part) >= 3:
+                    add('RunningWay' + ('South' if sum(c[2] for c in part) < 0 else ''), material, [part], face.use_smooth)
+            continue
         add(part_of, material, [part for part in parts if len(part) >= 3], face.use_smooth)
     evaluated.to_mesh_clear()
 

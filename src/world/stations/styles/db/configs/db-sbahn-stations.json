@@ -466,6 +466,36 @@
         "heightM": 0.96,
         "curved": true
       }
+    },
+    "Ditzingen": {
+      "archetype": "surface-island",
+      "platform": {
+        "layout": "island",
+        "lengthM": 210,
+        "widthM": 7.46,
+        "heightM": 0.96,
+        "curved": true
+      }
+    },
+    "Renningen": {
+      "archetype": "surface-island",
+      "platform": {
+        "layout": "island",
+        "lengthM": 210,
+        "widthM": 7.66,
+        "heightM": 0.96,
+        "curved": true
+      }
+    },
+    "Weil der Stadt": {
+      "archetype": "surface-island",
+      "platform": {
+        "layout": "island",
+        "lengthM": 210,
+        "widthM": 9.54,
+        "heightM": 0.96,
+        "curved": true
+      }
     }
   }
 }

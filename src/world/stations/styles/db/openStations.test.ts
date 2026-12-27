@@ -40,8 +40,8 @@ describe.each(openStationNames)('%s S-Bahn station', name => {
     expect(new Set(directions.map(({ route }) => route.line))).toEqual(new Set(OPEN_STATIONS[name].lines));
     expect(new Set(directions.map(({ direction }) => direction))).toEqual(new Set([1, -1]));
     for (const { route, direction } of directions) {
-      // The S62 and all lines at Neuwirtshaus use one feed position for both directions.
-      if (route.line === 'S62' || name === 'Neuwirtsh. (Porschep.)') continue;
+      // The S62 and all lines at Neuwirtshaus and Weil der Stadt use one feed position for both directions.
+      if (route.line === 'S62' || name === 'Neuwirtsh. (Porschep.)' || name === 'Weil der Stadt') continue;
       expect(openStationDirection({ line: route.line, stations: [stopOf(route, name)] }, name), route.id).toBe(direction);
     }
   });
@@ -75,6 +75,8 @@ describe.each(openStationNames)('%s S-Bahn station', name => {
       } as unknown as WorldLayerContext, centerM, wanted);
       model.updateMatrixWorld(true);
       expect(model.getObjectByName('RunningWay')!.visible).toBe(false);
+      // The app draws no rails beyond the end of a route.
+      expect(model.getObjectByName('RunningWaySouth')?.visible).toBe(OPEN_STATIONS[name].terminus);
       const station = model.getObjectByName('Station')!;
       const parts = [station, model.getObjectByName('Overhead')!];
       const spread = spreadOf(route);

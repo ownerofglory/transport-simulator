@@ -408,5 +408,209 @@
       "originM": 0
     },
     "island": true
+  },
+  "Korntal": {
+    "asset": "korntal",
+    "center": {
+      "lat": 48.82637033,
+      "lon": 9.121105
+    },
+    "headingRad": -1.171366,
+    "lines": ["S6", "S60", "S62"],
+    "south": ["Weilimdorf"],
+    "north": ["Neuwirtsh. (Porschep.)", "Zuffenhausen"],
+    "hall": {
+      "startM": -121,
+      "endM": 119
+    },
+    "trackOffsetM": 8.19,
+    "lateral": {
+      "startM": -130,
+      "stepM": 10,
+      "leftM": [0.03, 0.02, 0.0, -0.0, -0.0, -0.0, -0.0, -0.0, -0.0, -0.0, -0.0, -0.0, -0.0, 0.0, 0.0, 0.0, 0.03, 0.13, 0.25, 0.34, 0.42, 0.54, 0.66, 0.79, 0.92, 1.06]
+    },
+    "frame": {
+      "tracks": [0, 2],
+      "originM": 0
+    }
+  },
+  "Ditzingen": {
+    "asset": "ditzingen",
+    "center": {
+      "lat": 48.82358748,
+      "lon": 9.06708192
+    },
+    "headingRad": -1.517101,
+    "lines": ["S6", "S60", "S62"],
+    "south": ["Höfingen", "Leonberg"],
+    "north": ["Weilimdorf"],
+    "hall": {
+      "startM": -121,
+      "endM": 125
+    },
+    "trackOffsetM": 5.28,
+    "lateral": {
+      "startM": -130,
+      "stepM": 10,
+      "leftM": [1.52, 1.4, 1.28, 1.16, 1.02, 0.89, 0.78, 0.67, 0.5, 0.33, 0.16, 0.04, 0.0, 0.0, 0.0, -0.01, -0.05, -0.08, 0.02, 0.17, 0.33, 0.46, 0.57, 0.69, 0.79, 0.85, 0.91]
+    },
+    "frame": {
+      "tracks": [0, 1],
+      "originM": 0
+    },
+    "island": true
+  },
+  "Höfingen": {
+    "asset": "hoefingen",
+    "center": {
+      "lat": 48.81505528,
+      "lon": 9.0261867
+    },
+    "headingRad": -1.515188,
+    "lines": ["S6", "S60"],
+    "south": ["Leonberg"],
+    "north": ["Ditzingen"],
+    "hall": {
+      "startM": -155,
+      "endM": 115
+    },
+    "trackOffsetM": 2.35,
+    "lateral": {
+      "startM": -160,
+      "stepM": 10,
+      "leftM": [-0.16, -0.16, -0.06, 0.06, 0.15, 0.1, -0.02, -0.08, -0.07, -0.07, -0.06, -0.05, -0.04, -0.04, -0.02, -0.01, 0.0, -0.0, 0.03, 0.05, 0.06, 0.08, 0.09, 0.1, 0.12, 0.14, 0.18, 0.13, 0.06]
+    },
+    "frame": {
+      "tracks": [0, 1],
+      "originM": 0
+    }
+  },
+  "Leonberg": {
+    "asset": "leonberg",
+    "center": {
+      "lat": 48.79971409,
+      "lon": 9.00402503
+    },
+    "headingRad": -1.032122,
+    "lines": ["S6", "S60", "S62"],
+    "south": ["Rutesheim", "Weil der Stadt"],
+    "north": ["Höfingen", "Ditzingen"],
+    "hall": {
+      "startM": -127,
+      "endM": 135
+    },
+    "trackOffsetM": 2.35,
+    "lateral": {
+      "startM": -130,
+      "stepM": 10,
+      "leftM": [0.39, 0.37, 0.35, 0.3, 0.28, 0.26, 0.21, 0.16, 0.1, 0.04, -0.01, -0.05, -0.02, 0.0, -0.02, -0.08, -0.13, -0.15, -0.14, -0.09, -0.05, -0.08, -0.15, -0.14, 0.05, 0.27, 0.53, 0.95]
+    },
+    "frame": {
+      "tracks": [1, 2],
+      "originM": 0
+    }
+  },
+  "Rutesheim": {
+    "asset": "rutesheim",
+    "center": {
+      "lat": 48.79031383,
+      "lon": 8.96032926
+    },
+    "headingRad": -1.093039,
+    "lines": ["S6", "S60"],
+    "south": ["Renningen"],
+    "north": ["Leonberg"],
+    "hall": {
+      "startM": -115,
+      "endM": 153
+    },
+    "trackOffsetM": 2.35,
+    "lateral": {
+      "startM": -120,
+      "stepM": 10,
+      "leftM": [-7.67, -6.56, -5.45, -4.35, -3.26, -2.22, -1.41, -0.89, -0.45, -0.08, -0.01, -0.0, 0.0, -0.01, -0.21, -0.56, -0.93, -1.38, -2.01, -2.81, -3.67, -4.68, -5.85, -7.04, -8.23, -9.52, -11.03, -12.71, -14.43]
+    },
+    "frame": {
+      "tracks": [0, 1],
+      "originM": 0
+    }
+  },
+  "Renningen": {
+    "asset": "renningen",
+    "center": {
+      "lat": 48.77518757,
+      "lon": 8.93264837
+    },
+    "headingRad": -1.366178,
+    "lines": ["S6", "S60"],
+    "south": ["Malmsheim", "Renningen Süd"],
+    "north": ["Rutesheim"],
+    "hall": {
+      "startM": -145,
+      "endM": 113
+    },
+    "trackOffsetM": 5.38,
+    "lateral": {
+      "startM": -150,
+      "stepM": 10,
+      "leftM": [-0.17, -0.21, -0.26, -0.27, -0.19, -0.1, -0.05, -0.04, -0.04, -0.03, -0.02, -0.02, -0.01, -0.01, -0.0, 0.0, -0.0, -0.03, -0.05, -0.01, 0.05, 0.11, 0.19, 0.36, 0.62, 1.05, 1.56, 2.07]
+    },
+    "frame": {
+      "tracks": [0, 1],
+      "originM": 0
+    },
+    "island": true
+  },
+  "Malmsheim": {
+    "asset": "malmsheim",
+    "center": {
+      "lat": 48.77184565,
+      "lon": 8.90509724
+    },
+    "headingRad": -1.395888,
+    "lines": ["S6"],
+    "south": ["Weil der Stadt"],
+    "north": ["Renningen"],
+    "hall": {
+      "startM": -137,
+      "endM": 173
+    },
+    "trackOffsetM": 2.35,
+    "lateral": {
+      "startM": -140,
+      "stepM": 10,
+      "leftM": [-7.53, -6.25, -5.07, -4.06, -3.24, -2.51, -1.87, -1.32, -0.88, -0.52, -0.24, -0.06, -0.0, 0.0, 0.0, 0.0, 0.01, 0.01, 0.01, 0.02, 0.02, 0.02, 0.03, 0.03, 0.03, 0.04, 0.05, 0.07, 0.09, 0.11, 0.12, 0.11, 0.11]
+    },
+    "frame": {
+      "tracks": [0, 1],
+      "originM": 0
+    }
+  },
+  "Weil der Stadt": {
+    "asset": "weil-der-stadt",
+    "center": {
+      "lat": 48.75573734,
+      "lon": 8.87319372
+    },
+    "headingRad": -0.724818,
+    "lines": ["S6", "S62"],
+    "south": [],
+    "north": ["Malmsheim", "Leonberg"],
+    "hall": {
+      "startM": -149,
+      "endM": 143
+    },
+    "trackOffsetM": 6.32,
+    "lateral": {
+      "startM": -150,
+      "stepM": 10,
+      "leftM": [-4.12, -4.04, -3.77, -3.31, -2.55, -1.73, -1.08, -0.73, -0.56, -0.4, -0.28, -0.21, -0.14, -0.07, -0.01, 0.0, -0.01, -0.02, -0.02, -0.03, -0.04, -0.05, -0.07, -0.15, -0.25, -0.35, -0.45, -0.54, -0.63, -0.74, -0.85]
+    },
+    "frame": {
+      "tracks": [1, 2],
+      "originM": 0
+    },
+    "island": true,
+    "terminus": true
   }
 }

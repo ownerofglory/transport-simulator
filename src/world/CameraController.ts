@@ -13,6 +13,8 @@ export type CameraUpdateInput = {
   tangent: THREE.Vector3;
   underground: boolean;
   chaseInTunnel?: boolean;
+  /** Below the surface scenery, but under open sky. */
+  daylight?: boolean;
   interiorCameraProfile: InteriorCameraProfile;
   passengerOffsetM: number;
   trainHalfLengthM: number;

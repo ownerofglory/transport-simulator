@@ -24,6 +24,8 @@ type Layout = {
   /** Bend of the surveyed tracks, left of the station frame. */
   lateral: { startM: number; stepM: number; leftM: number[] };
   island?: boolean;
+  /** Routes start or end here. The model carries on the tracks south of the platform stop. */
+  terminus?: boolean;
 };
 export type OpenStation = keyof typeof layouts;
 
