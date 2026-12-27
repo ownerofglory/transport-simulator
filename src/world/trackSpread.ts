@@ -19,7 +19,8 @@ export type TrackSpreadZone = {
   // Transition either side of that, standing in for the turnout and reverse
   // curve that opens the tracks out on the real alignment.
   taperM: number;
-  // Extra lateral offset per track at full spread.
+  // Extra lateral offset per track at full spread. Negative draws the tracks
+  // together, down to one shared track at minus the base offset.
   spreadM: number;
 };
 
@@ -44,7 +45,8 @@ export class TrackSpreadProfile {
         fromCenter <= zone.halfLengthM
           ? 1
           : smoothstep(1 - (fromCenter - zone.halfLengthM) / zone.taperM);
-      spread = Math.max(spread, zone.spreadM * eased);
+      const zoneSpread = zone.spreadM * eased;
+      if (Math.abs(zoneSpread) > Math.abs(spread)) spread = zoneSpread;
     }
     return spread;
   }

@@ -19,13 +19,11 @@ export function appReducer(state: AppState, action: AppAction): AppState {
       return { ...state, selectedTransportMode: action.mode, selectedStartStation: 0 };
     case 'route-selected':
       // Selecting a catalog line supersedes any simulated realtime route.
-      return { ...state, selectedRouteId: action.routeId, selectedStartStation: 0, realtimeRoute: null, realtimeJourney: null };
+      return { ...state, selectedRouteId: action.routeId, selectedStartStation: action.stationIndex ?? 0, realtimeRoute: null, realtimeJourney: null };
     case 'start-station-selected':
       return { ...state, selectedStartStation: action.stationIndex };
     case 'ride-mode-selected':
       return { ...state, selectedMode: action.mode };
-    case 'season-selected':
-      return { ...state, selectedSeason: action.season };
     case 'time-selected':
       return { ...state, selectedTime: action.time };
     case 'traffic-density-selected':

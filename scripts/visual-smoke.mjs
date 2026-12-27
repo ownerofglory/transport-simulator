@@ -48,8 +48,8 @@ const LIVE_MAX_JS_HEAP_MB = Number(process.env.LIVE_MAX_JS_HEAP_MB ?? 512);
 
 // Stuttgart-only extra coverage requested: Photo + Drive for these mode labels.
 const STUTTGART_EXTRA_MODES = new Set(['Stadtbahn', 'Bus']);
-// Camera cycles chase -> passenger -> cab -> chase (see world/CameraController).
 const CAMERA_VIEWS = ['chase', 'passenger', 'cab'];
+const VIEW_LABELS = { chase: 'Outside', passenger: 'Seat', cab: 'Cab' };
 
 const logLines = [];
 function log(message) {
@@ -138,55 +138,84 @@ async function clickButtonContainingText(page, text) {
   }, text);
 }
 
+async function clickIn(page, selector, label) {
+  return page.evaluate((css, text) => {
+    const target = [...document.querySelectorAll(css)].find((el) => el.textContent?.trim() === text && !el.disabled);
+    target?.click();
+    return !!target;
+  }, selector, label);
+}
+
 async function getCityOptions(page) {
-  return page.$$eval('select[aria-label="City"] option', (opts) =>
-    opts.map((o) => ({ value: o.value, label: o.textContent?.trim() ?? o.value }))
-  );
+  return page.evaluate(async () => {
+    const { cities } = await (await fetch('/data/cities.json')).json();
+    return cities.map((city) => ({ value: city.id, label: city.name.split(',')[0] }));
+  });
 }
 
-// Enabled transport-mode tabs, in DOM order, as { index, label }.
-async function getEnabledModeTabs(page) {
-  return page.$$eval('[role="tablist"][aria-label="Means of transport"] [role="tab"]', (tabs) =>
-    tabs
-      .map((t, index) => ({ index, label: t.textContent?.trim() ?? '', disabled: t.disabled }))
-      .filter((t) => !t.disabled)
-  );
+async function selectCity(page, city) {
+  await clickButtonContainingText(page, 'Change city');
+  await page.waitForSelector('.xp-cities');
+  // Choosing the current city simply closes the screen.
+  await page.evaluate((name) => {
+    [...document.querySelectorAll('.xp-city')].find((card) => card.querySelector('strong')?.textContent === name)?.click();
+  }, city.label);
+  await page.waitForSelector('.xp-dock');
 }
 
-async function clickModeTab(page, index) {
-  await page.evaluate((i) => {
-    const tabs = document.querySelectorAll('[role="tablist"][aria-label="Means of transport"] [role="tab"]');
-    tabs[i]?.click();
-  }, index);
+// The ride panel lists vehicles only where a city has more than one.
+async function withRidePanel(page, action) {
+  await page.click('.xp-now .xp-sign-face');
+  await page.waitForSelector('.xp-picker');
+  const result = await action();
+  await page.keyboard.press('Escape');
+  return result;
+}
+
+async function getModes(page) {
+  const labels = await withRidePanel(page, () => page.$$eval('.xp-modes button', (tiles) => tiles.map((tile) => tile.textContent.trim())));
+  return labels.length ? labels.map((label) => ({ label })) : [{ label: 'only mode', single: true }];
+}
+
+async function selectMode(page, mode) {
+  if (!mode.single) await withRidePanel(page, () => clickIn(page, '.xp-modes button', mode.label));
+}
+
+async function selectView(page, view) {
+  if (!await clickIn(page, '.xp-views button', VIEW_LABELS[view])) log(`  ⚠️  ${view} view not found`);
 }
 
 async function cycleCameras(page, cityLabel, modeLabel) {
-  // Initial view is 'chase'; capture it, then click Camera to reach each next view.
-  await shoot(page, cityLabel, modeLabel, `cam-${CAMERA_VIEWS[0]}`);
-  for (let i = 1; i < CAMERA_VIEWS.length; i += 1) {
-    const ok = await clickButtonByText(page, 'Camera');
-    if (!ok) {
-      log('  ⚠️  Camera button not found');
-      break;
-    }
+  for (const view of CAMERA_VIEWS) {
+    await selectView(page, view);
     await sleep(Math.max(1200, SETTLE_MS / 2));
-    await shoot(page, cityLabel, modeLabel, `cam-${CAMERA_VIEWS[i]}`);
+    await shoot(page, cityLabel, modeLabel, `cam-${view}`);
   }
-  // Cycle once more to return to 'chase' so the next view starts consistently.
-  await clickButtonByText(page, 'Camera');
+  await selectView(page, 'chase');
   await sleep(500);
 }
 
+async function openMore(page, label) {
+  await page.click('.xp-more');
+  await page.waitForSelector('.xp-menu');
+  const clicked = await clickIn(page, '.xp-menu button', label);
+  if (!clicked) await page.keyboard.press('Escape');
+  return clicked;
+}
+
 async function testDriveMode(page, cityLabel, modeLabel) {
-  await page.select('select[aria-label="Mode"]', 'driver');
+  await selectView(page, 'cab');
+  await sleep(500);
+  if (!await clickButtonByText(page, 'Drive it yourself')) throw new Error('Drive button not found');
   await waitForSceneReady(page);
   await shoot(page, cityLabel, modeLabel, 'drive');
-  await page.select('select[aria-label="Mode"]', 'ride');
+  await clickButtonByText(page, 'Stop driving');
+  await selectView(page, 'chase');
   await waitForSceneReady(page);
 }
 
 async function testPhotoMode(page, cityLabel, modeLabel) {
-  const entered = await clickButtonByText(page, 'Photo');
+  const entered = await openMore(page, 'Photo mode');
   if (!entered) {
     log('  ⚠️  Photo button not found');
     return;
@@ -202,7 +231,7 @@ async function testPhotoMode(page, cityLabel, modeLabel) {
 
 async function testLive3D(page, cityLabel) {
   log('  LIVE: map + close 3D');
-  const entered = await clickButtonByText(page, 'Live');
+  const entered = await openMore(page, 'Live');
   if (!entered) {
     log('  ⚠️  Live button unavailable; skipping Live coverage');
     return;
@@ -335,16 +364,16 @@ async function run() {
 
     for (const city of cities) {
       log(`CITY: ${city.label}`);
-      await page.select('select[aria-label="City"]', city.value);
+      await selectCity(page, city);
       await dismissDisclaimer(page);
       await waitForSceneReady(page);
 
-      const modes = await getEnabledModeTabs(page);
+      const modes = await getModes(page);
       log(`  modes: ${modes.map((m) => m.label).join(', ')}`);
 
       for (const mode of modes) {
         log(`  MODE: ${mode.label}`);
-        await clickModeTab(page, mode.index);
+        await selectMode(page, mode);
         await waitForSceneReady(page);
 
         await cycleCameras(page, city.label, mode.label);

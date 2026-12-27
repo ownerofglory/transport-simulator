@@ -101,7 +101,8 @@ describe('S-Bahn Stammstrecke models', () => {
         && !/^Schwabstraße$/.test(candidate.destination) && candidate.stations[0].name !== 'Schwabstraße')!;
       const { model, stop, direction } = await conformed(name, route);
       const spread = spreadOf(route);
-      expect(model.getObjectByName('RunningWaySouth')!.visible).toBe(false);
+      // Filderstadt is always the end of the route.
+      expect(model.getObjectByName('RunningWaySouth')!.visible).toBe(name === 'Filderstadt');
       const heads: THREE.Mesh[] = [];
       model.traverse(object => {
         if (object instanceof THREE.Mesh && plain(object).includes('Polishedrailheads')) heads.push(object);
@@ -175,6 +176,15 @@ describe('S-Bahn Stammstrecke models', () => {
         const [moved] = live.conform([raw.clone()], route);
         expect(moved.distanceTo(raw)).toBeLessThan(9);
       }
+    }
+  });
+
+  it('keeps the route underground up to its end at Filderstadt', () => {
+    for (const route of serving('Filderstadt')) {
+      const { distanceM } = route.stations.find(stop => stop.name === 'Filderstadt')!;
+      expect(route.tunnelRanges!.some(({ startM, endM }) => distanceM >= startM && distanceM <= endM)).toBe(true);
+      const end = distanceM < 1 ? 0 : route.controlPoints.length - 1;
+      expect(route.surfaceHeightsM![end] - route.controlPoints[end][1]).toBeCloseTo(10, 1);
     }
   });
 

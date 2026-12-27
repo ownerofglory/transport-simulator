@@ -68,7 +68,7 @@ const stuttgartTransportModes: TransportModeDefinition[] = [
   },
   {
     id: 'oldtimer',
-    label: 'Oltimer',
+    label: 'Oldtimer',
     available: true,
     vehicleFamily: 'SSB GT4',
     vehicleKind: 'stadtbahn',

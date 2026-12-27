@@ -7,13 +7,35 @@ import { disposeVehicleParts } from '../../vehicles/vehicleModelAsset';
 import type { WeatherKind } from '../weather';
 import type { WorldLayerContext } from './WorldLayerContext';
 
+// A full train either way, so both have left the shared track before they meet.
+const MEETING_CLEARANCE_M = 300;
+const PHASE_STEP_M = 200;
+
+/**
+ * An oncoming service meets the player at the same two points on every run. Shifts its start until
+ * neither lies where both directions share one track.
+ */
+export function clearMeetingPhase(phaseM: number, routeLengthM: number, isShared: (distanceM: number) => boolean): number {
+  const sharedNear = (meetingM: number) => {
+    for (let offset = -MEETING_CLEARANCE_M; offset <= MEETING_CLEARANCE_M; offset += 50) {
+      if (isShared(meetingM + offset)) return true;
+    }
+    return false;
+  };
+  for (let shifted = phaseM; shifted < phaseM + routeLengthM; shifted += PHASE_STEP_M) {
+    const meetingM = (shifted % routeLengthM) / 2;
+    if (!sharedNear(meetingM) && !sharedNear(meetingM + routeLengthM / 2)) return shifted;
+  }
+  return phaseM;
+}
+
 /** Oncoming services use the route's vehicle design and run on the opposite lane. */
 export class OpposingTrafficLayer {
   private readonly trains: { visual: VehicleVisualController; phaseM: number }[] = [];
   readonly root = new THREE.Group();
 
   constructor(
-    private readonly ctx: Pick<WorldLayerContext, 'route' | 'guidewayKind' | 'wrapDistance' | 'updateArticulatedVehicle' | 'oppositeLaneOffsetM'>,
+    private readonly ctx: Pick<WorldLayerContext, 'route' | 'guidewayKind' | 'wrapDistance' | 'updateArticulatedVehicle' | 'oppositeLaneOffsetM' | 'laneOffsetAtT'>,
     private readonly compat: Omit<VehicleBuildCompat, 'route'>
   ) {}
 
@@ -22,6 +44,9 @@ export class OpposingTrafficLayer {
     const { city, modeDefinition } = this.compat;
     if (modeDefinition?.simulatedOpposingTraffic === false) return;
     const definition = resolveRouteVehicleDefinition(route, city, modeDefinition ?? fallbackTransportModeDefinition);
+    const { oppositeLaneOffsetM: laneM } = this.ctx;
+    const isShared = (distanceM: number) =>
+      Math.abs(this.ctx.laneOffsetAtT(distanceM / route.routeLengthM, laneM)) < Math.abs(laneM);
     const trainCount = guidewayKind === 'seilbahn' ? 1 : route.routeLengthM > 5000 ? 3 : 2;
     for (let index = 0; index < trainCount; index++) {
       const visual = vehicleVisualFactory.create(definition, { route, ...this.compat }, { sceneLights: false });
@@ -31,7 +56,7 @@ export class OpposingTrafficLayer {
         const shell = visual.root.getObjectByName('Funicular step body');
         if (shell) shell.rotation.y += Math.PI;
       }
-      this.trains.push({ visual, phaseM: ((index + 1) / (trainCount + 1)) * route.routeLengthM });
+      this.trains.push({ visual, phaseM: clearMeetingPhase(((index + 1) / (trainCount + 1)) * route.routeLengthM, route.routeLengthM, isShared) });
       this.root.add(visual.root);
     }
   }

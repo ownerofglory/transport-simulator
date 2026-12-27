@@ -1024,5 +1024,920 @@
     },
     "island": true,
     "terminus": true
+  },
+  "Schorndorf": {
+    "asset": "schorndorf",
+    "center": {
+      "lat": 48.80683743,
+      "lon": 9.52540163
+    },
+    "headingRad": 1.970044,
+    "lines": ["S2"],
+    "south": [],
+    "north": ["Weiler (R)"],
+    "hall": {
+      "startM": -147,
+      "endM": 141
+    },
+    "trackOffsetM": 2.35,
+    "lateral": {
+      "startM": -150,
+      "stepM": 10,
+      "leftM": [14.63, 12.46, 10.58, 8.87, 7.41, 6.23, 5.31, 4.42, 3.53, 2.69, 1.99, 1.4, 0.81, 0.27, 0.02, 0.0, 0.01, 0.02, 0.03, 0.1, 0.26, 0.43, 0.59, 0.76, 0.92, 1.09, 1.28, 1.46, 1.65, 1.92, 2.29]
+    },
+    "frame": {
+      "tracks": [0, 1],
+      "originM": 0
+    },
+    "terminus": true,
+    "feedLeftM": 7.2
+  },
+  "Weiler (R)": {
+    "asset": "weiler-rems",
+    "center": {
+      "lat": 48.80035438,
+      "lon": 9.50190293
+    },
+    "headingRad": 1.711607,
+    "lines": ["S2"],
+    "south": ["Schorndorf"],
+    "north": ["Winterbach"],
+    "hall": {
+      "startM": -145,
+      "endM": 123
+    },
+    "trackOffsetM": 2.35,
+    "lateral": {
+      "startM": -150,
+      "stepM": 10,
+      "leftM": [-0.52, -0.44, -0.36, -0.31, -0.28, -0.25, -0.22, -0.18, -0.15, -0.12, -0.12, -0.09, -0.06, -0.02, -0.01, 0.0, -0.0, -0.01, -0.01, -0.02, -0.02, -0.03, -0.03, -0.05, -0.09, -0.1, -0.09, -0.07, -0.04]
+    },
+    "frame": {
+      "tracks": [0, 1],
+      "originM": 0
+    }
+  },
+  "Winterbach": {
+    "asset": "winterbach",
+    "center": {
+      "lat": 48.79842722,
+      "lon": 9.48156585
+    },
+    "headingRad": 1.719845,
+    "lines": ["S2"],
+    "south": ["Weiler (R)"],
+    "north": ["Geradstetten"],
+    "hall": {
+      "startM": -121,
+      "endM": 125
+    },
+    "trackOffsetM": 2.35,
+    "lateral": {
+      "startM": -130,
+      "stepM": 10,
+      "leftM": [0.56, 0.5, 0.44, 0.38, 0.33, 0.27, 0.22, 0.16, 0.11, 0.05, 0.01, -0.0, -0.0, 0.0, -0.0, -0.0, -0.01, -0.16, -0.55, -0.94, -1.36, -1.83, -2.34, -3.0, -3.91, -5.09, -6.31]
+    },
+    "frame": {
+      "tracks": [0, 1],
+      "originM": 0
+    }
+  },
+  "Geradstetten": {
+    "asset": "geradstetten",
+    "center": {
+      "lat": 48.80527541,
+      "lon": 9.43951246
+    },
+    "headingRad": 1.228007,
+    "lines": ["S2"],
+    "south": ["Winterbach"],
+    "north": ["Grunbach"],
+    "hall": {
+      "startM": -109,
+      "endM": 135
+    },
+    "trackOffsetM": 2.35,
+    "lateral": {
+      "startM": -110,
+      "stepM": 10,
+      "leftM": [-1.13, -1.0, -0.96, -0.88, -0.77, -0.67, -0.56, -0.45, -0.33, -0.18, -0.03, 0.0, -0.02, -0.05, -0.1, -0.18, -0.38, -0.69, -1.04, -1.39, -1.73, -2.12, -2.58, -3.04, -3.5, -3.96]
+    },
+    "frame": {
+      "tracks": [0, 1],
+      "originM": 0
+    }
+  },
+  "Grunbach": {
+    "asset": "grunbach",
+    "center": {
+      "lat": 48.81038042,
+      "lon": 9.41957726
+    },
+    "headingRad": 1.371999,
+    "lines": ["S2"],
+    "south": ["Geradstetten"],
+    "north": ["Beutelsbach"],
+    "hall": {
+      "startM": -127,
+      "endM": 119
+    },
+    "trackOffsetM": 4.89,
+    "lateral": {
+      "startM": -130,
+      "stepM": 10,
+      "leftM": [-0.36, -0.3, -0.26, -0.23, -0.2, -0.17, -0.12, -0.05, -0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.03, 0.08, 0.14, 0.2, 0.26, 0.29, 0.24, 0.15, 0.07, -0.02, -0.16]
+    },
+    "frame": {
+      "tracks": [0, 1],
+      "originM": 0
+    },
+    "island": true
+  },
+  "Beutelsbach": {
+    "asset": "beutelsbach",
+    "center": {
+      "lat": 48.81039857,
+      "lon": 9.38551137
+    },
+    "headingRad": 1.279316,
+    "lines": ["S2"],
+    "south": ["Grunbach"],
+    "north": ["Endersbach"],
+    "hall": {
+      "startM": -127,
+      "endM": 157
+    },
+    "trackOffsetM": 2.35,
+    "lateral": {
+      "startM": -130,
+      "stepM": 10,
+      "leftM": [-0.12, -0.04, 0.01, 0.02, 0.02, 0.02, 0.02, 0.01, 0.01, 0.01, 0.01, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, -0.0, -0.01, -0.01, -0.01, -0.02, -0.02, -0.03, -0.02, -0.02, -0.01, 0.0, 0.02, 0.03]
+    },
+    "frame": {
+      "tracks": [0, 1],
+      "originM": 0
+    }
+  },
+  "Endersbach": {
+    "asset": "endersbach",
+    "center": {
+      "lat": 48.81324992,
+      "lon": 9.37025341
+    },
+    "headingRad": 1.366678,
+    "lines": ["S2"],
+    "south": ["Beutelsbach"],
+    "north": ["Stetten-Beinstein"],
+    "hall": {
+      "startM": -111,
+      "endM": 133
+    },
+    "trackOffsetM": 6.22,
+    "lateral": {
+      "startM": -120,
+      "stepM": 10,
+      "leftM": [2.01, 1.81, 1.61, 1.42, 1.22, 1.02, 0.82, 0.62, 0.46, 0.36, 0.19, 0.03, 0.0, 0.01, 0.03, 0.05, 0.2, 0.52, 0.85, 1.18, 1.54, 1.96, 2.4, 2.83, 3.22, 3.53, 3.83]
+    },
+    "frame": {
+      "tracks": [1, 2],
+      "originM": 0
+    },
+    "island": true
+  },
+  "Stetten-Beinstein": {
+    "asset": "stetten-beinstein",
+    "center": {
+      "lat": 48.81199709,
+      "lon": 9.35277334
+    },
+    "headingRad": 1.857834,
+    "lines": ["S2"],
+    "south": ["Endersbach"],
+    "north": ["Rommelshausen"],
+    "hall": {
+      "startM": -147,
+      "endM": 97
+    },
+    "trackOffsetM": 2.35,
+    "lateral": {
+      "startM": -150,
+      "stepM": 10,
+      "leftM": [-5.74, -5.21, -4.75, -4.3, -3.85, -3.4, -2.94, -2.49, -2.08, -1.69, -1.31, -0.92, -0.56, -0.23, -0.01, 0.0, -0.0, -0.03, -0.22, -0.55, -0.92, -1.4, -2.12, -2.99, -3.89, -4.8]
+    },
+    "frame": {
+      "tracks": [0, 1],
+      "originM": 0
+    }
+  },
+  "Rommelshausen": {
+    "asset": "rommelshausen",
+    "center": {
+      "lat": 48.8155337,
+      "lon": 9.31919058
+    },
+    "headingRad": 1.211527,
+    "lines": ["S2"],
+    "south": ["Stetten-Beinstein"],
+    "north": ["Waiblingen"],
+    "hall": {
+      "startM": -121,
+      "endM": 117
+    },
+    "trackOffsetM": 2.35,
+    "lateral": {
+      "startM": -130,
+      "stepM": 10,
+      "leftM": [-13.55, -11.75, -9.91, -8.26, -6.79, -5.33, -3.97, -2.94, -2.07, -1.44, -0.85, -0.32, -0.07, 0.0, -0.1, -0.51, -0.97, -1.6, -2.31, -3.03, -4.02, -5.35, -6.77, -8.29, -10.17, -12.24]
+    },
+    "frame": {
+      "tracks": [0, 1],
+      "originM": 0
+    }
+  },
+  "Waiblingen": {
+    "asset": "waiblingen",
+    "center": {
+      "lat": 48.82593364,
+      "lon": 9.30059474
+    },
+    "headingRad": 1.778062,
+    "lines": ["S2"],
+    "south": ["Rommelshausen"],
+    "north": ["Fellbach"],
+    "hall": {
+      "startM": -127,
+      "endM": 147
+    },
+    "trackOffsetM": 7.99,
+    "lateral": {
+      "startM": -130,
+      "stepM": 10,
+      "leftM": [9.28, 7.44, 5.79, 4.43, 3.38, 2.48, 1.76, 1.17, 0.6, 0.24, 0.13, 0.07, 0.01, 0.0, 0.0, 0.01, 0.0, -0.01, -0.05, -0.14, -0.35, -0.56, -0.77, -0.98, -1.18, -1.36, -1.55, -1.74, -1.92]
+    },
+    "frame": {
+      "tracks": [1, 3],
+      "originM": 0
+    }
+  },
+  "Fellbach": {
+    "asset": "fellbach",
+    "center": {
+      "lat": 48.82032929,
+      "lon": 9.27062213
+    },
+    "headingRad": 1.98827,
+    "lines": ["S2", "S3"],
+    "south": ["Waiblingen"],
+    "north": ["Sommerrain"],
+    "hall": {
+      "startM": -127,
+      "endM": 127
+    },
+    "trackOffsetM": 10.34,
+    "lateral": {
+      "startM": -130,
+      "stepM": 10,
+      "leftM": [2.32, 2.08, 1.78, 1.45, 1.17, 0.96, 0.76, 0.57, 0.38, 0.19, 0.06, 0.02, 0.01, 0.0, 0.02, 0.09, 0.18, 0.26, 0.34, 0.44, 0.56, 0.7, 0.86, 1.03, 1.25, 1.49, 1.76]
+    },
+    "frame": {
+      "tracks": [0, 3],
+      "originM": 0
+    }
+  },
+  "Oberaichen": {
+    "asset": "oberaichen",
+    "center": {
+      "lat": 48.70512768,
+      "lon": 9.1274347
+    },
+    "headingRad": 0.615009,
+    "lines": ["S2", "S3"],
+    "south": ["Leinfelden"],
+    "north": ["Rohr"],
+    "hall": {
+      "startM": -127,
+      "endM": 119
+    },
+    "trackOffsetM": 2.35,
+    "lateral": {
+      "startM": -130,
+      "stepM": 10,
+      "leftM": [-6.98, -5.56, -4.55, -3.56, -2.58, -1.76, -1.22, -0.77, -0.31, -0.02, -0.0, -0.0, -0.0, 0.0, -0.0, -0.05, -0.11, -0.15, -0.18, -0.06, 0.22, 0.55, 0.79, 1.04, 1.61, 2.22]
+    },
+    "frame": {
+      "tracks": [0, 1],
+      "originM": 0
+    }
+  },
+  "Leinfelden": {
+    "asset": "leinfelden",
+    "center": {
+      "lat": 48.69643425,
+      "lon": 9.14284907
+    },
+    "headingRad": 0.238112,
+    "lines": ["S2", "S3"],
+    "south": ["Echterdingen"],
+    "north": ["Oberaichen"],
+    "hall": {
+      "startM": -119,
+      "endM": 129
+    },
+    "trackOffsetM": 2.35,
+    "lateral": {
+      "startM": -120,
+      "stepM": 10,
+      "leftM": [-1.1, -0.79, -0.59, -0.46, -0.33, -0.2, -0.08, -0.04, -0.03, -0.02, -0.01, -0.01, 0.0, -0.01, -0.02, -0.05, -0.06, -0.04, -0.05, -0.06, -0.07, -0.09, -0.11, -0.14, -0.16, -0.17]
+    },
+    "frame": {
+      "tracks": [0, 1],
+      "originM": 0
+    }
+  },
+  "Echterdingen": {
+    "asset": "echterdingen",
+    "center": {
+      "lat": 48.69214652,
+      "lon": 9.16930151
+    },
+    "headingRad": 1.338923,
+    "lines": ["S2", "S3"],
+    "south": ["Flughafen/Messe"],
+    "north": ["Leinfelden"],
+    "hall": {
+      "startM": -119,
+      "endM": 129
+    },
+    "trackOffsetM": 7.58,
+    "lateral": {
+      "startM": -120,
+      "stepM": 10,
+      "leftM": [-0.68, -0.36, -0.19, -0.11, -0.03, 0.04, 0.09, 0.11, 0.08, 0.04, 0.01, -0.01, 0.0, -0.01, -0.05, -0.08, 0.06, 0.39, 0.75, 1.1, 1.45, 1.8, 2.16, 2.61, 3.59, 4.94]
+    },
+    "frame": {
+      "tracks": [0, 1],
+      "originM": 0
+    },
+    "island": true
+  },
+  "Backnang": {
+    "asset": "backnang",
+    "center": {
+      "lat": 48.94255712,
+      "lon": 9.42604236
+    },
+    "headingRad": 1.827324,
+    "lines": ["S3"],
+    "south": [],
+    "north": ["Maubach"],
+    "hall": {
+      "startM": -137,
+      "endM": 127
+    },
+    "trackOffsetM": 5.65,
+    "lateral": {
+      "startM": -140,
+      "stepM": 10,
+      "leftM": [-0.33, -0.18, -0.11, -0.02, 0.07, 0.16, 0.27, 0.26, 0.24, 0.2, 0.16, 0.11, 0.07, 0.03, 0.0, 0.02, 0.04, 0.13, 0.23, 0.32, 0.5, 0.75, 1.09, 1.54, 2.05, 2.59, 3.14, 3.75]
+    },
+    "frame": {
+      "tracks": [0, 1],
+      "originM": 0
+    },
+    "island": true,
+    "terminus": true,
+    "feedLeftM": 7.2
+  },
+  "Maubach": {
+    "asset": "maubach",
+    "center": {
+      "lat": 48.92624251,
+      "lon": 9.41949942
+    },
+    "headingRad": -1.938697,
+    "lines": ["S3"],
+    "south": ["Backnang"],
+    "north": ["Nellmersbach"],
+    "hall": {
+      "startM": -147,
+      "endM": 147
+    },
+    "trackOffsetM": 2.35,
+    "lateral": {
+      "startM": -150,
+      "stepM": 10,
+      "leftM": [1.53, 0.95, 0.5, 0.1, -0.12, -0.3, -0.47, -0.6, -0.56, -0.43, -0.3, -0.18, -0.12, -0.06, -0.01, 0.0, -0.01, 0.03, 0.08, 0.11, 0.04, -0.27, -0.74, -1.23, -1.89, -2.76, -3.87, -5.09, -6.39, -7.79, -9.33]
+    },
+    "frame": {
+      "tracks": [0, 1],
+      "originM": 0
+    }
+  },
+  "Nellmersbach": {
+    "asset": "nellmersbach",
+    "center": {
+      "lat": 48.90337001,
+      "lon": 9.41541546
+    },
+    "headingRad": 2.573034,
+    "lines": ["S3"],
+    "south": ["Maubach"],
+    "north": ["Winnenden"],
+    "hall": {
+      "startM": -107,
+      "endM": 163
+    },
+    "trackOffsetM": 2.37,
+    "lateral": {
+      "startM": -110,
+      "stepM": 10,
+      "leftM": [-0.34, -0.3, -0.25, -0.21, -0.17, -0.12, -0.08, -0.04, -0.01, -0.01, -0.0, 0.0, -0.0, -0.0, -0.0, -0.0, -0.0, -0.0, -0.01, -0.01, -0.01, -0.01, -0.01, -0.01, -0.01, -0.01, -0.01, -0.01, -0.01]
+    },
+    "frame": {
+      "tracks": [0, 1],
+      "originM": 0
+    }
+  },
+  "Winnenden": {
+    "asset": "winnenden",
+    "center": {
+      "lat": 48.87956411,
+      "lon": 9.3921532
+    },
+    "headingRad": 2.577114,
+    "lines": ["S3"],
+    "south": ["Nellmersbach"],
+    "north": ["Schwaikheim"],
+    "hall": {
+      "startM": -117,
+      "endM": 121
+    },
+    "trackOffsetM": 5.6,
+    "lateral": {
+      "startM": -120,
+      "stepM": 10,
+      "leftM": [0.36, 0.32, 0.35, 0.34, 0.29, 0.23, 0.18, 0.12, 0.07, 0.02, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.05, 0.12, 0.21, 0.43, 0.71, 1.04, 1.25, 1.4, 1.57, 1.71]
+    },
+    "frame": {
+      "tracks": [1, 2],
+      "originM": 0
+    },
+    "island": true
+  },
+  "Schwaikheim": {
+    "asset": "schwaikheim",
+    "center": {
+      "lat": 48.86832329,
+      "lon": 9.35474089
+    },
+    "headingRad": 1.93385,
+    "lines": ["S3"],
+    "south": ["Winnenden"],
+    "north": ["Neustadt-Hohenacker"],
+    "hall": {
+      "startM": -109,
+      "endM": 123
+    },
+    "trackOffsetM": 2.39,
+    "lateral": {
+      "startM": -110,
+      "stepM": 10,
+      "leftM": [0.77, 0.7, 0.63, 0.57, 0.46, 0.32, 0.24, 0.17, 0.11, 0.04, 0.01, 0.0, 0.01, 0.02, -0.01, -0.06, -0.1, -0.14, -0.16, -0.18, -0.2, -0.22, -0.25, -0.24, -0.14]
+    },
+    "frame": {
+      "tracks": [0, 1],
+      "originM": 0
+    }
+  },
+  "Neustadt-Hohenacker": {
+    "asset": "neustadt-hohenacker",
+    "center": {
+      "lat": 48.85921818,
+      "lon": 9.32454935
+    },
+    "headingRad": 2.172548,
+    "lines": ["S3"],
+    "south": ["Schwaikheim"],
+    "north": ["Waiblingen"],
+    "hall": {
+      "startM": -131,
+      "endM": 149
+    },
+    "trackOffsetM": 2.35,
+    "lateral": {
+      "startM": -140,
+      "stepM": 10,
+      "leftM": [-0.02, 0.01, 0.04, 0.06, 0.05, 0.04, 0.01, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, -0.0, -0.0, -0.01, -0.02, -0.02, -0.01, -0.0, 0.0, 0.0, -0.0, -0.0, -0.0, 0.0, 0.0, 0.01]
+    },
+    "frame": {
+      "tracks": [0, 1],
+      "originM": 0
+    }
+  },
+  "Waiblingen S3": {
+    "asset": "waiblingen-s3",
+    "stop": "Waiblingen",
+    "center": {
+      "lat": 48.8265182,
+      "lon": 9.30029556
+    },
+    "headingRad": 2.203123,
+    "lines": ["S3"],
+    "south": ["Neustadt-Hohenacker"],
+    "north": ["Fellbach"],
+    "hall": {
+      "startM": -122,
+      "endM": 149
+    },
+    "trackOffsetM": 4.98,
+    "lateral": {
+      "startM": -130,
+      "stepM": 10,
+      "leftM": [-19.27, -16.33, -13.68, -11.27, -9.12, -7.14, -5.57, -4.15, -3.01, -1.96, -1.11, -0.57, -0.12, 0.0, -0.09, -0.3, -0.84, -1.55, -2.45, -3.82, -5.37, -6.94, -8.73, -10.78, -12.95, -15.41, -18.08, -20.89, -24.07]
+    },
+    "frame": {
+      "tracks": [0, 2],
+      "originM": 0
+    }
+  },
+  "Backnang S4": {
+    "asset": "backnang-s4",
+    "stop": "Backnang",
+    "center": {
+      "lat": 48.94276309,
+      "lon": 9.42596144
+    },
+    "headingRad": 1.82369,
+    "lines": ["S4"],
+    "south": [],
+    "north": ["Burgstall (M)"],
+    "hall": {
+      "startM": -137,
+      "endM": 127
+    },
+    "trackOffsetM": 2.35,
+    "lateral": {
+      "startM": -140,
+      "stepM": 10,
+      "leftM": [0.04, 0.04, 0.05, 0.06, 0.08, 0.09, 0.08, 0.05, 0.04, 0.03, 0.02, 0.01, 0.0, 0.0, 0.0, 0.0, 0.04, 0.08, 0.11, 0.11, 0.15, 0.25, 0.35, 0.44, 0.57, 0.95, 1.57, 2.26]
+    },
+    "frame": {
+      "tracks": [3, 4],
+      "originM": 0
+    },
+    "terminus": true
+  },
+  "Burgstall (M)": {
+    "asset": "burgstall",
+    "center": {
+      "lat": 48.92851965,
+      "lon": 9.36972872
+    },
+    "headingRad": 2.1006,
+    "lines": ["S4"],
+    "south": ["Backnang"],
+    "north": ["Kirchberg (M)"],
+    "hall": {
+      "startM": -108,
+      "endM": 137
+    },
+    "trackOffsetM": 0,
+    "lateral": {
+      "startM": -110,
+      "stepM": 10,
+      "leftM": [-14.31, -11.51, -9.08, -6.97, -5.13, -3.61, -2.31, -1.35, -0.64, -0.22, -0.01, 0.0, -0.0, 0.0, -0.08, -0.35, -0.64, -0.95, -1.44, -2.11, -3.06, -4.25, -5.82, -7.56, -9.57, -12.01]
+    },
+    "frame": {
+      "tracks": [0, 0],
+      "originM": 0
+    }
+  },
+  "Kirchberg (M)": {
+    "asset": "kirchberg-murr",
+    "center": {
+      "lat": 48.93928405,
+      "lon": 9.32823723
+    },
+    "headingRad": 1.287804,
+    "lines": ["S4"],
+    "south": ["Burgstall (M)"],
+    "north": ["Erdmannhausen"],
+    "hall": {
+      "startM": -121,
+      "endM": 147
+    },
+    "trackOffsetM": 2.35,
+    "lateral": {
+      "startM": -130,
+      "stepM": 10,
+      "leftM": [0.95, 0.83, 0.7, 0.56, 0.41, 0.27, 0.13, 0.05, 0.03, 0.02, 0.02, 0.01, 0.01, 0.0, 0.0, 0.01, 0.02, 0.02, 0.03, 0.07, 0.1, 0.14, 0.16, 0.17, 0.19, 0.2, 0.22, 0.24, 0.26]
+    },
+    "frame": {
+      "tracks": [0, 1],
+      "originM": 0
+    },
+    "awayBoardingM": 16
+  },
+  "Erdmannhausen": {
+    "asset": "erdmannhausen",
+    "center": {
+      "lat": 48.94835318,
+      "lon": 9.29893069
+    },
+    "headingRad": 1.208664,
+    "lines": ["S4"],
+    "south": ["Kirchberg (M)"],
+    "north": ["Marbach (N)"],
+    "hall": {
+      "startM": -109,
+      "endM": 127
+    },
+    "trackOffsetM": 0,
+    "lateral": {
+      "startM": -110,
+      "stepM": 10,
+      "leftM": [-7.37, -5.77, -4.37, -3.37, -2.42, -1.65, -1.23, -0.86, -0.51, -0.23, -0.1, 0.0, -0.13, -0.46, -0.82, -1.38, -2.01, -2.64, -3.27, -3.89, -4.52, -5.16, -5.85, -6.53, -7.21]
+    },
+    "frame": {
+      "tracks": [0, 0],
+      "originM": 0
+    }
+  },
+  "Marbach (N)": {
+    "asset": "marbach",
+    "center": {
+      "lat": 48.94371027,
+      "lon": 9.2646443
+    },
+    "headingRad": 1.881319,
+    "lines": ["S4"],
+    "south": ["Erdmannhausen"],
+    "north": ["Benningen (N)"],
+    "hall": {
+      "startM": -127,
+      "endM": 165
+    },
+    "trackOffsetM": 3.07,
+    "lateral": {
+      "startM": -130,
+      "stepM": 10,
+      "leftM": [-0.11, -0.1, -0.13, -0.14, -0.14, -0.14, -0.11, -0.09, -0.1, -0.08, -0.07, -0.03, 0.0, 0.0, 0.01, 0.04, 0.1, 0.15, 0.2, 0.18, 0.15, 0.19, 0.24, 0.25, 0.16, 0.09, 0.11, 0.23, 0.37, 0.55, 0.82]
+    },
+    "frame": {
+      "tracks": [0, 1],
+      "originM": 0
+    }
+  },
+  "Benningen (N)": {
+    "asset": "benningen",
+    "center": {
+      "lat": 48.94381646,
+      "lon": 9.24431048
+    },
+    "headingRad": 0.923235,
+    "lines": ["S4"],
+    "south": ["Marbach (N)"],
+    "north": ["Freiberg (N)"],
+    "hall": {
+      "startM": -119,
+      "endM": 139
+    },
+    "trackOffsetM": 2.35,
+    "lateral": {
+      "startM": -120,
+      "stepM": 10,
+      "leftM": [-12.0, -9.94, -8.04, -6.49, -5.12, -3.78, -2.66, -1.89, -1.32, -0.82, -0.39, -0.07, 0.0, -0.06, -0.17, -0.27, -0.34, -0.44, -0.59, -0.75, -0.9, -1.06, -1.22, -1.37, -1.52, -1.67, -1.79]
+    },
+    "frame": {
+      "tracks": [0, 1],
+      "originM": 0
+    }
+  },
+  "Freiberg (N)": {
+    "asset": "freiberg",
+    "center": {
+      "lat": 48.92996315,
+      "lon": 9.197538
+    },
+    "headingRad": 1.869287,
+    "lines": ["S4"],
+    "south": ["Benningen (N)"],
+    "north": ["Favoritepark"],
+    "hall": {
+      "startM": -121,
+      "endM": 123
+    },
+    "trackOffsetM": 5.3,
+    "lateral": {
+      "startM": -130,
+      "stepM": 10,
+      "leftM": [-0.28, -0.11, 0.01, 0.02, 0.01, 0.01, 0.01, 0.01, 0.01, 0.01, 0.0, 0.0, 0.0, 0.0, -0.0, -0.0, -0.0, -0.0, -0.0, -0.0, -0.0, -0.01, -0.01, -0.01, -0.03, -0.05, -0.07]
+    },
+    "frame": {
+      "tracks": [0, 1],
+      "originM": 0
+    },
+    "island": true
+  },
+  "Favoritepark": {
+    "asset": "favoritepark",
+    "center": {
+      "lat": 48.90949021,
+      "lon": 9.18058948
+    },
+    "headingRad": 2.513874,
+    "lines": ["S4"],
+    "south": ["Freiberg (N)"],
+    "north": ["Ludwigsburg"],
+    "hall": {
+      "startM": -121,
+      "endM": 135
+    },
+    "trackOffsetM": 2.35,
+    "lateral": {
+      "startM": -130,
+      "stepM": 10,
+      "leftM": [0.1, 0.11, 0.12, 0.13, 0.14, 0.15, 0.15, 0.14, 0.12, 0.09, 0.05, 0.01, -0.01, 0.0, -0.01, -0.03, -0.05, -0.07, -0.09, -0.11, -0.16, -0.21, -0.25, -0.3, -0.32, -0.32, -0.32, -0.32]
+    },
+    "frame": {
+      "tracks": [0, 1],
+      "originM": 0
+    }
+  },
+  "Ludwigsburg": {
+    "asset": "ludwigsburg",
+    "center": {
+      "lat": 48.8921232,
+      "lon": 9.18531732
+    },
+    "headingRad": -2.587671,
+    "lines": ["S4", "S5"],
+    "south": ["Favoritepark", "Asperg"],
+    "north": ["Kornwestheim"],
+    "hall": {
+      "startM": -147,
+      "endM": 167
+    },
+    "trackOffsetM": 6.03,
+    "lateral": {
+      "startM": -150,
+      "stepM": 10,
+      "leftM": [1.81, 1.73, 1.63, 1.53, 1.43, 1.32, 1.21, 1.09, 0.92, 0.77, 0.62, 0.48, 0.33, 0.15, -0.0, 0.0, -0.03, -0.14, -0.25, -0.38, -0.54, -0.64, -0.65, -0.65, -0.65, -0.65, -0.64, -0.54, -0.36, -0.19, -0.01, 0.16, 0.38]
+    },
+    "frame": {
+      "tracks": [1, 2],
+      "originM": 0
+    },
+    "island": true
+  },
+  "Kornwestheim": {
+    "asset": "kornwestheim",
+    "center": {
+      "lat": 48.86217204,
+      "lon": 9.17989301
+    },
+    "headingRad": 2.95049,
+    "lines": ["S4", "S5"],
+    "south": ["Ludwigsburg"],
+    "north": ["Zuffenhausen"],
+    "hall": {
+      "startM": -125,
+      "endM": 121
+    },
+    "trackOffsetM": 2.7,
+    "lateral": {
+      "startM": -130,
+      "stepM": 10,
+      "leftM": [-3.23, -2.79, -2.45, -2.14, -1.83, -1.52, -1.22, -0.91, -0.62, -0.42, -0.24, -0.07, 0.01, 0.0, 0.01, -0.0, -0.04, -0.08, -0.12, -0.16, -0.22, -0.34, -0.49, -0.59, -0.67, -0.7, -0.7]
+    },
+    "frame": {
+      "tracks": [3, 4],
+      "originM": 0
+    }
+  },
+  "Sindelfingen": {
+    "asset": "sindelfingen",
+    "center": {
+      "lat": 48.70386414,
+      "lon": 8.9992772
+    },
+    "headingRad": 1.104333,
+    "lines": ["S60"],
+    "south": ["Böblingen"],
+    "north": ["Maichingen"],
+    "hall": {
+      "startM": -121,
+      "endM": 127
+    },
+    "trackOffsetM": 0,
+    "lateral": {
+      "startM": -130,
+      "stepM": 10,
+      "leftM": [-1.43, -1.29, -1.12, -0.95, -0.77, -0.59, -0.42, -0.26, -0.14, -0.06, -0.01, 0.0, 0.0, 0.0, 0.0, 0.1, 0.3, 0.46, 0.6, 0.72, 0.85, 0.99, 1.15, 1.31, 1.46, 1.62, 1.76]
+    },
+    "frame": {
+      "tracks": [10, 10],
+      "originM": 0
+    }
+  },
+  "Maichingen": {
+    "asset": "maichingen",
+    "center": {
+      "lat": 48.72162013,
+      "lon": 8.96959654
+    },
+    "headingRad": -0.210509,
+    "lines": ["S60"],
+    "south": ["Sindelfingen"],
+    "north": ["Maichingen Nord"],
+    "hall": {
+      "startM": -115,
+      "endM": 125
+    },
+    "trackOffsetM": 0,
+    "lateral": {
+      "startM": -120,
+      "stepM": 10,
+      "leftM": [-12.13, -9.96, -8.0, -6.41, -4.96, -3.66, -2.6, -1.76, -1.07, -0.56, -0.25, -0.07, 0.0, -0.07, -0.19, -0.3, -0.42, -0.49, -0.52, -0.6, -0.83, -1.08, -1.35, -1.63, -1.91, -2.19]
+    },
+    "frame": {
+      "tracks": [1, 1],
+      "originM": 0
+    }
+  },
+  "Maichingen Nord": {
+    "asset": "maichingen-nord",
+    "center": {
+      "lat": 48.72749524,
+      "lon": 8.97942571
+    },
+    "headingRad": -0.372036,
+    "lines": ["S60"],
+    "south": ["Maichingen"],
+    "north": ["Magstadt"],
+    "hall": {
+      "startM": -117,
+      "endM": 98
+    },
+    "trackOffsetM": 2.79,
+    "lateral": {
+      "startM": -120,
+      "stepM": 10,
+      "leftM": [21.26, 17.85, 14.77, 11.93, 9.3, 7.04, 5.11, 3.55, 2.29, 1.25, 0.6, 0.17, 0.0, 0.16, 0.58, 1.31, 2.27, 3.67, 5.35, 7.14, 9.41, 12.03, 15.02]
+    },
+    "frame": {
+      "tracks": [0, 1],
+      "originM": 0
+    }
+  },
+  "Magstadt": {
+    "asset": "magstadt",
+    "center": {
+      "lat": 48.73616014,
+      "lon": 8.96533147
+    },
+    "headingRad": 1.047763,
+    "lines": ["S60"],
+    "south": ["Maichingen Nord"],
+    "north": ["Renningen Süd"],
+    "hall": {
+      "startM": -111,
+      "endM": 113
+    },
+    "trackOffsetM": 2.35,
+    "lateral": {
+      "startM": -120,
+      "stepM": 10,
+      "leftM": [-0.69, -0.61, -0.54, -0.47, -0.4, -0.36, -0.36, -0.31, -0.26, -0.2, -0.12, -0.04, 0.0, -0.04, -0.1, -0.15, -0.2, -0.25, -0.32, -0.49, -0.82, -1.24, -1.78, -2.95, -4.32]
+    },
+    "frame": {
+      "tracks": [0, 1],
+      "originM": 0
+    }
+  },
+  "Renningen Süd": {
+    "asset": "renningen-sued",
+    "center": {
+      "lat": 48.76263087,
+      "lon": 8.93205416
+    },
+    "headingRad": 0.925623,
+    "lines": ["S60"],
+    "south": ["Magstadt"],
+    "north": ["Renningen"],
+    "hall": {
+      "startM": -155,
+      "endM": 157
+    },
+    "trackOffsetM": 2.35,
+    "lateral": {
+      "startM": -160,
+      "stepM": 10,
+      "leftM": [-0.2, -0.15, -0.11, -0.08, -0.05, -0.04, -0.03, -0.05, -0.07, -0.05, -0.02, -0.0, -0.0, -0.0, -0.0, -0.0, 0.0, -0.0, 0.0, 0.03, 0.17, 0.32, 0.35, 0.36, 0.36, 0.35, 0.35, 0.37, 0.4, 0.43, 0.46, 0.47, 0.41]
+    },
+    "frame": {
+      "tracks": [0, 1],
+      "originM": 0
+    }
   }
 }

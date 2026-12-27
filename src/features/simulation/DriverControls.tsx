@@ -19,7 +19,7 @@ export function DriverControls() {
     <div className="driver-controls">
       <button {...bind('throttle')}>Throttle</button>
       <button {...bind('brake')}>Brake</button>
-      <div className="hint">W/ArrowUp throttle · S/ArrowDown brake</div>
+      <div className="hint">Hold W to accelerate, S to brake</div>
     </div>
   );
 }

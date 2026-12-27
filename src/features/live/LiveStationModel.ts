@@ -139,6 +139,21 @@ export class LiveStationModel {
     return extension && this.ready && Math.abs(this.along(x, z)) < 8 && this.affects(x, z, route) ? extension : 0;
   }
 
+  /** Moves a pose beyond the end of a route onto the modelled track, which may bend there. */
+  followTrack(pose: { x: number; z: number; bearing: number }, route: StationRoute): void {
+    const along = this.along(pose.x, pose.z);
+    const centre = (at: number) => (this.options.trackX(route, at) ?? 0) + (this.options.lateralAt?.(at) ?? 0);
+    const correction = centre(along) - this.lateral(pose.x, pose.z);
+    pose.x += this.forwardZ * correction;
+    pose.z -= this.forwardX * correction;
+    const slope = (centre(along + 1) - centre(along - 1)) / 2;
+    const x = this.forwardX + this.forwardZ * slope;
+    const z = this.forwardZ - this.forwardX * slope;
+    const bearing = pose.bearing * Math.PI / 180;
+    const sign = Math.sign(z * Math.cos(bearing) - x * Math.sin(bearing));
+    pose.bearing = (Math.atan2(-x * sign, z * sign) * 180 / Math.PI + 360) % 360;
+  }
+
   referenceGroundAt(x: number, z: number, route: StationRoute | null): number {
     const ground = this.terrainHeight(x, z);
     if (!route || !this.affects(x, z, route)) return ground;

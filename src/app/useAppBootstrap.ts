@@ -4,6 +4,7 @@ import type { TransportMode } from '../domain/transport';
 import type { DemoRoute } from '../route';
 import { RouteRepository, stuttgartCity } from '../route-repository';
 import { readUrlState } from './AppUrlState';
+import { readLastRide, resolveStartRide } from './lastRide';
 import { useAppState } from './useAppState';
 import { searchJourneys } from '../features/realtime/api';
 import { enrichRouteFromTerrain } from '../features/realtime/catalogTerrain';
@@ -19,6 +20,8 @@ export type BootstrapResult = {
   routes: DemoRoute[];
   availableModes: TransportMode[];
   attribution: string;
+  /** True when the ride on screen is the one the previous visit left. */
+  resumed: boolean;
 };
 
 /**
@@ -30,7 +33,8 @@ export function useAppBootstrap(): BootstrapResult {
   const { state, dispatch } = useAppState();
   const repository = useRef<RouteRepository | null>(null);
   repository.current ??= new RouteRepository();
-  const initialUrl = useRef(readUrlState());
+  const [startRide] = useState(() => resolveStartRide(readUrlState(), readLastRide()));
+  const initialUrl = useRef(startRide.start);
   const initialized = useRef(false);
   const restoredRealtime = useRef(false);
   const operation = useRef(0);
@@ -42,7 +46,8 @@ export function useAppBootstrap(): BootstrapResult {
     currentCity: null,
     routes: [],
     availableModes: [],
-    attribution: ''
+    attribution: '',
+    resumed: false
   });
 
   // 1. Load the city catalog once and apply URL-derived environment state.
@@ -95,7 +100,11 @@ export function useAppBootstrap(): BootstrapResult {
           ?? loaded.routes.find((entry) => entry.line === city.defaultLineByMode[mode])
           ?? loaded.routes[0];
         if (!route) throw new Error(`No ${mode} routes are available for ${city.name}`);
-        const station = !initialized.current ? initialUrl.current.startStationIndex ?? 0 : 0;
+        // Resolving the first ride changes the selected mode, which runs this
+        // effect again; the same route must then keep its start stop.
+        const station = route.id !== preferred ? 0
+          : !initialized.current ? initialUrl.current.startStationIndex ?? 0 : state.selectedStartStation;
+        const resumed = !initialized.current && startRide.resumed && route.id === preferred;
         initialized.current = true;
         dispatch({
           type: 'initial-state-loaded',
@@ -106,7 +115,7 @@ export function useAppBootstrap(): BootstrapResult {
             selectedStartStation: Math.min(station, Math.max(0, route.stations.length - 1))
           }
         });
-        setResult({ ready: true, loadingMessage: null, error: null, cities: result.cities, currentCity: city, routes: loaded.routes, availableModes, attribution: loaded.attribution });
+        setResult((old) => ({ resumed: old.resumed || resumed, ready: true, loadingMessage: null, error: null, cities: result.cities, currentCity: city, routes: loaded.routes, availableModes, attribution: loaded.attribution }));
       })
       .catch((error: unknown) => {
         if (id === operation.current) setResult((old) => ({ ...old, error: asError(error), loadingMessage: null }));

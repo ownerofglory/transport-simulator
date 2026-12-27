@@ -89,13 +89,18 @@ export class LiveTrackMotion {
       // The GTFS shape stops at the boarding position. The terminating
       // vehicle can still extend into the modeled buffer track.
       let extension = 0;
+      let terminus: LiveStationModel | undefined;
       for (const station of this.stations) {
         extension = station.terminalExtensionAt(pose.x, pose.z, geom.route);
-        if (extension) break;
+        if (extension) {
+          terminus = station;
+          break;
+        }
       }
       const beyond = Math.max(-extension, Math.min(extension, requested - s)) * st.dir;
       pose.x -= Math.sin(pose.bearing * DEG) * beyond;
       pose.z += Math.cos(pose.bearing * DEG) * beyond;
+      terminus?.followTrack(pose, geom.route);
     }
     return pose;
   }

@@ -2,17 +2,14 @@ import { useCorridorSurvey } from './useCorridorSurvey';
 import { lazy, Suspense, useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import { routeMode, type DemoRoute } from '../route';
 import { transportModeLabel } from '../domain/transport';
+import { ExploreHud, type ExplorePanel } from '../features/explore/ExploreHud';
+import { boardingIndex, oppositeRoute, startsUnderground } from '../features/explore/rideNavigation';
 import { SimulatorCommandsContext } from '../features/simulation/useSimulatorRuntime';
 import { SimulatorViewport } from '../features/simulation/SimulatorViewport';
 import { SimulatorSnapshotStore, useSimulatorSnapshot } from '../features/simulation/SimulatorSnapshotStore';
-import { SelectionPanel } from '../features/selection/SelectionPanel';
-import { RealtimePanel } from '../features/realtime/RealtimePanel';
-import { SimulatorHud } from '../features/simulation/SimulatorHud';
-import { DriverControls } from '../features/simulation/DriverControls';
 import { DebugPanel } from '../features/simulation/DebugPanel';
 import { MiniMapPanel } from '../features/minimap/MiniMapPanel';
 import { RouteDiagramPanel } from '../features/route-diagram/RouteDiagramPanel';
-import { useCompactPanel } from './useCompactPanel';
 import { PhotoModeOverlay } from '../features/photo/PhotoModeOverlay';
 import { LiveEntryButton } from '../features/live/LiveEntryButton';
 import { CityWeatherForecast } from '../features/weather/CityWeatherForecast';
@@ -20,6 +17,7 @@ import { LoadingOverlay } from './LoadingOverlay';
 import { useAppBootstrap } from './useAppBootstrap';
 import { useAppState } from './useAppState';
 import { useAppUrlSync } from './useAppUrlSync';
+import { useLastRide } from './useLastRide';
 import type { SimulatorRuntime, RouteSession } from '../simulator/SimulatorRuntime';
 import { InputController, type CameraCycleDirection } from './InputController';
 import type { CameraMode } from '../world/CameraController';
@@ -33,6 +31,8 @@ import { NO_TAPS, registerTap } from './tapUnlock';
 // should not silently reset a run — but nobody taps a title ten times in a row
 // by accident.
 const DEBUG_TAPS = { required: 10, windowMs: 3000 };
+// How long the terminus holds before the ride sets off the other way.
+const TURNAROUND_MS = 5000;
 const CAMERA_MODES: readonly CameraMode[] = ['chase', 'passenger', 'cab'];
 
 function cameraModeAfterCycle(mode: CameraMode, direction: CameraCycleDirection): CameraMode {
@@ -57,7 +57,6 @@ export function AppShell() {
   const snapshot = useSimulatorSnapshot(store);
   const [runtime, setRuntime] = useState<SimulatorRuntime | null>(null);
   const [activeRealtimeRoute, setActiveRealtimeRoute] = useState<DemoRoute | null>(null);
-  const { collapsed, setCollapsed } = useCompactPanel();
   const [photoLabel, setPhotoLabel] = useState('Platform fly-by');
   // Photo activation is owned by the runtime; the shell only mirrors it for the overlay.
   const [photoActive, setPhotoActive] = useState(false);
@@ -114,13 +113,9 @@ export function AppShell() {
   // Realtime transfers change the world imperatively, so keep presentation
   // panels aligned with the currently active journey leg.
   const route = state.realtimeRoute ? activeRealtimeRoute ?? state.realtimeRoute : session?.route ?? catalogRoute;
-  const section = useMemo(() => route && catalog.currentCity?.detailSection?.(route), [route, catalog.currentCity]);
-  const inSection = !!section && snapshot.distanceM >= section.startM - 1 && snapshot.distanceM <= section.endM + 1;
-  const [showControls, setShowControls] = useState(false);
-  const scenic = inSection && !showControls && state.selectedMode === 'ride';
-  const folded = collapsed || scenic;
-  const nextStopM = route?.stations[snapshot.stationIndex + 1]?.distanceM ?? snapshot.distanceM;
-  const remainingM = Math.max(0, Math.round(nextStopM - snapshot.distanceM));
+  const [panel, setPanel] = useState<ExplorePanel>(null);
+  const [mapShown, setMapShown] = useState(false);
+  useLastRide(state, catalog.ready, route, snapshot);
   const realtimeLegs = useMemo(
     () => state.realtimeRoute ? [state.realtimeRoute, ...(state.realtimeRoute.journeyLegs ?? [])] : [],
     [state.realtimeRoute]
@@ -136,7 +131,7 @@ export function AppShell() {
   const liveShown = state.view === 'live' && LIVE_MODE_ENABLED && !!catalog.currentCity?.liveTraffic;
   const desired = useMemo<DesiredRuntimeState>(() => ({
     session,
-    simulation: { paused: state.paused, suspended: liveShown },
+    simulation: { paused: state.paused, suspended: liveShown || panel === 'city' },
     presentation: {
       season: state.selectedSeason,
       time: state.selectedTime,
@@ -145,13 +140,34 @@ export function AppShell() {
       debugWeather: state.debugWeather,
       announcements: state.announcements
     }
-  }), [session, state.paused, liveShown, state.selectedSeason, state.selectedTime, state.selectedCameraMode, state.selectedTrafficDensity, state.debugWeather, state.announcements]);
+  }), [session, state.paused, liveShown, panel, state.selectedSeason, state.selectedTime, state.selectedCameraMode, state.selectedTrafficDensity, state.debugWeather, state.announcements]);
 
   // Low-frequency notifications (not commands) stay as one-shot subscriptions.
   useEffect(() => { runtime?.onPhotoLabel(setPhotoLabel); }, [runtime]);
   useEffect(() => { runtime?.onPhotoMode(setPhotoActive); }, [runtime]);
   useEffect(() => { runtime?.onActiveRoute(setActiveRealtimeRoute); }, [runtime]);
   useEffect(() => setActiveRealtimeRoute(state.realtimeRoute), [state.realtimeRoute]);
+
+  // The outside camera would open on the void behind a tunnel portal.
+  useEffect(() => {
+    if (route && state.selectedCameraMode === 'chase' && startsUnderground(route, state.selectedStartStation)) {
+      dispatch({ type: 'camera-selected', cameraMode: 'passenger' });
+    }
+    // Only a new ride moves the camera; afterwards the choice is the user's.
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [route?.id]);
+
+  // The ride never just ends: at the terminus it sets off the other way.
+  const atTerminus = snapshot.tripComplete && state.selectedMode === 'ride' && !state.realtimeRoute && !state.paused;
+  useEffect(() => {
+    if (!atTerminus || !session) return;
+    const handle = window.setTimeout(() => {
+      const back = oppositeRoute(catalog.routes, session.route);
+      if (!back) return runtime?.resetSimulation({ ...session, startStationIndex: 0 });
+      dispatch({ type: 'route-selected', routeId: back.id, stationIndex: boardingIndex(back, session.route.stations.at(-1)?.name) });
+    }, TURNAROUND_MS);
+    return () => window.clearTimeout(handle);
+  }, [atTerminus, session, catalog.routes, runtime, dispatch]);
 
   // Physical input is translated to semantic commands written straight to the
   // runtime — held throttle/brake/look never touch React state.
@@ -178,90 +194,64 @@ export function AppShell() {
     return () => input.dispose();
   }, [runtime]);
 
+  const enterLive = useCallback(() => {
+    setPanel(null);
+    dispatch({ type: 'view-changed', view: 'live' });
+  }, [dispatch]);
+  const restart = useCallback(() => { if (session) runtime?.resetSimulation(session); }, [runtime, session]);
+
   const notice = route && catalog.currentCity
     ? `${catalog.currentCity.shortLabel} · ${transportModeLabel(routeMode(route), catalog.currentCity.transportModes)} · ${route.agency ?? catalog.currentCity.noticeNetworkName} · ${route.description} ${catalog.currentCity.freeRideNotice} Source: ${route.source ?? 'demo route'}. ${catalog.attribution} Vector 3D scenery: OpenFreeMap, © OpenMapTiles, © OpenStreetMap contributors. Relief: Mapzen Terrain Tiles on AWS Open Data. Current weather: Open-Meteo. ${survey ? asset?.attribution : ''}`
     : '';
+  const credits = {
+    summary: `© OpenStreetMap, OpenMapTiles, OpenFreeMap, ${catalog.currentCity?.noticeNetworkName ?? ''}${survey ? ', LGL' : ''}`,
+    full: notice
+  };
+  const diagramShown = mapShown || realtimeLegs.length > 0;
 
   return (
     <SimulatorCommandsContext.Provider value={runtime}>
       <SimulatorViewport store={store} onRuntime={onRuntime} />
       <RuntimeBridge runtime={runtime} desired={desired} />
       <LoadingOverlay message={survey === null ? 'Loading route scenery…' : catalog.loadingMessage} error={catalog.error} />
-      <div className={`hud ${scenic ? 'scenic' : ''} ${folded ? 'collapsed' : ''} ${state.selectedMode === 'driver' ? 'driver-mode' : ''}`}>
-        <div className="hud-header">
-          <div>
-            <h1 className="hud-title" onClick={onTitleTap}>
-              {catalog.currentCity?.shortLabel ?? 'Transit Simulator'}
-              {route && <span className="hud-line">· {route.line}</span>}
-              {state.debugMode && <span className="debug-badge">debug</span>}
-            </h1>
-            <div className="label">{catalog.currentCity?.freeRideNotice ?? 'Free, non-commercial simulator'}</div>
-          </div>
-          {scenic && <span className="scenic-next">{snapshot.nextStation} · {snapshot.doorsOpen ? 'Doors open' : `${remainingM} m`}</span>}
-          {folded && route && <span className="hud-speed">{snapshot.speedKph} km/h</span>}
-          <button
-            className="menu-toggle"
-            aria-expanded={!folded}
-            aria-label={folded ? 'Expand menu' : 'Collapse menu'}
-            onClick={() => {
-              if (inSection) setShowControls(folded);
-              setCollapsed(!folded);
-            }}
-          >
-            {folded ? '⌄' : '⌃'}
-          </button>
-        </div>
-        {/*<div className="hud-tabs">*/}
-          {/*<button*/}
-          {/*  className={state.hudTab === 'simulator' ? 'active' : ''}*/}
-          {/*  onClick={() => dispatch({ type: 'hud-tab-selected', tab: 'simulator' })}*/}
-          {/*>*/}
-          {/*  Simulator*/}
-          {/*</button>*/}
-          {/*<button*/}
-          {/*  className={state.hudTab === 'realtime' ? 'active' : ''}*/}
-          {/*  onClick={() => dispatch({ type: 'hud-tab-selected', tab: 'realtime' })}*/}
-          {/*>*/}
-          {/*  Realtime*/}
-          {/*</button>*/}
-        {/*</div>*/} {/* TODO: realtime mode */}
-        <div className="hud-content">
-          {state.hudTab === 'realtime' ? (
+      {route && catalog.currentCity && !liveShown && (
+        <ExploreHud
+          catalog={catalog}
+          route={route}
+          snapshot={snapshot}
+          panel={panel}
+          resumed={catalog.resumed}
+          credits={credits}
+          onPanel={setPanel}
+          onTitleTap={onTitleTap}
+          onRestart={restart}
+          conditions={(
             <>
-              <SimulatorHud snapshot={snapshot} />
-              <RealtimePanel />
-            </>
-          ) : (
-            <>
-              <SelectionPanel catalog={catalog} />
-              <DebugPanel />
               <CityWeatherForecast city={catalog.currentCity} route={route} />
-              <SimulatorHud snapshot={snapshot} />
-              <div className="controls">
-                <button onClick={() => dispatch({ type: 'pause-changed', paused: !state.paused })}>{state.paused ? 'Resume' : 'Pause'}</button>
-                <button onClick={() => { const mode = runtime?.cycleCamera(); if (mode) dispatch({ type: 'camera-selected', cameraMode: mode }); }}>Camera</button>
-                <button onClick={() => runtime?.enterPhotoMode()}>Photo</button>
-                <button onClick={() => session && runtime?.resetSimulation(session)}>Restart</button>
-                {route && catalog.currentCity?.announcements?.[routeMode(route)] && (
-                  <button aria-pressed={state.announcements} onClick={() => dispatch({ type: 'announcements-toggled' })}>
-                    {state.announcements ? 'Mute' : 'Unmute'}
-                  </button>
-                )}
-                <LiveEntryButton
-                  eligible={LIVE_MODE_ENABLED && !!catalog.currentCity?.liveTraffic}
-                  onEnter={() => dispatch({ type: 'view-changed', view: 'live' })}
-                />
-              </div>
-              <DriverControls />
+              <DebugPanel />
             </>
           )}
+          menu={(
+            <>
+              <LiveEntryButton eligible={LIVE_MODE_ENABLED && !!catalog.currentCity.liveTraffic} onEnter={enterLive} />
+              <button onClick={() => { setPanel(null); runtime?.enterPhotoMode(); }}>Photo mode</button>
+              <button aria-pressed={mapShown} onClick={() => { setPanel(null); setMapShown(!mapShown); }}>{mapShown ? 'Hide map' : 'Show map'}</button>
+              <button onClick={() => { setPanel(null); restart(); }}>Restart ride</button>
+              {catalog.currentCity.announcements?.[routeMode(route)] && (
+                <button aria-pressed={state.announcements} onClick={() => dispatch({ type: 'announcements-toggled' })}>
+                  {state.announcements ? 'Mute stop announcements' : 'Play stop announcements'}
+                </button>
+              )}
+            </>
+          )}
+        />
+      )}
+      {diagramShown && panel === null && (
+        <div className="right-rail">
+          <RouteDiagramPanel route={journeyDiagramRoute ?? route} routes={realtimeLegs.length ? realtimeLegs : catalog.routes} activeRoute={route} journeyLegs={realtimeLegs.length > 1 ? realtimeLegs : undefined} snapshot={snapshot} />
         </div>
-      </div>
-      <div className="right-rail">
-        <RouteDiagramPanel route={journeyDiagramRoute ?? route} routes={realtimeLegs.length ? realtimeLegs : catalog.routes} activeRoute={route} journeyLegs={realtimeLegs.length > 1 ? realtimeLegs : undefined} snapshot={snapshot} />
-      </div>
-      <MiniMapPanel route={route} distanceM={snapshot.distanceM} />
-      <div className="notice">{notice}</div>
+      )}
+      {mapShown && panel === null && <MiniMapPanel route={route} distanceM={snapshot.distanceM} />}
       {runtime && (
         <PhotoModeOverlay
           active={photoActive}
