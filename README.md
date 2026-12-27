@@ -13,6 +13,12 @@ modes onto different vehicle and guideway behaviors.
 
 ## What's new
 
+- **New Explore UI** — the app now opens straight into a running ride and picks up your last one when you return. Switch line, vehicle and stop from the destination sign, change the view with one tap, and choose the city on its own screen, on desktop and phone.
+
+  <img src="./docs/assets/explore-ui-desktop.png" alt="New Explore UI on a Stadtbahn U12 ride" title="New Explore UI on a Stadtbahn U12 ride" width="400">
+  <img src="./docs/assets/explore-ui-change-ride.png" alt="Changing vehicle, line and stop in the new Explore UI" title="Changing vehicle, line and stop in the new Explore UI" width="400">
+  <img src="./docs/assets/explore-ui-phone.png" alt="New Explore UI on a phone" title="New Explore UI on a phone" width="116">
+
 - **Upgraded vehicles** — new exterior look and detailed interiors for the Stuttgart Stadtbahn, S-Bahn, bus, Zacke and Seilbahn, as well as the Regionalbahn and the Karlsruhe S-Bahn.
 
   <img src="./docs/assets/stadtbahn-interior.png" alt="Interior of the Stuttgart Stadtbahn" title="Interior of the Stuttgart Stadtbahn" width="280">
