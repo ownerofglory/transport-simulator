@@ -30,6 +30,7 @@ import { TransitPassengerSystem } from './world/traffic/TransitPassengerSystem';
 import { TrackSpreadProfile } from './world/trackSpread';
 import { islandSpreadZones } from './world/stations/trackLayout';
 import { cityTunnelTrackSpread } from './world/stations/styles/vvs/cityTunnelStations';
+import { openStationTrackSpread } from './world/stations/styles/db/openStations';
 import { staatsgalerieTrackSpread } from './world/stations/styles/vvs/cuttingStations';
 type GeoPoint = { lat: number; lon: number };
 
@@ -156,7 +157,8 @@ export class TransitWorld {
         this.route.line
       ),
       ...staatsgalerieTrackSpread(this.route, this.modeDefinition?.stationStyleId),
-      ...cityTunnelTrackSpread(this.route, this.modeDefinition?.stationStyleId)
+      ...cityTunnelTrackSpread(this.route, this.modeDefinition?.stationStyleId),
+      ...openStationTrackSpread(this.route, this.modeDefinition?.stationStyleId)
     ]);
 
     // Scene layers build their meshes from shared route geometry; TransitWorld
@@ -339,6 +341,7 @@ export class TransitWorld {
 
   updateTrain(distanceM: number, doorsOpen = false, deltaSeconds = 1 / 60, nextStation = ''): void {
     const t = THREE.MathUtils.clamp(distanceM / this.route.routeLengthM, 0, 1);
+    this.stationLayer.updateLoading(distanceM);
     const underground = this.stationIsUnderground(t) || this.stationLayer.hasCuttingAt(distanceM);
     const enclosure = this.stationLayer.enclosureAt(distanceM) ?? Number(underground);
     const tangent = this.curve.getTangentAt(t).normalize();

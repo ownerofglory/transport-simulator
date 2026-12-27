@@ -72,7 +72,7 @@
       "platform": {
         "layout": "island",
         "lengthM": 210,
-        "widthM": 11,
+        "widthM": 8.5,
         "heightM": 0.96,
         "curved": true
       },
@@ -385,6 +385,86 @@
         "ticketMachines": 2,
         "dfiDisplays": 3,
         "adVitrines": 3
+      }
+    },
+    "Nordbahnhof": {
+      "archetype": "surface-island",
+      "platform": {
+        "layout": "island",
+        "lengthM": 210,
+        "widthM": 10.1,
+        "heightM": 0.96,
+        "curved": true
+      }
+    },
+    "Bad Cannstatt": {
+      "archetype": "surface-island",
+      "platform": {
+        "layout": "island",
+        "lengthM": 210,
+        "widthM": 8.82,
+        "heightM": 0.96,
+        "curved": true
+      }
+    },
+    "Neckarpark": {
+      "archetype": "surface-island",
+      "platform": {
+        "layout": "island",
+        "lengthM": 210,
+        "widthM": 8.48,
+        "heightM": 0.96,
+        "curved": true
+      }
+    },
+    "Obertürkheim": {
+      "archetype": "surface-island",
+      "platform": {
+        "layout": "island",
+        "lengthM": 210,
+        "widthM": 9.42,
+        "heightM": 0.96,
+        "curved": true
+      }
+    },
+    "Esslingen (N)": {
+      "archetype": "surface-island",
+      "platform": {
+        "layout": "island",
+        "lengthM": 210,
+        "widthM": 7.42,
+        "heightM": 0.96,
+        "curved": true
+      }
+    },
+    "Österfeld": {
+      "archetype": "surface-island",
+      "platform": {
+        "layout": "island",
+        "lengthM": 210,
+        "widthM": 5.94,
+        "heightM": 0.96,
+        "curved": true
+      }
+    },
+    "Vaihingen": {
+      "archetype": "surface-island",
+      "platform": {
+        "layout": "island",
+        "lengthM": 210,
+        "widthM": 10.08,
+        "heightM": 0.96,
+        "curved": true
+      }
+    },
+    "Rohr": {
+      "archetype": "surface-island",
+      "platform": {
+        "layout": "island",
+        "lengthM": 210,
+        "widthM": 9.72,
+        "heightM": 0.96,
+        "curved": true
       }
     }
   }

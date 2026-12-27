@@ -20,6 +20,7 @@ import { liveCityTunnelStations } from './LiveCityTunnelStations';
 import { liveCuttingStations } from './LiveCuttingStations';
 import { liveSurfaceStations } from './LiveSurfaceStations';
 import { liveStammstreckeStations } from './LiveStammstreckeStations';
+import { liveOpenSBahnStations } from './LiveOpenSBahnStations';
 import { LiveKillesberg } from './LiveKillesberg';
 import { LiveRotebuehlplatz } from './LiveRotebuehlplatz';
 import { LiveSchlossplatz } from './LiveSchlossplatz';
@@ -275,7 +276,8 @@ export class Live3DScene {
         ...liveCuttingStations(this.projection, groundHeight),
         ...liveSurfaceStations(this.projection, groundHeight),
         ...liveCityTunnelStations(this.projection, groundHeight),
-        ...liveStammstreckeStations(this.projection, groundHeight));
+        ...liveStammstreckeStations(this.projection, groundHeight),
+        ...liveOpenSBahnStations(this.projection, groundHeight));
       for (const station of this.stationModels) this.scene.add(station.root);
     }
     this.tunnels = new LiveTunnelLayer(this.projection, this.tunnelIndex, groundHeight, this.stationModels);

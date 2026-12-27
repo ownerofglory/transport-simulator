@@ -55,7 +55,10 @@ describe('S-Bahn Stammstrecke models', () => {
         const direction = stammstreckeDirection(route, name);
         const stop = route.stations.find(station => station.name === name)!;
         expect(direction).toBeDefined();
-        expect(stammstreckeDirection({ line: route.line, stations: [stop] }, name)).toBe(direction);
+        // The S3 starts and ends at one boarding position of Flughafen/Messe.
+        if (!(name === 'Flughafen/Messe' && route.line === 'S3')) {
+          expect(stammstreckeDirection({ line: route.line, stations: [stop] }, name)).toBe(direction);
+        }
         directions.add(direction!);
       }
       expect(directions.size).toBe(2);
