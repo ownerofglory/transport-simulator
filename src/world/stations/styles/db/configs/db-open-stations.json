@@ -612,5 +612,417 @@
     },
     "island": true,
     "terminus": true
+  },
+  "Kirchheim (T)": {
+    "asset": "kirchheim-teck",
+    "center": {
+      "lat": 48.64420176,
+      "lon": 9.44378313
+    },
+    "headingRad": 1.2254,
+    "lines": ["S1"],
+    "south": [],
+    "north": ["Ötlingen"],
+    "hall": {
+      "startM": -121,
+      "endM": 157
+    },
+    "trackOffsetM": 7.26,
+    "lateral": {
+      "startM": -130,
+      "stepM": 10,
+      "leftM": [0.78, 0.63, 0.49, 0.36, 0.32, 0.31, 0.3, 0.25, 0.19, 0.13, 0.07, 0.02, 0.01, 0.0, 0.01, 0.05, 0.08, 0.12, 0.15, 0.19, 0.21, 0.19, 0.15, 0.11, 0.07, 0.03, -0.01, -0.06, -0.1, -0.14]
+    },
+    "frame": {
+      "tracks": [0, 1],
+      "originM": 0
+    },
+    "island": true,
+    "terminus": true
+  },
+  "Ötlingen": {
+    "asset": "oetlingen",
+    "center": {
+      "lat": 48.65783999,
+      "lon": 9.41627451
+    },
+    "headingRad": 0.856561,
+    "lines": ["S1"],
+    "south": ["Kirchheim (T)"],
+    "north": ["Wendlingen (N)"],
+    "hall": {
+      "startM": -137,
+      "endM": 111
+    },
+    "trackOffsetM": 2.35,
+    "lateral": {
+      "startM": -140,
+      "stepM": 10,
+      "leftM": [-1.3, -1.15, -0.98, -0.88, -0.82, -0.78, -0.74, -0.67, -0.55, -0.44, -0.32, -0.18, -0.06, 0.01, 0.0, 0.01, 0.04, 0.13, 0.25, 0.33, 0.43, 0.55, 0.66, 0.72, 0.8, 0.93, 1.04]
+    },
+    "frame": {
+      "tracks": [0, 1],
+      "originM": 0
+    }
+  },
+  "Wendlingen (N)": {
+    "asset": "wendlingen",
+    "center": {
+      "lat": 48.67388924,
+      "lon": 9.37406665
+    },
+    "headingRad": -0.463038,
+    "lines": ["S1"],
+    "south": ["Ötlingen"],
+    "north": ["Wernau (N)"],
+    "hall": {
+      "startM": -116,
+      "endM": 161
+    },
+    "trackOffsetM": 2.35,
+    "lateral": {
+      "startM": -120,
+      "stepM": 10,
+      "leftM": [-14.03, -10.39, -7.2, -4.64, -2.92, -1.44, -0.25, -0.01, -0.18, -0.11, -0.01, -0.04, 0.0, -0.04, -0.11, -0.18, -0.25, -0.31, -0.33, -0.34, -0.33, -0.26, -0.18, -0.09, -0.09, -0.21, -0.32, -0.34, -0.32, -0.32]
+    },
+    "frame": {
+      "tracks": [3, 4],
+      "originM": 0
+    }
+  },
+  "Wernau (N)": {
+    "asset": "wernau",
+    "center": {
+      "lat": 48.69417019,
+      "lon": 9.41364479
+    },
+    "headingRad": -0.875327,
+    "lines": ["S1"],
+    "south": ["Wendlingen (N)"],
+    "north": ["Plochingen"],
+    "hall": {
+      "startM": -121,
+      "endM": 155
+    },
+    "trackOffsetM": 2.38,
+    "lateral": {
+      "startM": -130,
+      "stepM": 10,
+      "leftM": [0.23, 0.21, 0.19, 0.17, 0.16, 0.14, 0.12, 0.1, 0.08, 0.06, 0.05, 0.03, 0.01, 0.0, 0.02, 0.1, 0.18, 0.27, 0.4, 0.59, 0.79, 0.98, 1.25, 1.85, 2.53, 3.24, 4.01, 4.8, 5.85, 7.19]
+    },
+    "frame": {
+      "tracks": [0, 1],
+      "originM": 0
+    }
+  },
+  "Plochingen": {
+    "asset": "plochingen",
+    "center": {
+      "lat": 48.71277756,
+      "lon": 9.41086863
+    },
+    "headingRad": 0.564016,
+    "lines": ["S1"],
+    "south": ["Wernau (N)"],
+    "north": ["Altbach"],
+    "hall": {
+      "startM": -121,
+      "endM": 147
+    },
+    "trackOffsetM": 7.51,
+    "lateral": {
+      "startM": -130,
+      "stepM": 10,
+      "leftM": [-0.86, -0.74, -0.61, -0.47, -0.34, -0.26, -0.22, -0.19, -0.15, -0.1, -0.04, 0.0, 0.01, 0.0, 0.01, 0.03, 0.07, 0.23, 0.46, 0.66, 0.83, 1.08, 1.41, 1.78, 2.14, 2.53, 2.94, 3.26, 3.48]
+    },
+    "frame": {
+      "tracks": [5, 6],
+      "originM": 0
+    },
+    "island": true
+  },
+  "Altbach": {
+    "asset": "altbach",
+    "center": {
+      "lat": 48.72031691,
+      "lon": 9.38242238
+    },
+    "headingRad": 0.966465,
+    "lines": ["S1"],
+    "south": ["Plochingen"],
+    "north": ["Zell"],
+    "hall": {
+      "startM": -131,
+      "endM": 137
+    },
+    "trackOffsetM": 5.79,
+    "lateral": {
+      "startM": -140,
+      "stepM": 10,
+      "leftM": [-11.12, -9.85, -8.68, -7.52, -6.43, -5.48, -4.55, -3.63, -2.84, -2.12, -1.41, -0.75, -0.26, -0.03, 0.0, -0.02, -0.04, -0.06, -0.08, -0.09, -0.22, -0.61, -1.0, -1.48, -2.11, -2.9, -3.77, -4.69, -5.66]
+    },
+    "frame": {
+      "tracks": [0, 1],
+      "originM": 0
+    },
+    "island": true
+  },
+  "Zell": {
+    "asset": "zell",
+    "center": {
+      "lat": 48.72428931,
+      "lon": 9.35970498
+    },
+    "headingRad": 1.408817,
+    "lines": ["S1"],
+    "south": ["Altbach"],
+    "north": ["Oberesslingen"],
+    "hall": {
+      "startM": -147,
+      "endM": 147
+    },
+    "trackOffsetM": 6.16,
+    "lateral": {
+      "startM": -150,
+      "stepM": 10,
+      "leftM": [-10.36, -9.08, -7.81, -6.69, -5.67, -4.71, -3.82, -3.09, -2.45, -1.81, -1.22, -0.82, -0.54, -0.29, -0.1, 0.0, -0.09, -0.25, -0.45, -0.7, -1.07, -1.5, -1.96, -2.53, -3.23, -3.95, -4.67, -5.46, -6.32, -7.18, -8.04]
+    },
+    "frame": {
+      "tracks": [0, 1],
+      "originM": 0
+    },
+    "island": true
+  },
+  "Oberesslingen": {
+    "asset": "oberesslingen",
+    "center": {
+      "lat": 48.72982851,
+      "lon": 9.32726527
+    },
+    "headingRad": 1.094407,
+    "lines": ["S1"],
+    "south": ["Zell"],
+    "north": ["Esslingen (N)"],
+    "hall": {
+      "startM": -147,
+      "endM": 147
+    },
+    "trackOffsetM": 5.86,
+    "lateral": {
+      "startM": -150,
+      "stepM": 10,
+      "leftM": [0.54, 0.45, 0.38, 0.31, 0.25, 0.19, 0.13, 0.08, 0.03, 0.03, 0.03, 0.03, 0.02, 0.01, 0.0, 0.0, 0.0, 0.02, 0.06, 0.09, 0.14, 0.22, 0.34, 0.46, 0.58, 0.73, 0.88, 0.99, 1.08, 1.27, 1.53]
+    },
+    "frame": {
+      "tracks": [0, 1],
+      "originM": 0
+    },
+    "island": true
+  },
+  "Mettingen": {
+    "asset": "mettingen",
+    "center": {
+      "lat": 48.74696209,
+      "lon": 9.27566912
+    },
+    "headingRad": 0.301936,
+    "lines": ["S1"],
+    "south": ["Esslingen (N)"],
+    "north": ["Obertürkheim"],
+    "hall": {
+      "startM": -137,
+      "endM": 127
+    },
+    "trackOffsetM": 6.26,
+    "lateral": {
+      "startM": -140,
+      "stepM": 10,
+      "leftM": [-14.75, -12.67, -10.81, -9.2, -7.69, -6.25, -4.93, -3.65, -2.55, -1.7, -1.22, -0.79, -0.39, -0.1, 0.0, -0.1, -0.4, -1.01, -1.72, -2.55, -3.49, -4.58, -5.77, -7.08, -8.53, -10.11, -11.81, -13.52]
+    },
+    "frame": {
+      "tracks": [0, 1],
+      "originM": 0
+    },
+    "island": true
+  },
+  "Goldberg": {
+    "asset": "goldberg",
+    "center": {
+      "lat": 48.69650982,
+      "lon": 9.01974113
+    },
+    "headingRad": -0.857535,
+    "lines": ["S1"],
+    "south": ["Böblingen"],
+    "north": ["Rohr"],
+    "hall": {
+      "startM": -147,
+      "endM": 141
+    },
+    "trackOffsetM": 2.35,
+    "lateral": {
+      "startM": -150,
+      "stepM": 10,
+      "leftM": [-0.94, -0.89, -0.84, -0.78, -0.73, -0.66, -0.6, -0.53, -0.46, -0.4, -0.33, -0.26, -0.19, -0.11, -0.03, 0.0, -0.02, 0.02, 0.11, 0.19, 0.28, 0.36, 0.45, 0.53, 0.62, 0.69, 0.7, 0.69, 0.69, 0.71, 0.8]
+    },
+    "frame": {
+      "tracks": [0, 1],
+      "originM": 0
+    }
+  },
+  "Böblingen": {
+    "asset": "boeblingen",
+    "center": {
+      "lat": 48.68792614,
+      "lon": 9.00452357
+    },
+    "headingRad": -0.848638,
+    "lines": ["S1", "S60"],
+    "south": ["Hulb"],
+    "north": ["Goldberg", "Sindelfingen"],
+    "hall": {
+      "startM": -137,
+      "endM": 121
+    },
+    "trackOffsetM": 2.46,
+    "lateral": {
+      "startM": -140,
+      "stepM": 10,
+      "leftM": [0.05, 0.05, 0.06, 0.12, 0.18, 0.23, 0.2, 0.14, 0.07, 0.01, -0.04, -0.08, -0.08, -0.03, 0.0, -0.04, -0.1, -0.22, -0.35, -0.48, -0.65, -0.98, -1.36, -1.73, -2.1, -2.52, -3.04, -3.56]
+    },
+    "frame": {
+      "tracks": [3, 4],
+      "originM": 0
+    },
+    "terminus": true
+  },
+  "Hulb": {
+    "asset": "hulb",
+    "center": {
+      "lat": 48.6792216,
+      "lon": 8.98241844
+    },
+    "headingRad": -1.185685,
+    "lines": ["S1"],
+    "south": ["Ehningen"],
+    "north": ["Böblingen"],
+    "hall": {
+      "startM": -121,
+      "endM": 117
+    },
+    "trackOffsetM": 2.35,
+    "lateral": {
+      "startM": -130,
+      "stepM": 10,
+      "leftM": [-0.08, -0.11, -0.14, -0.14, -0.1, -0.06, -0.02, 0.02, 0.06, 0.06, 0.05, 0.03, 0.01, 0.0, 0.01, 0.02, 0.03, 0.04, 0.06, 0.07, 0.07, 0.08, 0.08, 0.1, 0.14, 0.17]
+    },
+    "frame": {
+      "tracks": [1, 2],
+      "originM": 0
+    }
+  },
+  "Ehningen": {
+    "asset": "ehningen",
+    "center": {
+      "lat": 48.66275241,
+      "lon": 8.94432906
+    },
+    "headingRad": -0.95193,
+    "lines": ["S1"],
+    "south": ["Gärtringen"],
+    "north": ["Hulb"],
+    "hall": {
+      "startM": -135,
+      "endM": 129
+    },
+    "trackOffsetM": 5.5,
+    "lateral": {
+      "startM": -140,
+      "stepM": 10,
+      "leftM": [0.52, 0.4, 0.33, 0.29, 0.25, 0.2, 0.16, 0.12, 0.08, 0.05, 0.01, -0.0, -0.0, 0.0, 0.0, 0.0, 0.0, 0.01, 0.03, 0.04, 0.06, 0.07, 0.09, 0.1, 0.12, 0.13, 0.13, 0.07]
+    },
+    "frame": {
+      "tracks": [0, 1],
+      "originM": 0
+    },
+    "island": true
+  },
+  "Gärtringen": {
+    "asset": "gaertringen",
+    "center": {
+      "lat": 48.64080981,
+      "lon": 8.90886994
+    },
+    "headingRad": -0.664555,
+    "lines": ["S1"],
+    "south": ["Nufringen"],
+    "north": ["Ehningen"],
+    "hall": {
+      "startM": -131,
+      "endM": 113
+    },
+    "trackOffsetM": 3.69,
+    "lateral": {
+      "startM": -140,
+      "stepM": 10,
+      "leftM": [-1.58, -1.38, -1.19, -1.01, -0.86, -0.72, -0.59, -0.48, -0.39, -0.36, -0.31, -0.24, -0.15, -0.07, 0.0, -0.07, -0.16, -0.08, 0.04, 0.16, 0.35, 0.63, 0.92, 1.21, 1.45, 1.58, 1.7]
+    },
+    "frame": {
+      "tracks": [0, 1],
+      "originM": 0
+    }
+  },
+  "Nufringen": {
+    "asset": "nufringen",
+    "center": {
+      "lat": 48.62011003,
+      "lon": 8.88981758
+    },
+    "headingRad": -0.834379,
+    "lines": ["S1"],
+    "south": ["Herrenberg"],
+    "north": ["Gärtringen"],
+    "hall": {
+      "startM": -121,
+      "endM": 125
+    },
+    "trackOffsetM": 6.18,
+    "lateral": {
+      "startM": -130,
+      "stepM": 10,
+      "leftM": [-0.92, -0.72, -0.51, -0.32, -0.25, -0.16, -0.11, -0.15, -0.28, -0.34, -0.2, -0.07, -0.02, 0.0, -0.02, -0.06, -0.03, 0.21, 0.46, 0.61, 0.75, 0.88, 1.01, 1.05, 1.21, 1.52, 1.9]
+    },
+    "frame": {
+      "tracks": [0, 1],
+      "originM": 0
+    },
+    "island": true
+  },
+  "Herrenberg": {
+    "asset": "herrenberg",
+    "center": {
+      "lat": 48.59402544,
+      "lon": 8.86281085
+    },
+    "headingRad": -1.098807,
+    "lines": ["S1"],
+    "south": [],
+    "north": ["Nufringen"],
+    "hall": {
+      "startM": -127,
+      "endM": 121
+    },
+    "trackOffsetM": 5.93,
+    "lateral": {
+      "startM": -130,
+      "stepM": 10,
+      "leftM": [-0.45, -0.33, -0.27, -0.21, -0.13, -0.06, -0.0, 0.0, -0.0, 0.01, 0.03, 0.03, 0.02, 0.0, 0.03, 0.17, 0.34, 0.5, 0.66, 0.82, 0.99, 1.19, 1.41, 1.63, 1.88, 2.21, 2.87]
+    },
+    "frame": {
+      "tracks": [1, 2],
+      "originM": 0
+    },
+    "island": true,
+    "terminus": true
   }
 }

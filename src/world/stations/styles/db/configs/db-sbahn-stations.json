@@ -496,6 +496,96 @@
         "heightM": 0.96,
         "curved": true
       }
+    },
+    "Kirchheim (T)": {
+      "archetype": "surface-island",
+      "platform": {
+        "layout": "island",
+        "lengthM": 210,
+        "widthM": 11.42,
+        "heightM": 0.96,
+        "curved": true
+      }
+    },
+    "Plochingen": {
+      "archetype": "surface-island",
+      "platform": {
+        "layout": "island",
+        "lengthM": 210,
+        "widthM": 11.92,
+        "heightM": 0.96,
+        "curved": true
+      }
+    },
+    "Altbach": {
+      "archetype": "surface-island",
+      "platform": {
+        "layout": "island",
+        "lengthM": 210,
+        "widthM": 8.48,
+        "heightM": 0.96,
+        "curved": true
+      }
+    },
+    "Zell": {
+      "archetype": "surface-island",
+      "platform": {
+        "layout": "island",
+        "lengthM": 210,
+        "widthM": 9.22,
+        "heightM": 0.96,
+        "curved": true
+      }
+    },
+    "Oberesslingen": {
+      "archetype": "surface-island",
+      "platform": {
+        "layout": "island",
+        "lengthM": 210,
+        "widthM": 8.62,
+        "heightM": 0.96,
+        "curved": true
+      }
+    },
+    "Mettingen": {
+      "archetype": "surface-island",
+      "platform": {
+        "layout": "island",
+        "lengthM": 210,
+        "widthM": 9.42,
+        "heightM": 0.96,
+        "curved": true
+      }
+    },
+    "Ehningen": {
+      "archetype": "surface-island",
+      "platform": {
+        "layout": "island",
+        "lengthM": 210,
+        "widthM": 7.9,
+        "heightM": 0.96,
+        "curved": true
+      }
+    },
+    "Nufringen": {
+      "archetype": "surface-island",
+      "platform": {
+        "layout": "island",
+        "lengthM": 210,
+        "widthM": 9.26,
+        "heightM": 0.96,
+        "curved": true
+      }
+    },
+    "Herrenberg": {
+      "archetype": "surface-island",
+      "platform": {
+        "layout": "island",
+        "lengthM": 210,
+        "widthM": 8.76,
+        "heightM": 0.96,
+        "curved": true
+      }
     }
   }
 }

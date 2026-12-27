@@ -11,7 +11,7 @@ import { TrackSpreadProfile } from '../../../trackSpread';
 import { islandSpreadZones } from '../../trackLayout';
 import { conformOpenStation } from './openStationModels';
 import {
-  OPEN_STATIONS, openStationAt, openStationCenterM, openStationDirection, openStationNames, openStationOverheadSpans,
+  OPEN_STATIONS, openStationAt, openStationCenterM, openStationDirection, openStationEndsRoute, openStationNames, openStationOverheadSpans,
   openStationTrackSpread, openStationTrackX, openStopName, orientOpenSpan, type OpenStation
 } from './openStations';
 import { STAMMSTRECKE_STYLE } from './stammstreckeStations';
@@ -40,8 +40,10 @@ describe.each(openStationNames)('%s S-Bahn station', name => {
     expect(new Set(directions.map(({ route }) => route.line))).toEqual(new Set(OPEN_STATIONS[name].lines));
     expect(new Set(directions.map(({ direction }) => direction))).toEqual(new Set([1, -1]));
     for (const { route, direction } of directions) {
-      // The S62 and all lines at Neuwirtshaus and Weil der Stadt use one feed position for both directions.
-      if (route.line === 'S62' || name === 'Neuwirtsh. (Porschep.)' || name === 'Weil der Stadt') continue;
+      // Where both directions share one feed position, it cannot tell them apart.
+      const { lat, lon } = stopOf(route, name);
+      if (route.line === 'S62' || directions.some(other => other.direction !== direction &&
+        stopOf(other.route, name).lat === lat && stopOf(other.route, name).lon === lon)) continue;
       expect(openStationDirection({ line: route.line, stations: [stopOf(route, name)] }, name), route.id).toBe(direction);
     }
   });
@@ -69,14 +71,14 @@ describe.each(openStationNames)('%s S-Bahn station', name => {
       const { route } = directions.find(({ direction, route }) => direction === wanted && route.line !== 'S62')!;
       const centerM = openStationCenterM(route, name, wanted);
       const model = await readModel(name);
-      conformOpenStation(model, {
+      conformOpenStation(model, name, {
         curve: new THREE.LineCurve3(new THREE.Vector3(), new THREE.Vector3(0, 0, route.routeLengthM)),
         route, normalAt: () => new THREE.Vector3(1, 0, 0)
       } as unknown as WorldLayerContext, centerM, wanted);
       model.updateMatrixWorld(true);
       expect(model.getObjectByName('RunningWay')!.visible).toBe(false);
-      // The app draws no rails beyond the end of a route.
-      expect(model.getObjectByName('RunningWaySouth')?.visible).toBe(OPEN_STATIONS[name].terminus);
+      expect(model.getObjectByName('RunningWaySouth')?.visible)
+        .toBe(OPEN_STATIONS[name].terminus && openStationEndsRoute(route, name));
       const station = model.getObjectByName('Station')!;
       const parts = [station, model.getObjectByName('Overhead')!];
       const spread = spreadOf(route);
@@ -115,10 +117,15 @@ describe('open S-Bahn stations along a route', () => {
     }
   });
 
+  it('ends only the S60 at Böblingen', () => {
+    const ending = serving('Böblingen').filter(route => openStationEndsRoute(route, 'Böblingen')).map(route => route.line);
+    expect(new Set(ending)).toEqual(new Set(['S60']));
+  });
+
   it('strings no second set of wires over the models', () => {
     const route = routes.find(candidate => candidate.line === 'S1')!;
     const spans = openStationOverheadSpans(route, STAMMSTRECKE_STYLE);
-    expect(spans).toHaveLength(8);
+    expect(spans).toHaveLength(24);
     expect(openStationOverheadSpans(route)).toEqual([]);
     expect(orientOpenSpan({ startM: -10, endM: 30 }, -1)).toEqual({ startM: -30, endM: 10 });
   });
