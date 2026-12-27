@@ -370,6 +370,7 @@ export class TransitWorld {
       daylight: enclosure === 0,
       chaseInTunnel: this.detailSection?.streetRunning === false && weight > 0
         && this.stationIsUnderground((distanceM - this.activeVehicle.trainHalfLengthM - 23) / this.route.routeLengthM),
+      phonePortrait: this.camera.aspect < 0.7,
       interiorCameraProfile: this.modeDefinition?.interiorCameraProfile ?? 'rail',
       passengerOffsetM: this.modeDefinition?.passengerOffsetM ?? 0,
       trainHalfLengthM: this.activeVehicle.trainHalfLengthM,

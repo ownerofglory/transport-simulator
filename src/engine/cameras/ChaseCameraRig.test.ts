@@ -21,3 +21,18 @@ describe('ChaseCameraRig below the surface scenery', () => {
     expect(cameraZ(0, false)).toBeCloseTo(0);
   });
 });
+
+describe('ChaseCameraRig on an upright phone', () => {
+  // Degrees between the centre of the view and the near end of the train at rail level.
+  const nearEndBelowCentre = (halfLengthM: number, phonePortrait: boolean) => {
+    const { position, target } = new ChaseCameraRig().pose({ ...context(500, false), underground: false, trainHalfLengthM: halfLengthM, phonePortrait });
+    const nearEnd = new THREE.Vector3(0, 0, 500 - halfLengthM);
+    return THREE.MathUtils.radToDeg(nearEnd.sub(position).angleTo(target.sub(position)));
+  };
+
+  it('keeps the whole vehicle above the controls', () => {
+    // The controls start about 24 degrees below the centre of the view.
+    for (const halfLengthM of [9, 20, 34]) expect(nearEndBelowCentre(halfLengthM, true)).toBeLessThan(23);
+    expect(nearEndBelowCentre(20, false)).toBeGreaterThan(24);
+  });
+});

@@ -34,13 +34,14 @@ export class ChaseCameraRig implements CameraRig {
       };
     }
     const weight = input.detailWeight ?? 0;
-    const position = input.position.clone().addScaledVector(input.tangent, -(input.trainHalfLengthM + 14));
+    const position = input.position.clone().addScaledVector(input.tangent, -(input.trainHalfLengthM + (input.phonePortrait ? 26 : 14)));
     if (weight) {
       const behind = input.routeDistanceM - input.trainHalfLengthM - 20;
       // Keep the contact wire clear of the train's destination display.
       position.lerp(input.routePointAtDistance(behind, 0), weight);
     }
-    position.y += 16 - weight * 7.5;
+    // A phone's controls cover the lower part of the view, so step back until the near end clears them.
+    position.y += (input.phonePortrait ? 20 : 16) - weight * (input.phonePortrait ? 11.5 : 7.5);
     return {
       position,
       target: input.position.clone().add(new THREE.Vector3(0, 2, 0)), // target near vehicle center mass.

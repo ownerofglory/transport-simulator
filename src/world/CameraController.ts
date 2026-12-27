@@ -15,6 +15,8 @@ export type CameraUpdateInput = {
   chaseInTunnel?: boolean;
   /** Below the surface scenery, but under open sky. */
   daylight?: boolean;
+  /** Tall, narrow view whose lower part lies under the phone controls. */
+  phonePortrait?: boolean;
   interiorCameraProfile: InteriorCameraProfile;
   passengerOffsetM: number;
   trainHalfLengthM: number;
