@@ -1,4 +1,4 @@
-import { isKnownTransportMode, type TransportMode } from '../domain/transport';
+import type { TransportMode } from '../domain/transport';
 import type { CameraMode } from '../world/CameraController';
 import type { AppState } from './AppState';
 import type { EndpointValue } from '../features/realtime/LocationField';
@@ -32,9 +32,8 @@ export function readUrlState(): Partial<AppUrlState> {
   if (city) state.city = city;
 
   const transportMode = params.get('transport');
-  if (transportMode && isKnownTransportMode(transportMode)) {
-    state.transportMode = transportMode;
-  }
+  // Cities define their own modes; bootstrap checks this against the city's manifest.
+  if (transportMode) state.transportMode = transportMode;
 
   const routeId = params.get('route');
   if (routeId) state.routeId = routeId;

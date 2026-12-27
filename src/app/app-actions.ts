@@ -12,7 +12,7 @@ export type AppAction =
   | { type: 'realtime-route-simulated'; route: DemoRoute; journey: RealtimeJourneySimulation }
   | { type: 'city-selected'; cityId: string }
   | { type: 'transport-mode-selected'; mode: TransportMode }
-  | { type: 'route-selected'; routeId: string }
+  | { type: 'route-selected'; routeId: string; stationIndex?: number }
   | { type: 'start-station-selected'; stationIndex: number }
   | { type: 'ride-mode-selected'; mode: Mode }
   | { type: 'season-selected'; season: Season }
