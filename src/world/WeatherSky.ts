@@ -11,6 +11,7 @@ const VERTEX_SHADER = /* glsl */`
 `;
 
 const FRAGMENT_SHADER = /* glsl */`
+  const float PI = 3.141592653589793;
   uniform vec3 zenithColor;
   uniform vec3 horizonColor;
   uniform vec3 cloudLitColor;
@@ -50,9 +51,13 @@ const FRAGMENT_SHADER = /* glsl */`
     vec3 sky = mix(horizonColor, zenithColor, horizon);
     // Latitude/longitude-like noise on the dome makes broad cumulus banks
     // rather than a flat screen-space overlay. Wind only moves the pattern.
-    vec2 cloudUv = vec2(atan(dir.z, dir.x) * 0.82, dir.y * 2.65) + vec2(cloudTime * 0.008, cloudTime * 0.002);
+    float azimuth = atan(dir.z, dir.x);
+    vec2 cloudUv = vec2(azimuth * 0.82, dir.y * 2.65) + vec2(cloudTime * 0.008, cloudTime * 0.002);
     vec2 plane = dir.xz / max(0.12, dir.y + 0.09) * 1.45 + vec2(cloudTime * 0.006, 0.0);
     float field = cloudField(cloudUv);
+    // The noise does not repeat after a full turn, so fade into its other end before the azimuth wraps.
+    float wrap = smoothstep(PI - 0.8, PI, azimuth);
+    if (wrap > 0.0) field = mix(field, cloudField(cloudUv - vec2(2.0 * PI * 0.82, 0.0)), wrap);
     if (detailWeight > 0.0) {
       float overhead = cloudField(plane) + (fbm(plane * 6.0) - 0.5) * 0.19;
       field = mix(field, overhead, detailWeight);
