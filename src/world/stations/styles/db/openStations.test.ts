@@ -11,7 +11,7 @@ import { TrackSpreadProfile } from '../../../trackSpread';
 import { islandSpreadZones } from '../../trackLayout';
 import { conformOpenStation } from './openStationModels';
 import {
-  OPEN_STATIONS, openStationAt, openStationCenterM, openStationDirection, openStationEndsRoute, openStationNames, openStationOverheadSpans,
+  OPEN_STATIONS, openStationAt, openStationCenterM, openStationDirection, openStationEndsRoute, openStationLateralAt, openStationNames, openStationOverheadSpans,
   openStationTrackSpread, openStationTrackX, openStopName, orientOpenSpan, type OpenStation
 } from './openStations';
 import { STAMMSTRECKE_STYLE } from './stammstreckeStations';
@@ -120,6 +120,43 @@ describe('open S-Bahn stations along a route', () => {
   it('ends only the S60 at Böblingen', () => {
     const ending = serving('Böblingen').filter(route => openStationEndsRoute(route, 'Böblingen')).map(route => route.line);
     expect(new Set(ending)).toEqual(new Set(['S60']));
+  });
+
+  it('gives the S2 and the S3 their own platforms at Waiblingen', () => {
+    const used = routes.filter(route => stopOf(route, 'Waiblingen'))
+      .map(route => `${route.line} ${openStationAt(route, 'Waiblingen')}`);
+    expect(new Set(used)).toEqual(new Set(['S2 Waiblingen', 'S3 Waiblingen S3']));
+  });
+
+  it('parts the tracks at Backnang only for the S3', () => {
+    const zones = (line: string) => {
+      const { stations } = routes.find(route => route.line === line && stopOf(route, 'Backnang'))!;
+      return islandSpreadZones(stations.filter(stop => stop.name === 'Backnang'), 's-bahn', 2.35, STAMMSTRECKE_STYLE, line);
+    };
+    expect(zones('S3')).toHaveLength(1);
+    expect(zones('S4')).toEqual([]);
+  });
+
+  it('keeps the rear of a Live train on the bent track beyond the end at Schorndorf', () => {
+    const { center, headingRad } = OPEN_STATIONS.Schorndorf;
+    const projection = makeProjection(center);
+    for (const route of serving('Schorndorf')) {
+      const direction = openStationDirection(route, 'Schorndorf')!;
+      const model = liveOpenSBahnStations(projection, () => 0)[openStationNames.indexOf('Schorndorf')];
+      const forward = new THREE.Vector3(Math.sin(headingRad), 0, Math.cos(headingRad));
+      const left = new THREE.Vector3(forward.z, 0, -forward.x);
+      const travel = forward.clone().multiplyScalar(direction);
+      const straight = forward.clone().multiplyScalar(-40).addScaledVector(left, openStationTrackX('Schorndorf', direction, 0));
+      const bearing = THREE.MathUtils.radToDeg(Math.atan2(-travel.x, travel.z));
+      const pose = { x: straight.x, z: straight.z, bearing };
+      model.followTrack(pose, route);
+      const position = new THREE.Vector3(pose.x, 0, pose.z);
+      expect(position.dot(forward)).toBeCloseTo(-40);
+      expect(position.dot(left)).toBeCloseTo(openStationTrackX('Schorndorf', direction, -40) + openStationLateralAt('Schorndorf', -40));
+      const turn = THREE.MathUtils.degToRad(pose.bearing - bearing);
+      expect(Math.cos(turn)).toBeGreaterThan(.99);
+      expect(Math.abs(Math.sin(turn))).toBeGreaterThan(.03);
+    }
   });
 
   it('strings no second set of wires over the models', () => {

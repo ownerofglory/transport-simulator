@@ -7,7 +7,7 @@ Zuffenhausen): [north, track x, rail height] per track. The export takes the ben
 pair out again, because the app bends each model along its own route, and moves both tracks to the
 spacing the app runs its trains on. Everything outside the pair keeps its distance to it.
 
-Flughafen/Messe is a tunnel station and loads with the Stammstrecke models.
+Flughafen/Messe and Filderstadt are tunnel stations and load with the Stammstrecke models.
 """
 import bisect
 import gzip
@@ -24,14 +24,18 @@ ROOT = Path(__file__).resolve().parents[1]
 CONFIG = ROOT / 'src/world/stations/styles/db/configs/db-open-stations.json'
 NAME = sys.argv[sys.argv.index('--') + 1]
 source = bpy.context.scene
-AIRPORT = NAME == 'Flughafen/Messe'
+# Tunnel stations: asset, track offset, and per end where the box stops and where the scene stops.
+TUNNEL = {
+    'Flughafen/Messe': ('flughafen-messe', 5.8, ((106, 140), (106, 140))),
+    'Filderstadt': ('filderstadt', 4.95, ((122, 134), (76, 92))),
+}.get(NAME)
 # Keep in step with stammstreckeStations.ts: the app holds the tracks of an island apart to 109 m,
-# then closes them over 45 m. The hall ends at 160 m, the scene at 140 m.
-BASE_TRACK, SPREAD, TAPER, HALL, BOX, MODELLED = 2.35, 109, 45, 160, 106, 140
+# then closes them over 45 m. The hall ends at 160 m, the scenes end earlier and are stretched to it.
+BASE_TRACK, SPREAD, TAPER, HALL = 2.35, 109, 45, 160
 layout = {
-    'asset': 'flughafen-messe', 'hall': {'startM': -HALL, 'endM': HALL}, 'trackOffsetM': 5.8, 'island': True,
+    'asset': TUNNEL[0], 'hall': {'startM': -HALL, 'endM': HALL}, 'trackOffsetM': TUNNEL[1], 'island': True,
     'frame': {'tracks': [0, 1], 'originM': 0},
-} if AIRPORT else json.loads(CONFIG.read_text())[NAME]
+} if TUNNEL else json.loads(CONFIG.read_text())[NAME]
 
 pair = [json.loads(source['upper_tracks' if layout['frame'].get('upper') else 'tracks'])[i] for i in layout['frame']['tracks']]
 ys = [row[0] for row in pair[0]]
@@ -70,7 +74,7 @@ def smoothstep(t):
 
 
 def track_offset(along):
-    if not AIRPORT:
+    if not TUNNEL:
         return layout['trackOffsetM']
     return BASE_TRACK + (layout['trackOffsetM'] - BASE_TRACK) * (1 - smoothstep((abs(along) - SPREAD) / TAPER))
 
@@ -86,8 +90,10 @@ def coordinates(p):
     cosine = 1 / math.sqrt(1 + slope * slope)
     lateral = (p.x - at(centre, y) - (p.y - y) * slope) * cosine
     along = at(arc, y)
-    if AIRPORT and abs(along) > BOX:
-        along = math.copysign(BOX + (abs(along) - BOX) * (HALL - BOX) / (MODELLED - BOX), along)
+    if TUNNEL:
+        box, modelled = TUNNEL[2][along > 0]
+        if abs(along) > box:
+            along = math.copysign(box + (abs(along) - box) * (HALL - box) / (modelled - box), along)
     half = (at(right, y) - at(left, y)) / 2 * cosine
     offset = track_offset(along)
     side, distance = math.copysign(1, lateral), abs(lateral)
@@ -176,8 +182,8 @@ for obj in source.objects:
         step = 3 if group in {'01', '02', '03'} else 6
         cuts = [k * step for k in range(math.ceil((lo + .01) / step), math.floor((hi - .01) / step) + 1)] if hi - lo > step else []
         parts = [clip(clip(corners, 2, a, 1), 2, b, -1) for a, b in zip([lo, *cuts], [*cuts, hi])] if cuts else [corners]
-        if part_of == 'RunningWay' and AIRPORT:
-            # The S3 ends here. The track behind it belongs to the model only then.
+        if part_of == 'RunningWay' and TUNNEL:
+            # Routes end here. The track behind it belongs to the model only then.
             for part in parts:
                 if len(part) >= 3:
                     add('RunningWay' + ('South' if sum(c[2] for c in part) < 0 else 'North'), material, [part], face.use_smooth)
@@ -191,7 +197,7 @@ for obj in source.objects:
         add(part_of, material, [part for part in parts if len(part) >= 3], face.use_smooth)
     evaluated.to_mesh_clear()
 
-if AIRPORT:
+if TUNNEL:
     dark = bpy.data.materials.new('Unlit opening')
     dark.use_nodes = True
     surface = next(n for n in dark.node_tree.nodes if n.type == 'BSDF_PRINCIPLED')

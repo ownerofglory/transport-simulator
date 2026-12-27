@@ -586,6 +586,123 @@
         "heightM": 0.96,
         "curved": true
       }
+    },
+    "Grunbach": {
+      "archetype": "surface-island",
+      "platform": {
+        "layout": "island",
+        "lengthM": 210,
+        "widthM": 6.68,
+        "heightM": 0.96,
+        "curved": true
+      }
+    },
+    "Endersbach": {
+      "archetype": "surface-island",
+      "platform": {
+        "layout": "island",
+        "lengthM": 210,
+        "widthM": 9.34,
+        "heightM": 0.96,
+        "curved": true
+      }
+    },
+    "Echterdingen": {
+      "archetype": "surface-island",
+      "platform": {
+        "layout": "island",
+        "lengthM": 210,
+        "widthM": 12.06,
+        "heightM": 0.96,
+        "curved": true
+      }
+    },
+    "Filderstadt": {
+      "archetype": "underground-island",
+      "platform": {
+        "layout": "island",
+        "lengthM": 210,
+        "widthM": 6.8,
+        "heightM": 0.96,
+        "curved": true
+      },
+      "architecture": {
+        "family": "filderstadt",
+        "roof": "hall",
+        "hall": {
+          "widthM": 15.3,
+          "heightM": 4.4,
+          "ceiling": "flat-slab",
+          "ceilingColor": "#d8d7d2"
+        },
+        "walls": {
+          "finish": "concrete",
+          "color": "#8a867e",
+          "plinthColor": "#5c5a55"
+        },
+        "columns": {
+          "style": "square",
+          "color": "#9a9c9e",
+          "spacingM": 9
+        },
+        "lighting": {
+          "style": "strip-continuous",
+          "color": "#f2f6ff"
+        }
+      },
+      "access": [
+        {
+          "type": "escalator",
+          "side": "center",
+          "offsetM": -44,
+          "direction": "Bernhausen Bahnhof"
+        },
+        {
+          "type": "stairs",
+          "side": "center",
+          "offsetM": 31,
+          "direction": "Karlstraße"
+        }
+      ],
+      "signage": {
+        "exits": [
+          "Bernhausen Bahnhof",
+          "Karlstraße"
+        ],
+        "platformNumber": "2",
+        "nameBandRepeatM": 30,
+        "totem": false
+      },
+      "furniture": {
+        "benches": 3,
+        "bins": 2,
+        "ticketMachines": 2,
+        "dfiDisplays": 3,
+        "adVitrines": 2
+      }
+    },
+    "Backnang": {
+      "archetype": "surface-island",
+      "platform": {
+        "layout": "island",
+        "lengthM": 210,
+        "widthM": 8.2,
+        "heightM": 0.96,
+        "curved": true,
+        "sideLines": [
+          "S4"
+        ]
+      }
+    },
+    "Winnenden": {
+      "archetype": "surface-island",
+      "platform": {
+        "layout": "island",
+        "lengthM": 210,
+        "widthM": 8.1,
+        "heightM": 0.96,
+        "curved": true
+      }
     }
   }
 }

@@ -23,6 +23,8 @@ type Layout = {
   trackOffsetM: number;
   /** Bend of the surveyed tracks, left of the station frame. */
   lateral: { startM: number; stepM: number; leftM: number[] };
+  /** Where the feed places both boarding positions well beside the surveyed tracks. */
+  feedLeftM?: number;
   island?: boolean;
   /** Some routes start or end here. The model carries on the tracks south of the platform stop. */
   terminus?: boolean;
@@ -36,7 +38,10 @@ export function openStopName(name: OpenStation): string {
   return OPEN_STATIONS[name].stop ?? name;
 }
 
-/** The model this route uses at a stop. The S6 has its own viaduct platforms at Zuffenhausen. */
+/**
+ * The model this route uses at a stop. The S6 has its own viaduct platforms at Zuffenhausen,
+ * and the S3 its own platforms at Waiblingen. The S4 tracks at Backnang are not modelled for its trains.
+ */
 export function openStationAt(route: StationRoute, stopName: string): OpenStation | undefined {
   const line = route.line.trim();
   return openStationNames.find(name => openStopName(name) === stopName && OPEN_STATIONS[name].lines.includes(line));
@@ -56,7 +61,7 @@ export function openStationDirection(route: StationRoute, name: OpenStation): Op
   // Truncated service legs can still identify the direction by the boarding position.
   const position = stopPosition(route.stations[index], name);
   if (!position || Math.hypot(position.left, position.along) > 80) return undefined;
-  return position.left < lateralAt(name, position.along) ? 1 : -1;
+  return position.left < lateralAt(name, position.along) + (OPEN_STATIONS[name].feedLeftM ?? 0) ? 1 : -1;
 }
 
 export function openStationEndsRoute({ stations }: StationRoute, name: OpenStation): boolean {
