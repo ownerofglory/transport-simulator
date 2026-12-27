@@ -723,6 +723,36 @@
         "heightM": 0.96,
         "curved": true
       }
+    },
+    "Bietigheim-Bissingen": {
+      "archetype": "surface-island",
+      "platform": {
+        "layout": "island",
+        "lengthM": 210,
+        "widthM": 8.74,
+        "heightM": 0.96,
+        "curved": true
+      }
+    },
+    "Tamm": {
+      "archetype": "surface-island",
+      "platform": {
+        "layout": "island",
+        "lengthM": 210,
+        "widthM": 10.06,
+        "heightM": 0.96,
+        "curved": true
+      }
+    },
+    "Asperg": {
+      "archetype": "surface-island",
+      "platform": {
+        "layout": "island",
+        "lengthM": 210,
+        "widthM": 10.54,
+        "heightM": 0.96,
+        "curved": true
+      }
     }
   }
 }
