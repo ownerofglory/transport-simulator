@@ -1,12 +1,8 @@
 import type { ReactNode } from 'react';
 import { useAppState } from '../../app/useAppState';
-import type { Season, TrafficDensity } from '../../app/types';
+import type { TrafficDensity } from '../../app/types';
 import { Icon } from './icons';
 
-const SEASONS: { value: Season; label: string }[] = [
-  { value: 'spring', label: 'Spring' }, { value: 'summer', label: 'Summer' },
-  { value: 'autumn', label: 'Autumn' }, { value: 'winter', label: 'Winter' }
-];
 const TRAFFIC: { value: TrafficDensity; label: string }[] = [
   { value: 'few', label: 'Quiet' }, { value: 'medium', label: 'Normal' }, { value: 'many', label: 'Busy' }
 ];
@@ -39,7 +35,7 @@ function Segments<T extends string>({ label, options, selected, onSelect }: {
   );
 }
 
-/** Time of day, season and street traffic; `children` adds weather and debug tools. */
+/** Time of day and street traffic; `children` adds weather and debug tools. */
 export function ConditionsPanel({ onClose, onTitleTap, children }: {
   onClose: () => void;
   onTitleTap: () => void;
@@ -48,9 +44,9 @@ export function ConditionsPanel({ onClose, onTitleTap, children }: {
   const { state, dispatch } = useAppState();
   const hour = state.selectedTime === 'auto' ? localHour() : state.selectedTime;
   return (
-    <div className="xp-panel xp-conditions" role="dialog" aria-label="Time and season">
+    <div className="xp-panel xp-conditions" role="dialog" aria-label="Time and traffic">
       <div className="xp-panel-head">
-        <h2 onClick={onTitleTap}>Time and season{state.debugMode && <span className="debug-badge">debug</span>}</h2>
+        <h2 onClick={onTitleTap}>Time and traffic{state.debugMode && <span className="debug-badge">debug</span>}</h2>
         <button className="xp-round" aria-label="Close" title="Close" onClick={onClose}><Icon name="close" /></button>
       </div>
       <section>
@@ -62,7 +58,6 @@ export function ConditionsPanel({ onClose, onTitleTap, children }: {
         <input id="xp-hour" className="xp-sun" type="range" min={0} max={23.5} step={0.5} value={hour} aria-valuetext={formatClock(hour)}
           onChange={(event) => dispatch({ type: 'time-selected', time: Number(event.target.value) })} />
       </section>
-      <Segments label="Season" options={SEASONS} selected={state.selectedSeason} onSelect={(season) => dispatch({ type: 'season-selected', season })} />
       <Segments label="Street traffic" options={TRAFFIC} selected={state.selectedTrafficDensity} onSelect={(density) => dispatch({ type: 'traffic-density-selected', density })} />
       {children}
     </div>

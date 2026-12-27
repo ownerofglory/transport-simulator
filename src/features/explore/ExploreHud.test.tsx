@@ -62,6 +62,13 @@ describe('ExploreHud', () => {
     expect(app.selectedRouteId).not.toBe(before);
   });
 
+  it('offers time and traffic but no season', () => {
+    open();
+    fireEvent.click(button(/change time and traffic/));
+    expect(button('Busy')).toBeTruthy();
+    expect(document.body.textContent).not.toMatch(/season|summer|winter/i);
+  });
+
   it('offers driving only in the cab', () => {
     open();
     expect(screen.queryByText('Drive it yourself')).toBeNull();

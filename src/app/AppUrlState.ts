@@ -91,7 +91,8 @@ export function writeUrlState(state: AppState): void {
   params.set('route', state.selectedRouteId);
   params.set('station', String(state.selectedStartStation));
   params.set('view', state.selectedMode);
-  params.set('season', state.selectedSeason);
+  // The app offers no season choice, so a link does not pin one.
+  params.delete('season');
   params.set('time', state.selectedTime === 'auto' ? 'auto' : String(state.selectedTime));
   params.set('traffic', state.selectedTrafficDensity);
   params.set('camera', state.selectedCameraMode);

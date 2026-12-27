@@ -3,7 +3,7 @@ import type { CameraMode } from '../world/CameraController';
 import type { DemoRoute } from '../route';
 import type { AppState } from './AppState';
 import type { RealtimeJourneySimulation } from '../features/realtime/journeyRoute';
-import type { DebugWeather, HudTab, Mode, Season, TrafficDensity } from './types';
+import type { DebugWeather, HudTab, Mode, TrafficDensity } from './types';
 
 /** All state transitions the React shell can dispatch. */
 export type AppAction =
@@ -15,7 +15,6 @@ export type AppAction =
   | { type: 'route-selected'; routeId: string; stationIndex?: number }
   | { type: 'start-station-selected'; stationIndex: number }
   | { type: 'ride-mode-selected'; mode: Mode }
-  | { type: 'season-selected'; season: Season }
   | { type: 'time-selected'; time: 'auto' | number }
   | { type: 'traffic-density-selected'; density: TrafficDensity }
   | { type: 'debug-mode-toggled' }

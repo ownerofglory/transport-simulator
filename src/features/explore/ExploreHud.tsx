@@ -147,9 +147,9 @@ export function ExploreHud({
           {resumed && <ResumedNotice route={route} from={state.selectedStartStation} here={here} onFromStart={() => pickStop(0)} />}
         </div>
         <div className="xp-top-right">
-          <button className="xp-pill" aria-expanded={panel === 'time'} aria-label={`${clock}, ${state.selectedSeason}, change time and season`}
+          <button className="xp-pill" aria-expanded={panel === 'time'} aria-label={`${clock}, change time and traffic`}
             onClick={() => onPanel(panel === 'time' ? null : 'time')}>
-            <Icon name="sun" />{clock}<span className="xp-wide">{state.selectedSeason}</span>
+            <Icon name="sun" />{clock}
           </button>
           <button className="xp-pill xp-wide" onClick={() => { onPanel(null); setHidden(true); }}>Hide controls</button>
           <button className="xp-pill xp-more" aria-label="More" title="More" aria-expanded={panel === 'more'} onClick={() => onPanel(panel === 'more' ? null : 'more')}><Icon name="more" /></button>
@@ -206,7 +206,7 @@ export function ExploreHud({
           )}
           {creditsLine}
           <div className="xp-view-box">
-            <ViewPicker cityId={city.id} mode={state.selectedTransportMode} selected={state.selectedCameraMode} onSelect={pickView} />
+            <ViewPicker selected={state.selectedCameraMode} onSelect={pickView} />
           </div>
         </div>
       </div>

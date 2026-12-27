@@ -2,7 +2,7 @@ import { memo, useMemo, useState } from 'react';
 import type { DemoRoute } from '../../route';
 import type { TransportMode, TransportModeDefinition } from '../../domain/transport';
 import { Icon } from './icons';
-import { Thumb } from './Thumb';
+import { ModeIcon } from './ModeIcon';
 import { formatDistance, lineColors, searchLines, type LineEntry } from './rideNavigation';
 
 /** Vehicle, line and stop. Every tap changes the running ride at once. */
@@ -38,7 +38,7 @@ export const RidePicker = memo(function RidePicker({
           <div className="xp-modes">
             {modes.map((mode) => (
               <button key={mode.id} className="xp-tile" aria-pressed={mode.id === selectedMode} onClick={() => { setQuery(''); onMode(mode.id); }}>
-                <Thumb city={cityId} mode={mode.id} view="chase" />
+                <ModeIcon city={cityId} mode={mode.id} />
                 <span>{mode.label}</span>
               </button>
             ))}

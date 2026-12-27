@@ -24,8 +24,6 @@ export function appReducer(state: AppState, action: AppAction): AppState {
       return { ...state, selectedStartStation: action.stationIndex };
     case 'ride-mode-selected':
       return { ...state, selectedMode: action.mode };
-    case 'season-selected':
-      return { ...state, selectedSeason: action.season };
     case 'time-selected':
       return { ...state, selectedTime: action.time };
     case 'traffic-density-selected':

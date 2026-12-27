@@ -1,11 +1,10 @@
 #!/usr/bin/env node
-// Captures the pictures used by the Explore UI (vehicle, view and city choices)
-// from the running simulator into public/thumbs/<city>/<mode>-<view>.webp.
-// Run it after adding a city or mode, or after a visible vehicle change.
+// Captures the pictures on the Explore UI's city screen from the running
+// simulator into public/thumbs/<city>.webp. Run it after adding a city.
 //
 //   npm run thumbs                                   # everything still missing
-//   ONLY=stuttgart/bus,ulm npm run thumbs            # recapture these
-//   ONLY=stuttgart/bus STATION=6 npm run thumbs     # ...at a stop with a clear view
+//   ONLY=stuttgart,ulm npm run thumbs                # recapture these
+//   ONLY=stuttgart STATION=6 npm run thumbs          # ...at a stop with a clear view
 //   BASE_URL=http://localhost:5173 npm run thumbs    # use a running dev server
 
 import { spawn } from 'node:child_process';
@@ -22,7 +21,6 @@ const STATION = process.env.STATION;
 const WORKERS = Number(process.env.WORKERS ?? 3);
 const SETTLE_MS = Number(process.env.SETTLE_MS ?? 7000); // terrain and building tiles
 const OUT = path.resolve('public/thumbs');
-const VIEWS = { chase: 'Outside', passenger: 'Seat', cab: 'Cab' };
 
 const json = async (file) => JSON.parse(await readFile(path.join('public', file), 'utf8'));
 
@@ -34,34 +32,28 @@ function openAirStop(route) {
   return (open.find(({ index }) => index >= 3) ?? open.find(({ index }) => index > 0) ?? { index: Math.min(3, route.stations.length - 2) }).index;
 }
 
-async function capture(page, { city, mode, file }) {
-  const query = `city=${city}&transport=${mode}&season=summer&time=13&traffic=few&camera=chase`;
+async function capture(page, { city, modes }) {
+  const query = `city=${city}&time=13&traffic=few&camera=chase`;
   await page.goto(`${BASE_URL}/?${query}`, { waitUntil: 'domcontentloaded' });
   // The app writes the line it settled on back into the address bar.
   await page.waitForFunction(() => new URLSearchParams(location.search).get('route'), { timeout: 60000 });
   const params = new URLSearchParams(new URL(page.url()).search);
-  if (params.get('transport') !== mode) throw new Error(`opened ${params.get('transport')} instead`);
+  const mode = params.get('transport'); // the city's default
+  const { file } = modes.find((entry) => entry.mode === mode);
   const route = (await json(file)).routes.find((entry) => entry.id === params.get('route'));
   await page.goto('about:blank');
-  await page.goto(`${BASE_URL}/?${query}&route=${encodeURIComponent(route.id)}&station=${STATION ?? openAirStop(route)}`, { waitUntil: 'domcontentloaded' });
+  await page.goto(`${BASE_URL}/?${query}&transport=${mode}&route=${encodeURIComponent(route.id)}&station=${STATION ?? openAirStop(route)}`, { waitUntil: 'domcontentloaded' });
   await page.waitForSelector('.xp-views', { timeout: 60000 });
   await page.addStyleTag({ content: 'body *{visibility:hidden!important}.simulator-viewport canvas{visibility:visible!important}' });
   await sleep(SETTLE_MS);
-  for (const [view, label] of Object.entries(VIEWS)) {
-    await page.evaluate((text) => [...document.querySelectorAll('.xp-views button')].find((button) => button.textContent === text).click(), label);
-    await sleep(1500);
-    await page.screenshot({ path: path.join(OUT, city, `${mode}-${view}.webp`), type: 'webp', quality: 72, clip: { x: 0, y: 0, width: 800, height: 500, scale: 0.5 } });
-  }
+  await page.screenshot({ path: path.join(OUT, `${city}.webp`), type: 'webp', quality: 72, clip: { x: 0, y: 0, width: 800, height: 500, scale: 0.5 } });
 }
 
 const jobs = [];
+await mkdir(OUT, { recursive: true });
 for (const { id: city, manifestFile } of (await json('data/cities.json')).cities) {
-  await mkdir(path.join(OUT, city), { recursive: true });
-  for (const { mode, file } of (await json(manifestFile)).modes) {
-    const wanted = ONLY ? ONLY.some((entry) => entry === city || entry === `${city}/${mode}`)
-      : await access(path.join(OUT, city, `${mode}-cab.webp`)).then(() => false, () => true);
-    if (wanted) jobs.push({ city, mode, file });
-  }
+  const wanted = ONLY ? ONLY.includes(city) : await access(path.join(OUT, `${city}.webp`)).then(() => false, () => true);
+  if (wanted) jobs.push({ city, modes: (await json(manifestFile)).modes });
 }
 
 const server = process.env.BASE_URL ? null
@@ -82,12 +74,14 @@ try {
       page.on('request', (request) => (request.url().includes('open-meteo') ? request.abort() : request.continue()));
       for (let job = jobs.shift(); job; job = jobs.shift()) {
         await capture(page, job).then(
-          () => console.log(`${job.city}/${job.mode}`),
-          (error) => { failed++; console.error(`${job.city}/${job.mode} failed: ${error.message}`); }
+          () => console.log(job.city),
+          (error) => { failed++; console.error(`${job.city} failed: ${error.message}`); }
         );
       }
     } finally {
-      await browser.close();
+      // Closing can hang on a page that is still rendering.
+      await Promise.race([browser.close(), sleep(5000)]);
+      browser.process()?.kill();
     }
   }));
 } finally {

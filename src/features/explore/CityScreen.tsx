@@ -24,7 +24,7 @@ export function CityScreen({ cities, currentId, onSelect, onClose }: {
         {cities.map((city) => (
           <button key={city.id} className="xp-city" aria-pressed={city.id === currentId}
             onClick={() => (city.id === currentId ? onClose() : onSelect(city.id))}>
-            <Thumb city={city.id} mode={city.defaultTransportMode} view="chase" />
+            <Thumb city={city.id} />
             <span className="xp-city-text">
               <strong>{placeName(city)}</strong>
               <span>{city.id === currentId ? 'You are here'
