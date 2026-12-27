@@ -1814,5 +1814,130 @@
       "tracks": [3, 4],
       "originM": 0
     }
+  },
+  "Sindelfingen": {
+    "asset": "sindelfingen",
+    "center": {
+      "lat": 48.70386414,
+      "lon": 8.9992772
+    },
+    "headingRad": 1.104333,
+    "lines": ["S60"],
+    "south": ["Böblingen"],
+    "north": ["Maichingen"],
+    "hall": {
+      "startM": -121,
+      "endM": 127
+    },
+    "trackOffsetM": 0,
+    "lateral": {
+      "startM": -130,
+      "stepM": 10,
+      "leftM": [-1.43, -1.29, -1.12, -0.95, -0.77, -0.59, -0.42, -0.26, -0.14, -0.06, -0.01, 0.0, 0.0, 0.0, 0.0, 0.1, 0.3, 0.46, 0.6, 0.72, 0.85, 0.99, 1.15, 1.31, 1.46, 1.62, 1.76]
+    },
+    "frame": {
+      "tracks": [10, 10],
+      "originM": 0
+    }
+  },
+  "Maichingen": {
+    "asset": "maichingen",
+    "center": {
+      "lat": 48.72162013,
+      "lon": 8.96959654
+    },
+    "headingRad": -0.210509,
+    "lines": ["S60"],
+    "south": ["Sindelfingen"],
+    "north": ["Maichingen Nord"],
+    "hall": {
+      "startM": -115,
+      "endM": 125
+    },
+    "trackOffsetM": 0,
+    "lateral": {
+      "startM": -120,
+      "stepM": 10,
+      "leftM": [-12.13, -9.96, -8.0, -6.41, -4.96, -3.66, -2.6, -1.76, -1.07, -0.56, -0.25, -0.07, 0.0, -0.07, -0.19, -0.3, -0.42, -0.49, -0.52, -0.6, -0.83, -1.08, -1.35, -1.63, -1.91, -2.19]
+    },
+    "frame": {
+      "tracks": [1, 1],
+      "originM": 0
+    }
+  },
+  "Maichingen Nord": {
+    "asset": "maichingen-nord",
+    "center": {
+      "lat": 48.72749524,
+      "lon": 8.97942571
+    },
+    "headingRad": -0.372036,
+    "lines": ["S60"],
+    "south": ["Maichingen"],
+    "north": ["Magstadt"],
+    "hall": {
+      "startM": -117,
+      "endM": 98
+    },
+    "trackOffsetM": 2.79,
+    "lateral": {
+      "startM": -120,
+      "stepM": 10,
+      "leftM": [21.26, 17.85, 14.77, 11.93, 9.3, 7.04, 5.11, 3.55, 2.29, 1.25, 0.6, 0.17, 0.0, 0.16, 0.58, 1.31, 2.27, 3.67, 5.35, 7.14, 9.41, 12.03, 15.02]
+    },
+    "frame": {
+      "tracks": [0, 1],
+      "originM": 0
+    }
+  },
+  "Magstadt": {
+    "asset": "magstadt",
+    "center": {
+      "lat": 48.73616014,
+      "lon": 8.96533147
+    },
+    "headingRad": 1.047763,
+    "lines": ["S60"],
+    "south": ["Maichingen Nord"],
+    "north": ["Renningen Süd"],
+    "hall": {
+      "startM": -111,
+      "endM": 113
+    },
+    "trackOffsetM": 2.35,
+    "lateral": {
+      "startM": -120,
+      "stepM": 10,
+      "leftM": [-0.69, -0.61, -0.54, -0.47, -0.4, -0.36, -0.36, -0.31, -0.26, -0.2, -0.12, -0.04, 0.0, -0.04, -0.1, -0.15, -0.2, -0.25, -0.32, -0.49, -0.82, -1.24, -1.78, -2.95, -4.32]
+    },
+    "frame": {
+      "tracks": [0, 1],
+      "originM": 0
+    }
+  },
+  "Renningen Süd": {
+    "asset": "renningen-sued",
+    "center": {
+      "lat": 48.76263087,
+      "lon": 8.93205416
+    },
+    "headingRad": 0.925623,
+    "lines": ["S60"],
+    "south": ["Magstadt"],
+    "north": ["Renningen"],
+    "hall": {
+      "startM": -155,
+      "endM": 157
+    },
+    "trackOffsetM": 2.35,
+    "lateral": {
+      "startM": -160,
+      "stepM": 10,
+      "leftM": [-0.2, -0.15, -0.11, -0.08, -0.05, -0.04, -0.03, -0.05, -0.07, -0.05, -0.02, -0.0, -0.0, -0.0, -0.0, -0.0, 0.0, -0.0, 0.0, 0.03, 0.17, 0.32, 0.35, 0.36, 0.36, 0.35, 0.35, 0.37, 0.4, 0.43, 0.46, 0.47, 0.41]
+    },
+    "frame": {
+      "tracks": [0, 1],
+      "originM": 0
+    }
   }
 }

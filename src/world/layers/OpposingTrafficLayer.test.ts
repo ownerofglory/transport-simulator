@@ -4,9 +4,20 @@ import * as THREE from 'three';
 import { describe, expect, it, vi } from 'vitest';
 import { stuttgartCity } from '../../cities/stuttgart';
 import { demoRoute } from '../../route';
-import { OpposingTrafficLayer } from './OpposingTrafficLayer';
+import { clearMeetingPhase, OpposingTrafficLayer } from './OpposingTrafficLayer';
 
 describe('Explore oncoming traffic', () => {
+  it('meets the player only where the route has two tracks', () => {
+    const routeLengthM = 42_000;
+    const isShared = (distanceM: number) => Math.abs(distanceM - 5_300) < 180;
+    const phaseM = clearMeetingPhase(routeLengthM / 4, routeLengthM, isShared);
+    for (const meetingM of [phaseM / 2, phaseM / 2 + routeLengthM / 2]) {
+      expect((routeLengthM - meetingM + phaseM) % routeLengthM).toBeCloseTo(meetingM);
+      for (let offset = -300; offset <= 300; offset += 50) expect(isShared(meetingM + offset)).toBe(false);
+    }
+    expect(clearMeetingPhase(1_000, routeLengthM, () => false)).toBe(1_000);
+  });
+
   it('does not spawn, fetch or place an opposing vehicle for Stuttgart Seilbahn', () => {
     const modeDefinition = stuttgartCity.transportModes.find(entry => entry.id === 'seilbahn')!;
     const fetchModel = vi.fn();
@@ -18,6 +29,7 @@ describe('Explore oncoming traffic', () => {
       guidewayKind: 'seilbahn',
       oppositeLaneOffsetM: 0,
       updateArticulatedVehicle,
+      laneOffsetAtT: (_t, baseOffsetM) => baseOffsetM,
       wrapDistance: distance => distance,
     }, { city: stuttgartCity, modeDefinition });
     try {
@@ -53,6 +65,7 @@ describe('Explore oncoming traffic', () => {
       guidewayKind: modeDefinition.guidewayKind,
       oppositeLaneOffsetM: 2.1,
       updateArticulatedVehicle,
+      laneOffsetAtT: (_t, baseOffsetM) => baseOffsetM,
       wrapDistance: distance => distance % 6000,
     }, { city: stuttgartCity, modeDefinition });
     const scene = new THREE.Scene();

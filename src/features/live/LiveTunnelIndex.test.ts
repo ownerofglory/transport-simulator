@@ -58,13 +58,13 @@ describe('LiveTunnelIndex', () => {
     const { routes } = JSON.parse(readFileSync('public/data/routes-s-bahn.json', 'utf8')) as GtfsRouteFeed;
     vi.stubGlobal('fetch', vi.fn().mockResolvedValue({ ok: true, json: async () => ({ routes }) }));
     const index = new LiveTunnelIndex();
-    const trips = routes.filter(route => route.line === 'S4').flatMap(route =>
-      route.stations.filter(stop => ['Burgstall (M)', 'Erdmannhausen'].includes(stop.name)).map(stop => {
+    const trips = routes.filter(route => ['S4', 'S60'].includes(route.line)).flatMap(route =>
+      route.stations.filter(stop => ['Burgstall (M)', 'Erdmannhausen', 'Sindelfingen', 'Maichingen'].includes(stop.name)).map(stop => {
         const vehicle = tracked(`${route.id} ${stop.name}`, stop.lat!, stop.lon!);
-        Object.assign(vehicle.data, { mode: 's-bahn', line: 'S4', direction: route.stations.at(-1)!.name });
+        Object.assign(vehicle.data, { mode: 's-bahn', line: route.line, direction: route.stations.at(-1)!.name });
         return { route, vehicle };
       }));
-    expect(trips).toHaveLength(4);
+    expect(trips).toHaveLength(8);
     index.isInTunnel(trips[0].vehicle);
     await vi.waitFor(() => expect(index.version).toBe(1));
     for (const { route, vehicle } of trips) expect(index.routeFor(vehicle)?.id, vehicle.runId).toBe(route.id);

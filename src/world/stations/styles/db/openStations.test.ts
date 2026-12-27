@@ -139,7 +139,7 @@ describe('open S-Bahn stations along a route', () => {
   });
 
   it('merges both tracks into one only at the single-track stops', () => {
-    for (const name of ['Burgstall (M)', 'Erdmannhausen'] as const) {
+    for (const name of ['Burgstall (M)', 'Erdmannhausen', 'Sindelfingen', 'Maichingen'] as const) {
       for (const route of serving(name)) {
         const spread = spreadOf(route);
         const centerM = openStationCenterM(route, name, openStationDirection(route, name)!);
