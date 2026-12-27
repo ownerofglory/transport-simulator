@@ -20,7 +20,7 @@ const { routes } = JSON.parse(readFileSync('public/data/routes-s-bahn.json', 'ut
 const stopOf = (route: (typeof routes)[number], name: OpenStation) => route.stations.find(stop => stop.name === openStopName(name))!;
 const serving = (name: OpenStation) => routes.filter(route => stopOf(route, name) && openStationAt(route, openStopName(name)) === name);
 const spreadOf = (route: (typeof routes)[number]) => new TrackSpreadProfile([
-  ...islandSpreadZones(route.stations, 's-bahn', 2.35, STAMMSTRECKE_STYLE), ...openStationTrackSpread(route, STAMMSTRECKE_STYLE)]);
+  ...islandSpreadZones(route.stations, 's-bahn', 2.35, STAMMSTRECKE_STYLE, route.line), ...openStationTrackSpread(route, STAMMSTRECKE_STYLE)]);
 const plain = (object: THREE.Object3D) => object.name.replace(/[^a-z]/gi, '');
 
 async function readModel(name: OpenStation) {
@@ -128,13 +128,31 @@ describe('open S-Bahn stations along a route', () => {
     expect(new Set(used)).toEqual(new Set(['S2 Waiblingen', 'S3 Waiblingen S3']));
   });
 
-  it('parts the tracks at Backnang only for the S3', () => {
+  it('gives the S3 an island and the S4 side platforms at Backnang', () => {
     const zones = (line: string) => {
-      const { stations } = routes.find(route => route.line === line && stopOf(route, 'Backnang'))!;
-      return islandSpreadZones(stations.filter(stop => stop.name === 'Backnang'), 's-bahn', 2.35, STAMMSTRECKE_STYLE, line);
+      const route = routes.find(candidate => candidate.line === line && stopOf(candidate, 'Backnang'))!;
+      expect(openStationAt(route, 'Backnang')).toBe(line === 'S3' ? 'Backnang' : 'Backnang S4');
+      return islandSpreadZones(route.stations.filter(stop => stop.name === 'Backnang'), 's-bahn', 2.35, STAMMSTRECKE_STYLE, line);
     };
     expect(zones('S3')).toHaveLength(1);
     expect(zones('S4')).toEqual([]);
+  });
+
+  it('merges both tracks into one only at the single-track stops', () => {
+    for (const name of ['Burgstall (M)', 'Erdmannhausen'] as const) {
+      for (const route of serving(name)) {
+        const spread = spreadOf(route);
+        const centerM = openStationCenterM(route, name, openStationDirection(route, name)!);
+        for (const lane of [-2.35, 2.35]) {
+          expect(spread.laneOffsetAt(centerM, lane), route.id).toBeCloseTo(0);
+          // Never past the middle, where the tracks would swap sides, and apart again beyond the taper.
+          for (let along = -200; along <= 200; along += 5) {
+            expect(spread.laneOffsetAt(centerM + along, lane) * Math.sign(lane)).toBeGreaterThanOrEqual(-1e-9);
+          }
+          for (const along of [-200, 200]) expect(spread.laneOffsetAt(centerM + along, lane)).toBeCloseTo(lane);
+        }
+      }
+    }
   });
 
   it('keeps the rear of a Live train on the bent track beyond the end at Schorndorf', () => {

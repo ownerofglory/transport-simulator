@@ -27,6 +27,8 @@ const ROUTE_UNLOCK_MISSES = 3;
 const MATCH_CACHE_MS = 1000;
 const MATCH_CACHE_MOVE_M = 45;
 const LOCAL_SEARCH_POINTS = 96;
+// Shapes of opposite trips over one single track run a few metres apart.
+const SAME_TRACK_M = 6;
 
 type RouteLock = { route: TunnelRoute; shapeId?: string; consecutiveFar: number };
 
@@ -162,9 +164,9 @@ export class LiveTunnelIndex {
       if (destination && route.stations?.at(-1)?.name.toLowerCase() === destination &&
           (!destinationMatch || hit.distanceM < destinationMatch.distanceM)) destinationMatch = hit;
     }
-    // Opposite trips can share the same GTFS points at a terminus. Prefer a
-    // matching destination only when the two geographic matches are tied.
-    if (best && destinationMatch && destinationMatch.distanceM <= best.distanceM + 1) best = destinationMatch;
+    // Opposite trips can share the same GTFS points at a terminus or a single
+    // track. Prefer a matching destination only when the two geographic matches are tied.
+    if (best && destinationMatch && destinationMatch.distanceM <= best.distanceM + SAME_TRACK_M) best = destinationMatch;
     if (!best) return null;
     this.locks.set(vehicle.runId, { route: best.route, shapeId: v.shapeId, consecutiveFar: 0 });
     return best;
@@ -195,6 +197,10 @@ export class LiveTunnelIndex {
           pointIndex = i;
         }
       }
+      // Points can lie hundreds of metres apart on straight track, so measure to the line between them.
+      for (const i of [pointIndex - 1, pointIndex]) {
+        if (points[i] && points[i + 1]) distanceM = Math.min(distanceM, segmentDistanceM(point, points[i], points[i + 1]));
+      }
       return { route, pointIndex, distanceM };
     };
 
@@ -222,4 +228,13 @@ export class LiveTunnelIndex {
     if (routes) routes.push(route);
     else index.set(key, [route]);
   }
+}
+
+function segmentDistanceM(point: { lat: number; lon: number }, a: [number, number], b: [number, number]): number {
+  const lonScale = Math.cos((point.lat * Math.PI) / 180);
+  const x = (b[1] - a[1]) * lonScale;
+  const y = b[0] - a[0];
+  const along = ((point.lon - a[1]) * lonScale * x + (point.lat - a[0]) * y) / (x * x + y * y || 1);
+  const t = Math.max(0, Math.min(1, along));
+  return haversineM(point, { lat: a[0] + y * t, lon: a[1] + (b[1] - a[1]) * t });
 }

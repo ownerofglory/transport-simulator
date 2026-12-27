@@ -19,12 +19,17 @@ type Layout = {
   south: string[];
   north: string[];
   hall: Span;
-  /** Distance of each S-Bahn track from the centre line. Main-line tracks run between or beside them. */
+  /**
+   * Distance of each S-Bahn track from the centre line. Main-line tracks run between or beside them.
+   * Zero where trains in both directions share one platform track.
+   */
   trackOffsetM: number;
   /** Bend of the surveyed tracks, left of the station frame. */
   lateral: { startM: number; stepM: number; leftM: number[] };
   /** Where the feed places both boarding positions well beside the surveyed tracks. */
   feedLeftM?: number;
+  /** How far toward Hauptbahnhof trains away from it really board, where the feed stops them partly beside the platform. */
+  awayBoardingM?: number;
   island?: boolean;
   /** Some routes start or end here. The model carries on the tracks south of the platform stop. */
   terminus?: boolean;
@@ -40,7 +45,7 @@ export function openStopName(name: OpenStation): string {
 
 /**
  * The model this route uses at a stop. The S6 has its own viaduct platforms at Zuffenhausen,
- * and the S3 its own platforms at Waiblingen. The S4 tracks at Backnang are not modelled for its trains.
+ * the S3 its own platforms at Waiblingen, and the S4 its own at Backnang.
  */
 export function openStationAt(route: StationRoute, stopName: string): OpenStation | undefined {
   const line = route.line.trim();
@@ -72,7 +77,8 @@ export function openStationEndsRoute({ stations }: StationRoute, name: OpenStati
 /** Route distance of the model centre. Boarding positions can lie well before or behind it. */
 export function openStationCenterM(route: StationRoute, name: OpenStation, direction: OpenStationDirection): number {
   const stop = route.stations.find(station => station.name === openStopName(name))!;
-  return stop.distanceM - direction * (stopPosition(stop, name)?.along ?? 0);
+  const boardingM = direction === -1 ? OPEN_STATIONS[name].awayBoardingM ?? 0 : 0;
+  return stop.distanceM - direction * ((stopPosition(stop, name)?.along ?? 0) + boardingM);
 }
 
 function stopPosition({ lat, lon }: StationRoute['stations'][number], name: OpenStation) {
@@ -128,9 +134,9 @@ function served(route: StationRoute, style?: string) {
   });
 }
 
-/** Where the running tracks part around island platforms and main-line tracks. */
+/** Where the running tracks part around island platforms and main-line tracks, or merge at single-track stops. */
 export function openStationTrackSpread(route: StationRoute, style?: string): TrackSpreadZone[] {
-  return served(route, style).map(({ name, centerM }) => spreadZone(name, centerM)).filter(zone => zone.spreadM > 0);
+  return served(route, style).map(({ name, centerM }) => spreadZone(name, centerM)).filter(zone => zone.spreadM !== 0);
 }
 
 /** Route distances whose masts and wires come from a station model. */

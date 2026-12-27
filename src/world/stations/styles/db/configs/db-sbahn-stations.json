@@ -703,6 +703,26 @@
         "heightM": 0.96,
         "curved": true
       }
+    },
+    "Freiberg (N)": {
+      "archetype": "surface-island",
+      "platform": {
+        "layout": "island",
+        "lengthM": 210,
+        "widthM": 7.5,
+        "heightM": 0.96,
+        "curved": true
+      }
+    },
+    "Ludwigsburg": {
+      "archetype": "surface-island",
+      "platform": {
+        "layout": "island",
+        "lengthM": 210,
+        "widthM": 8.96,
+        "heightM": 0.96,
+        "curved": true
+      }
     }
   }
 }
