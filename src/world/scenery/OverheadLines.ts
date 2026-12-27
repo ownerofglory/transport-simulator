@@ -1,6 +1,7 @@
 import * as THREE from 'three';
 import type { WorldLayerContext } from '../layers/WorldLayerContext';
 import { enbwCityRouteSpan } from '../stations/styles/vvs/enbwCityLayout';
+import { openStationOverheadSpans } from '../stations/styles/db/openStations';
 import { surfaceStationOverheadSpans } from '../stations/styles/vvs/surfaceStations';
 import { APPROACH_M, type DetailSection } from './detailSection';
 
@@ -52,7 +53,8 @@ export function buildOverheadLines(ctx: WorldLayerContext, root: THREE.Group, se
   };
   // The feed keeps this sunken stop at grade. Its model brings its own contact line.
   const cutting = enbwCityRouteSpan(ctx.route, ctx.stationStyleId);
-  const modelled = [...(cutting ? [cutting] : []), ...surfaceStationOverheadSpans(ctx.route, ctx.stationStyleId)];
+  const modelled = [...(cutting ? [cutting] : []), ...surfaceStationOverheadSpans(ctx.route, ctx.stationStyleId),
+    ...openStationOverheadSpans(ctx.route, ctx.stationStyleId)];
   const enclosed = (t: number) => ctx.stationIsUnderground(t)
     || modelled.some(span => t * length >= span.startM && t * length <= span.endM);
   const spans = overheadSpans(length, enclosed, section, ctx.guidewayKind === 's-bahn' ? 45 : SPAN_M);

@@ -13,12 +13,17 @@ export const SBAHN_TRACK_OFFSET_M = 2.35;
 const ISLAND_HALL = { startM: -160, endM: 160 } as const;
 const SIDE_HALL = { startM: -111, endM: 111 } as const;
 const UNIVERSITAET_RADIUS_M = 750;
+// The feed places both boarding positions about 9 m beside the surveyed tracks. Sampled every 20 m from -160 m.
+const FLUGHAFEN_LEFT_M = [8.21, 8.21, 8.17, 8.26, 8.53, 8.86, 9.06, 9.12, 9.19, 9.28, 9.37, 9.47, 9.51, 9.68, 9.57, 9.09, 9.09];
 
 const heading = (east: number, north: number) => Math.atan2(-east, north);
 
 // Station frames point toward Bad Cannstatt, from the midpoint of the two boarding positions
 // and the common heading of the bundled route shapes over the platform length.
 export const STAMMSTRECKE_STATIONS = {
+  'Flughafen/Messe': {
+    asset: 'flughafen-messe', center: { lat: 48.69075177, lon: 9.193425155 }, heading: heading(-0.9584, -0.2853)
+  },
   Universität: {
     // Nearest point of the fitted 750 m curve; the raw boarding positions sit 1.6 m inside it.
     asset: 'universitaet', center: { lat: 48.74511911, lon: 9.10588375 }, heading: heading(-.4274, .9041)
@@ -45,7 +50,8 @@ export function isStammstreckeStation(name: string): name is StammstreckeStation
 
 export const stammstreckeStationNames = Object.keys(STAMMSTRECKE_STATIONS).filter(isStammstreckeStation);
 
-const ORDER = ['Österfeld', ...stammstreckeStationNames];
+const ORDER = ['Filderstadt', 'Flughafen/Messe', 'Echterdingen', 'Österfeld',
+  ...stammstreckeStationNames.filter(name => name !== 'Flughafen/Messe')];
 const NORTHERN_APPROACHES = ['Bad Cannstatt', 'Nordbahnhof'];
 
 function rank(name: string | undefined): number | undefined {
@@ -99,5 +105,10 @@ export function stammstreckeHall(name: StammstreckeStation) {
  */
 export function stammstreckeLateralAt(name: StammstreckeStation, along: number): number {
   if (name === 'Universität') return -(along ** 2) / (2 * UNIVERSITAET_RADIUS_M);
+  if (name === 'Flughafen/Messe') {
+    const position = Math.min(Math.max((along + 160) / 20, 0), FLUGHAFEN_LEFT_M.length - 1);
+    const index = Math.min(Math.floor(position), FLUGHAFEN_LEFT_M.length - 2);
+    return FLUGHAFEN_LEFT_M[index] + (FLUGHAFEN_LEFT_M[index + 1] - FLUGHAFEN_LEFT_M[index]) * (position - index);
+  }
   return name === 'Stuttgart Hauptbahnhof (tief)' ? -.0004 * Math.max(0, along - 40) ** 2 : 0;
 }

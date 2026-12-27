@@ -37,8 +37,13 @@ import { conformDegerlochToRoute, loadDegerlochModel } from '../stations/styles/
 import { WALDAU_PORTAL_M, waldauDirection, type WaldauDirection } from '../stations/styles/vvs/waldauLayout';
 import { conformWaldauToRoute, loadWaldauModel } from '../stations/styles/vvs/waldauModel';
 import { STAMMSTRECKE_STYLE, isStammstreckeStation, stammstreckeDirection } from '../stations/styles/db/stammstreckeStations';
+import { OPEN_STATIONS, openStationAt, openStationCenterM, openStationDirection } from '../stations/styles/db/openStations';
+import { conformOpenStation, loadOpenStation } from '../stations/styles/db/openStationModels';
 import { conformStammstreckeStation, loadStammstreckeStation } from '../stations/styles/db/stammstreckeModels';
 import { disposeStationModel } from '../stations/StationModelGeometry';
+
+// An S-Bahn passes many large models. At line speed this leaves about a minute and a half to load the next one.
+const OPEN_STATION_LOAD_M = 3500;
 
 /** Builds platforms, canopies, signage, and stops for every guideway type. */
 export class StationLayer {
@@ -50,6 +55,7 @@ export class StationLayer {
   private activeStyle: StationStyleProvider | undefined;
   private disposed = false;
   private readonly cuttings: { hall: StationSpan; daylight: StationSpan; light: number }[] = [];
+  private readonly pendingModels: { centerM: number; install: () => void }[] = [];
   private waldauOpening?: { centerM: number; direction: WaldauDirection };
   // Per-guideway station builders; unmapped kinds fall back to rail stations.
   private readonly builders = new BuilderRegistry<GuidewayKind, () => void>()
@@ -77,6 +83,14 @@ export class StationLayer {
 
   dispose(): void {
     this.disposed = true;
+  }
+
+  /** Starts loading the models the train comes near to. */
+  updateLoading(distanceM: number): void {
+    for (let i = this.pendingModels.length - 1; i >= 0; i--) {
+      if (Math.abs(this.pendingModels[i].centerM - distanceM) > OPEN_STATION_LOAD_M) continue;
+      this.pendingModels.splice(i, 1)[0].install();
+    }
   }
 
   enclosureAt(distanceM: number): number | undefined {
@@ -239,6 +253,19 @@ export class StationLayer {
         const name = station.name;
         if (direction) this.installModel(loadStammstreckeStation(name), fallback.root,
           model => conformStammstreckeStation(model, this.ctx, name, station.distanceM, direction));
+      }
+      const openName = this.ctx.stationStyleId === STAMMSTRECKE_STYLE ? openStationAt(this.ctx.route, station.name) : undefined;
+      const openDirection = openName && openStationDirection(this.ctx.route, openName);
+      if (openName && openDirection) {
+        const { hall } = OPEN_STATIONS[openName];
+        const centerM = openStationCenterM(this.ctx.route, openName, openDirection);
+        this.pendingModels.push({
+          centerM,
+          install: () => this.installModel(loadOpenStation(openName), fallback.root, model => {
+            conformOpenStation(model, this.ctx, centerM, openDirection);
+            this.addCutting(centerM, openDirection, hall, hall);
+          })
+        });
       }
 
       const model = this.ctx.survey?.data.stations?.[station.name];
