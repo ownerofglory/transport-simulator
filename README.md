@@ -32,6 +32,8 @@ modes onto different vehicle and guideway behaviors.
 
   <img src="./docs/assets/heritage-tram-stuttgart.png" alt="Stuttgart heritage tram on line 23" title="Stuttgart heritage tram on line 23" width="280">
 
+- **Stop announcements** — the Stuttgart Stadtbahn now announces the next stop on the way there, with useful transfers, the exit side and the terminus, plus English at selected stops. They can be muted during the ride.
+
 There is also a [native desktop rewrite of this simulator (written in QtQuick/QML, QtQuick 3D and Rust)](https://github.com/ownerofglory/transport-simulator-native) (currenly only available on MacOS and only with Stuttgart data, work-in-progress).
 
 The repository currently includes eleven city modules:
