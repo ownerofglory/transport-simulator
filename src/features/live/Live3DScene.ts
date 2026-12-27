@@ -848,6 +848,7 @@ export class Live3DScene {
     const route = this.tunnelIndex.routeFor(vehicle);
     const underground = this.tunnelIndex.isInTunnel(vehicle) ||
       (!!route && this.stationModels.some(station => station.ready && station.containsCutting(px, pz, route)));
+    const daylight = underground && !!route && this.stationModels.some(station => station.admitsDaylight(px, pz, route));
     const baseY = this.vehicleGroundHeight(px, pz, vehicle) + followBaseOffset(underground);
     const position = this._followPos.set(px, baseY, pz);
     // Track-forward unit vector from bearing (model forward = (-sinβ, 0, cosβ)).
@@ -874,6 +875,7 @@ export class Live3DScene {
       position,
       tangent,
       underground,
+      daylight,
       interiorCameraProfile: follow.profile,
       passengerOffsetM: 0,
       trainHalfLengthM: follow.trainHalfLengthM,
@@ -900,7 +902,6 @@ export class Live3DScene {
       this.camera.up.lerp(pose.up, 0.32).normalize();
     }
     this.camera.lookAt(pose.target);
-    const daylight = underground && route && this.stationModels.some(station => station.admitsDaylight(px, pz, route));
     this.setUnderground(underground && !daylight, underground);
 
     // Keep orbit state consistent with the rig camera for viewport + hand-off.

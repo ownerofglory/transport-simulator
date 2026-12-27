@@ -24,6 +24,8 @@ type Layout = {
   /** Bend of the surveyed tracks, left of the station frame. */
   lateral: { startM: number; stepM: number; leftM: number[] };
   island?: boolean;
+  /** Some routes start or end here. The model carries on the tracks south of the platform stop. */
+  terminus?: boolean;
 };
 export type OpenStation = keyof typeof layouts;
 
@@ -55,6 +57,11 @@ export function openStationDirection(route: StationRoute, name: OpenStation): Op
   const position = stopPosition(route.stations[index], name);
   if (!position || Math.hypot(position.left, position.along) > 80) return undefined;
   return position.left < lateralAt(name, position.along) ? 1 : -1;
+}
+
+export function openStationEndsRoute({ stations }: StationRoute, name: OpenStation): boolean {
+  const stopName = openStopName(name);
+  return stations[0]?.name === stopName || stations[stations.length - 1]?.name === stopName;
 }
 
 /** Route distance of the model centre. Boarding positions can lie well before or behind it. */

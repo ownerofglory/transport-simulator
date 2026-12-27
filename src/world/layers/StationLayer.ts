@@ -262,7 +262,7 @@ export class StationLayer {
         this.pendingModels.push({
           centerM,
           install: () => this.installModel(loadOpenStation(openName), fallback.root, model => {
-            conformOpenStation(model, this.ctx, centerM, openDirection);
+            conformOpenStation(model, openName, this.ctx, centerM, openDirection);
             this.addCutting(centerM, openDirection, hall, hall);
           })
         });

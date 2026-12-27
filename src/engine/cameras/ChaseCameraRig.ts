@@ -20,9 +20,14 @@ export class ChaseCameraRig implements CameraRig {
       // the train leaves the curve on bends and puts the camera through the
       // tunnel wall. Sampling the route keeps it in the middle of the bore.
       const behindM = input.trainHalfLengthM + 16; // closer chase camera in tunnels.
+      const position = input.routePointAtDistance(input.routeDistanceM - behindM, input.activeLaneOffsetM);
+      if (input.daylight) {
+        // At a line's first stop the route starts under the train. Without this the camera ends up inside it.
+        const missingM = behindM - Math.hypot(position.x - input.position.x, position.z - input.position.z);
+        if (missingM > 5) position.addScaledVector(input.tangent, -missingM); // Bends shorten the distance by less.
+      }
       return {
-        position: input.routePointAtDistance(input.routeDistanceM - behindM, input.activeLaneOffsetM)
-          .add(new THREE.Vector3(0, 3.1, 0)), // under the ~5.6 m bore crown, clear of the roof and catenary.
+        position: position.add(new THREE.Vector3(0, 3.1, 0)), // under the ~5.6 m bore crown, clear of the roof and catenary.
         target: input.routePointAtDistance(input.routeDistanceM + 12, input.activeLaneOffsetM) // look slightly ahead of train.
           .add(new THREE.Vector3(0, 1.8, 0)), // target near vehicle body height.
         up
