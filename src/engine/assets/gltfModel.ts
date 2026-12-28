@@ -2,7 +2,8 @@ import type * as THREE from 'three';
 
 const downloads = new Map<string, Promise<ArrayBuffer>>();
 
-export async function loadGltfModel(path: string): Promise<THREE.Group> {
+/** `keepBytes: false` frees the file after parsing, for large models that are shown once. */
+export async function loadGltfModel(path: string, { keepBytes = true } = {}): Promise<THREE.Group> {
   let download = downloads.get(path);
   if (!download) {
     download = (async () => {
@@ -18,6 +19,7 @@ export async function loadGltfModel(path: string): Promise<THREE.Group> {
     downloads.set(path, download);
   }
   const [{ GLTFLoader }, bytes] = await Promise.all([import('three/addons/loaders/GLTFLoader.js'), download]);
+  if (!keepBytes) downloads.delete(path);
   const { scene } = await new GLTFLoader().parseAsync(bytes, '');
   return scene;
 }

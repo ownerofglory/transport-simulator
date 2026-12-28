@@ -1939,5 +1939,84 @@
       "tracks": [0, 1],
       "originM": 0
     }
+  },
+  "Bietigheim-Bissingen": {
+    "asset": "bietigheim-bissingen",
+    "center": {
+      "lat": 48.94800814,
+      "lon": 9.13716002
+    },
+    "headingRad": 2.089305,
+    "lines": ["S5"],
+    "south": [],
+    "north": ["Tamm"],
+    "hall": {
+      "startM": -129,
+      "endM": 143
+    },
+    "trackOffsetM": 5.92,
+    "lateral": {
+      "startM": -130,
+      "stepM": 10,
+      "leftM": [-8.33, -6.66, -5.12, -3.76, -2.57, -1.6, -1.03, -0.65, -0.42, -0.31, -0.21, -0.12, -0.03, 0.0, -0.02, -0.04, -0.07, -0.12, -0.16, -0.23, -0.3, -0.37, -0.44, -0.53, -0.65, -0.77, -0.84, -0.82, -0.81]
+    },
+    "frame": {
+      "tracks": [5, 6],
+      "originM": 0
+    },
+    "island": true,
+    "terminus": true
+  },
+  "Tamm": {
+    "asset": "tamm",
+    "center": {
+      "lat": 48.92187964,
+      "lon": 9.12528069
+    },
+    "headingRad": -2.190862,
+    "lines": ["S5"],
+    "south": ["Bietigheim-Bissingen"],
+    "north": ["Asperg"],
+    "hall": {
+      "startM": -121,
+      "endM": 134
+    },
+    "trackOffsetM": 6.58,
+    "lateral": {
+      "startM": -130,
+      "stepM": 10,
+      "leftM": [13.91, 11.8, 9.93, 8.25, 6.65, 5.28, 4.01, 2.9, 2.11, 1.37, 0.82, 0.41, 0.06, 0.0, 0.03, 0.19, 0.55, 0.96, 1.63, 2.44, 3.36, 4.64, 6.0, 7.52, 9.24, 11.02, 13.01, 15.06]
+    },
+    "frame": {
+      "tracks": [1, 2],
+      "originM": 0
+    },
+    "island": true
+  },
+  "Asperg": {
+    "asset": "asperg",
+    "center": {
+      "lat": 48.90727576,
+      "lon": 9.14793935
+    },
+    "headingRad": -2.534352,
+    "lines": ["S5"],
+    "south": ["Tamm"],
+    "north": ["Ludwigsburg"],
+    "hall": {
+      "startM": -161,
+      "endM": 123
+    },
+    "trackOffsetM": 6.82,
+    "lateral": {
+      "startM": -170,
+      "stepM": 10,
+      "leftM": [5.92, 4.87, 3.86, 3.01, 2.31, 1.79, 1.3, 0.92, 0.63, 0.38, 0.27, 0.23, 0.19, 0.15, 0.1, 0.05, 0.01, 0.0, 0.0, 0.0, -0.03, -0.05, -0.0, 0.06, 0.14, 0.21, 0.29, 0.41, 0.61, 0.86, 1.24]
+    },
+    "frame": {
+      "tracks": [1, 2],
+      "originM": 0
+    },
+    "island": true
   }
 }

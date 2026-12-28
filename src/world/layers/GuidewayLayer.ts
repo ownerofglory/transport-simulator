@@ -41,6 +41,8 @@ export class GuidewayLayer {
   }
 
   replaceTunnelSpan(centerM: number, span: StationSpan): void {
+    const current = this.replacementSpans.get(centerM);
+    if (current?.startM === span.startM && current.endM === span.endM) return;
     this.replacementSpans.set(centerM, span);
     this.tunnelRoot.traverse(object => {
       if (object instanceof THREE.Mesh) object.geometry.dispose();

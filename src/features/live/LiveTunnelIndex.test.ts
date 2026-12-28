@@ -35,6 +35,24 @@ describe('LiveTunnelIndex', () => {
     expect(index.routeFor(vehicle)?.id).toBe('u1-tunnel');
   });
 
+  it('matches the rack railway, which the feed reports as a bus, but no bus with the same number', async () => {
+    const { routes } = JSON.parse(readFileSync('public/data/routes-zacke.json', 'utf8')) as GtfsRouteFeed;
+    const fetch = vi.fn().mockResolvedValue({ ok: true, json: async () => ({ routes }) });
+    vi.stubGlobal('fetch', fetch);
+    const index = new LiveTunnelIndex();
+    const { lat, lon } = routes[0].stations.find(stop => stop.name === 'Haigst')!;
+    const bus = tracked('bus', lat!, lon!);
+    Object.assign(bus.data, { mode: 'bus', line: '10', routeId: 'de:vvs:replacement' });
+    index.isInTunnel(bus);
+    expect(fetch).not.toHaveBeenCalled();
+    const zacke = tracked('zacke', lat!, lon!);
+    Object.assign(zacke.data, { mode: 'bus', line: '10', routeId: 'de:vvs:21010_:', direction: 'Degerloch' });
+    index.isInTunnel(zacke);
+    await vi.waitFor(() => expect(index.version).toBe(1));
+    expect(index.routeFor(zacke)?.stations.at(-1)?.name).toBe('Degerloch');
+    expect(index.routeFor(bus)).toBeNull();
+  });
+
   it('picks the destination direction when terminal shapes share the same endpoint', async () => {
     const endpoint = { lat: 48.7994, lon: 9.17134 };
     const away = [48.7994, 9.174];

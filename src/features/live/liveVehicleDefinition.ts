@@ -10,11 +10,13 @@ import {
 } from '../../vehicles/VehicleDefinition';
 import type { LiveMode, LiveVehicle } from './liveTypes';
 
+export const STUTTGART_ZACKE_ROUTE_ID = 'de:vvs:21010_:';
+
 // The feed's fallback route type is 'bus' for these railways. Match the GTFS
 // routes themselves so a replacement bus with the same line still uses a bus.
 function stuttgartMountainRailway(vehicle: LiveVehicle, city: CityDefinition | undefined): VehicleKind | undefined {
   if (city?.id !== 'stuttgart') return;
-  if (vehicle.routeId === 'de:vvs:21010_:') return 'zacke';
+  if (vehicle.routeId === STUTTGART_ZACKE_ROUTE_ID) return 'zacke';
   if (vehicle.routeId === 'de:vvs:21020_:') return 'seilbahn';
 }
 
