@@ -19,6 +19,8 @@ import { LiveWaldau } from './LiveWaldau';
 import { liveCityTunnelStations } from './LiveCityTunnelStations';
 import { liveCuttingStations } from './LiveCuttingStations';
 import { liveSurfaceStations } from './LiveSurfaceStations';
+import { liveZackeStations } from './LiveZackeStations';
+import { zackeBuildingZones } from '../../world/stations/styles/vvs/zackeStations';
 import { liveStammstreckeStations } from './LiveStammstreckeStations';
 import { liveOpenSBahnStations } from './LiveOpenSBahnStations';
 import { LiveKillesberg } from './LiveKillesberg';
@@ -236,7 +238,8 @@ export class Live3DScene {
     this.streamer = new OsmSceneStreamer(
       this.scene,
       (lat, lon) => this.projection.project(lat, lon),
-      (lat, lon) => this.terrain.surfaceHeight(lat, lon)
+      (lat, lon) => this.terrain.surfaceHeight(lat, lon),
+      opts.city?.id === 'stuttgart' ? zackeBuildingZones : []
     );
 
     // One instanced block mesh per mode (≤5 draw calls for the whole fleet).
@@ -275,6 +278,7 @@ export class Live3DScene {
         new LiveWaldau(this.projection, groundHeight),
         ...liveCuttingStations(this.projection, groundHeight),
         ...liveSurfaceStations(this.projection, groundHeight),
+        ...liveZackeStations(this.projection, groundHeight),
         ...liveCityTunnelStations(this.projection, groundHeight),
         ...liveStammstreckeStations(this.projection, groundHeight),
         ...liveOpenSBahnStations(this.projection, groundHeight));

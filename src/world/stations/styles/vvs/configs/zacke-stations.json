@@ -1,0 +1,150 @@
+{
+  "Marienplatz": {
+    "asset": "marienplatz",
+    "center": {
+      "lat": 48.76429515,
+      "lon": 9.16863904
+    },
+    "headingRad": -2.499174,
+    "hall": {
+      "startM": -21,
+      "endM": 40
+    },
+    "ends": "south",
+    "lateral": {
+      "startM": -30,
+      "stepM": 10,
+      "leftM": [0.33, 0.23, 0.15, 0.12, 0.15, 0.21, -0.1, -1.04]
+    },
+    "replaces": [
+      { "lat": 48.7643267, "lon": 9.1684415, "radiusM": 6.5 },
+      { "lat": 48.7642548, "lon": 9.1685231, "radiusM": 6.5 }
+    ]
+  },
+  "Liststraße": {
+    "asset": "liststrasse",
+    "center": {
+      "lat": 48.76228103,
+      "lon": 9.16852346
+    },
+    "headingRad": 2.215136,
+    "hall": {
+      "startM": -32,
+      "endM": 45
+    },
+    "lateral": {
+      "startM": -40,
+      "stepM": 10,
+      "leftM": [-1.5, -0.78, -0.29, -0.18, -0.17, -0.18, -0.45, -1.05, -1.68, -2.31]
+    }
+  },
+  "Pfaffenweg": {
+    "asset": "pfaffenweg",
+    "center": {
+      "lat": 48.75966477,
+      "lon": 9.16816105
+    },
+    "headingRad": -2.449862,
+    "hall": {
+      "startM": -32,
+      "endM": 45
+    },
+    "lateral": {
+      "startM": -40,
+      "stepM": 10,
+      "leftM": [-5.97, -3.46, -1.79, -0.93, -0.89, -1.44, -2.4, -3.41, -4.42, -5.42]
+    }
+  },
+  "Wielandshöhe": {
+    "asset": "wielandshoehe",
+    "center": {
+      "lat": 48.7573326,
+      "lon": 9.17028852
+    },
+    "headingRad": -2.615802,
+    "hall": {
+      "startM": -77,
+      "endM": 79
+    },
+    "lateral": {
+      "startM": -80,
+      "stepM": 10,
+      "leftM": [7.8, 6.85, 5.55, 4.22, 2.88, 1.56, 0.42, -0.25, -0.33, -0.33, -0.28, -0.14, 0.78, 2.45, 4.82, 7.4, 10.08]
+    },
+    "replaces": [
+      { "lat": 48.7572127, "lon": 9.1702711, "radiusM": 4 }
+    ]
+  },
+  "Haigst": {
+    "asset": "haigst",
+    "center": {
+      "lat": 48.75508608,
+      "lon": 9.17224608
+    },
+    "headingRad": 2.891804,
+    "hall": {
+      "startM": -30,
+      "endM": 42
+    },
+    "lateral": {
+      "startM": -30,
+      "stepM": 10,
+      "leftM": [-1.15, 0.74, 1.74, 1.97, 1.37, -0.1, -2.38, -4.96, -7.58]
+    }
+  },
+  "Nägelestraße": {
+    "asset": "naegelestrasse",
+    "center": {
+      "lat": 48.75149161,
+      "lon": 9.17357326
+    },
+    "headingRad": -2.784398,
+    "hall": {
+      "startM": -35,
+      "endM": 44
+    },
+    "lateral": {
+      "startM": -40,
+      "stepM": 10,
+      "leftM": [-2.86, -2.03, -1.09, -0.22, 0.16, -0.18, -1.39, -3.55, -6.9, -11.47]
+    }
+  },
+  "Zahnradbahnhof": {
+    "asset": "zahnradbahnhof",
+    "center": {
+      "lat": 48.75006405,
+      "lon": 9.17208608
+    },
+    "headingRad": 1.697251,
+    "hall": {
+      "startM": -28,
+      "endM": 37
+    },
+    "lateral": {
+      "startM": -30,
+      "stepM": 10,
+      "leftM": [-2.91, -0.92, 0.3, 1.06, 1.19, 1.38, 2.01, 3.45]
+    }
+  },
+  "Degerloch": {
+    "asset": "degerloch",
+    "center": {
+      "lat": 48.74894451,
+      "lon": 9.16904983
+    },
+    "headingRad": 2.184937,
+    "hall": {
+      "startM": -38,
+      "endM": 34
+    },
+    "ends": "north",
+    "lateral": {
+      "startM": -40,
+      "stepM": 10,
+      "leftM": [0.4, 0.55, 0.93, 1.19, 1.27, 1.28, 1.28, 1.28, 1.28]
+    },
+    "replaces": [
+      { "lat": 48.7489034, "lon": 9.1691222, "radiusM": 10.5 }
+    ]
+  }
+}

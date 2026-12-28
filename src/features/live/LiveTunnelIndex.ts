@@ -2,6 +2,7 @@ import type { DemoRoute, GtfsRouteFeed } from '../../route';
 import { isStuttgartOldtimerRouteId } from '../../domain/heritage';
 import { haversineM } from './interpolation';
 import type { TrackedVehicle } from './LiveVehicleStore';
+import { STUTTGART_ZACKE_ROUTE_ID } from './liveVehicleDefinition';
 import { HAUPTBAHNHOF_CENTER, hauptbahnhofTrack } from '../../world/stations/styles/vvs/hauptbahnhofLayout';
 
 export type TunnelRoute = Pick<DemoRoute, 'id' | 'line' | 'routeId' | 'shapeId' | 'geoPoints' | 'tunnelMask' | 'stations' | 'transportMode'>;
@@ -59,8 +60,10 @@ export class LiveTunnelIndex {
   }
 
   isInTunnel(vehicle: TrackedVehicle): boolean {
-    const file = isStuttgartOldtimerRouteId(vehicle.data.routeId)
-      ? '/data/routes-oldtimer.json'
+    const { routeId } = vehicle.data;
+    // The feed reports both as buses.
+    const file = isStuttgartOldtimerRouteId(routeId) ? '/data/routes-oldtimer.json'
+      : routeId === STUTTGART_ZACKE_ROUTE_ID ? '/data/routes-zacke.json'
       : RAIL_FILES[vehicle.data.mode as keyof typeof RAIL_FILES];
     if (!file) return false;
     void this.ensure(file);

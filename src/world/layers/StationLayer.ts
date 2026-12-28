@@ -13,6 +13,8 @@ import {
   SURFACE_STATIONS, hasModelledOverhead, orientSpan, surfaceStationAt, surfaceStationCenterM, surfaceStationDirection
 } from '../stations/styles/vvs/surfaceStations';
 import { conformSurfaceStation } from '../stations/styles/vvs/surfaceStationModels';
+import { zackeStationAt, zackeStationDirection } from '../stations/styles/vvs/zackeStations';
+import { conformZackeStation, loadZackeStation } from '../stations/styles/vvs/zackeStationModels';
 import * as THREE from 'three';
 import { makeLabelTexture } from '../../labels';
 import type { GuidewayKind } from '../../domain/transport';
@@ -430,6 +432,12 @@ export class StationLayer {
       group.add(sign);
       this.ctx.stationMarkers.push(sign);
       this.root.add(group);
+      const zackeName = this.ctx.guidewayKind === 'zacke' ? zackeStationAt(this.ctx.route, station.name) : undefined;
+      const direction = zackeName && zackeStationDirection(this.ctx.route, zackeName);
+      if (zackeName && direction) {
+        this.installModel(loadZackeStation(zackeName), group,
+          model => conformZackeStation(model, this.ctx, station.distanceM, direction));
+      }
     }
   }
 

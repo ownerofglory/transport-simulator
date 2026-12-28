@@ -8,6 +8,7 @@ import type { GeoPoint, LandmarkZone } from '../../landmarks';
 import { TerrainSampler } from '../../terrain';
 import { OsmSceneStreamer } from '../../osm-scene';
 import { terminusAxes } from '../../world/stations/styles/vvs/surfaceStations';
+import { zackeBuildingZones } from '../../world/stations/styles/vvs/zackeStations';
 import { LandmarkLayer } from '../../world/layers/LandmarkLayer';
 import type { WorldLayerContext } from '../../world/layers/WorldLayerContext';
 import type { EngineSystem } from '../core/EngineSystem';
@@ -83,7 +84,8 @@ export class EnvironmentSystem implements EngineSystem {
         this.ctx.scene,
         (lat, lon) => this.ctx.projectGeo(lat, lon),
         (lat, lon) => this.scenerySurfaceHeight(lat, lon),
-        this.landmarkExclusions,
+        this.ctx.city?.id === 'stuttgart' && this.ctx.guidewayKind === 'zacke'
+          ? [...this.landmarkExclusions, ...zackeBuildingZones] : this.landmarkExclusions,
         corridor,
         stuttgartScenery,
         this.ctx.city?.id === 'stuttgart' && this.ctx.route.transportMode === 'stadtbahn'
