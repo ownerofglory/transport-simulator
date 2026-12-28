@@ -44,8 +44,22 @@ import { conformOpenStation, loadOpenStation } from '../stations/styles/db/openS
 import { conformStammstreckeStation, loadStammstreckeStation } from '../stations/styles/db/stammstreckeModels';
 import { disposeStationModel } from '../stations/StationModelGeometry';
 
-// An S-Bahn passes many large models. At line speed this leaves about a minute and a half to load the next one.
-const OPEN_STATION_LOAD_M = 3500;
+// Station models are large, so only those near the train are kept. At line speed this leaves a minute and a half to
+// load the next one. Slow lines still load what the camera can see ahead.
+const STATION_LOAD_LEAD_S = 90;
+const MIN_STATION_LOAD_M = 1500;
+// Unloading further out than loading keeps a stop at the limit from loading again and again.
+const STATION_UNLOAD_MARGIN_M = 500;
+
+interface StationModelSlot {
+  readonly centerM: number;
+  readonly load: () => Promise<THREE.Group>;
+  readonly fallback: THREE.Object3D | undefined;
+  readonly align: (model: THREE.Group) => void;
+  wanted: boolean;
+  loading: boolean;
+  model?: THREE.Group;
+}
 
 /** Builds platforms, canopies, signage, and stops for every guideway type. */
 export class StationLayer {
@@ -56,8 +70,8 @@ export class StationLayer {
   private readonly styleRegistry = createStationStyleRegistry();
   private activeStyle: StationStyleProvider | undefined;
   private disposed = false;
-  private readonly cuttings: { hall: StationSpan; daylight: StationSpan; light: number }[] = [];
-  private readonly pendingModels: { centerM: number; install: () => void }[] = [];
+  private readonly cuttings: { centerM: number; hall: StationSpan; daylight: StationSpan; light: number }[] = [];
+  private readonly modelSlots: StationModelSlot[] = [];
   private waldauOpening?: { centerM: number; direction: WaldauDirection };
   // Per-guideway station builders; unmapped kinds fall back to rail stations.
   private readonly builders = new BuilderRegistry<GuidewayKind, () => void>()
@@ -87,11 +101,18 @@ export class StationLayer {
     this.disposed = true;
   }
 
-  /** Starts loading the models the train comes near to. */
+  /** Loads the models the train comes near to and drops those it has left behind. */
   updateLoading(distanceM: number): void {
-    for (let i = this.pendingModels.length - 1; i >= 0; i--) {
-      if (Math.abs(this.pendingModels[i].centerM - distanceM) > OPEN_STATION_LOAD_M) continue;
-      this.pendingModels.splice(i, 1)[0].install();
+    const loadM = Math.max(MIN_STATION_LOAD_M, this.ctx.route.speedLimitMps * STATION_LOAD_LEAD_S);
+    for (const slot of this.modelSlots) {
+      const awayM = Math.abs(slot.centerM - distanceM);
+      if (!slot.wanted && awayM <= loadM) {
+        slot.wanted = true;
+        this.loadModel(slot);
+      } else if (slot.wanted && awayM > loadM + STATION_UNLOAD_MARGIN_M) {
+        slot.wanted = false;
+        this.unloadModel(slot);
+      }
     }
   }
 
@@ -119,7 +140,10 @@ export class StationLayer {
     const relativeHall = orientSpan(hall, direction);
     const relativeDaylight = orientSpan(daylight, direction);
     this.replaceTunnelSpan?.(centerM, relativeHall);
+    // A model that loads again finds its cutting still in place.
+    if (this.cuttings.some(cutting => cutting.centerM === centerM)) return;
     this.cuttings.push({
+      centerM,
       hall: { startM: centerM + relativeHall.startM, endM: centerM + relativeHall.endM },
       daylight: { startM: centerM + relativeDaylight.startM, endM: centerM + relativeDaylight.endM },
       light
@@ -154,13 +178,13 @@ export class StationLayer {
       if (this.ctx.stationStyleId === HAUPTBAHNHOF_STYLE && station.name === 'Weinsteige') {
         const direction = weinsteigeDirection(this.ctx.route);
         if (direction) {
-          this.installModel(loadCuttingModel('weinsteige-stadtbahn', 'Weinsteige · Stadtbahn'), fallback.root, model => {
+          this.installModel(station.distanceM, () => loadCuttingModel('weinsteige-stadtbahn', 'Weinsteige · Stadtbahn'), fallback.root, model => {
             conformWeinsteige(model, this.ctx, station.distanceM, direction);
             this.addCutting(station.distanceM, direction, WEINSTEIGE_HALL, WEINSTEIGE_DAYLIGHT);
           });
           const center = station.distanceM + direction * FENSTER_OFFSET_M;
           if (center > 0 && center < this.ctx.route.routeLengthM) {
-            this.installModel(loadCuttingModel('weinsteige-fenster', 'Weinsteige · Wernhaldenklinge'), undefined, model => {
+            this.installModel(center, () => loadCuttingModel('weinsteige-fenster', 'Weinsteige · Wernhaldenklinge'), undefined, model => {
               conformWeinsteige(model, this.ctx, center, direction);
               this.addCutting(center, direction, FENSTER_HALL, FENSTER_DAYLIGHT);
             });
@@ -169,7 +193,7 @@ export class StationLayer {
       } else if (this.ctx.stationStyleId === HAUPTBAHNHOF_STYLE && station.name === 'Staatsgalerie') {
         const service = staatsgalerieService(this.ctx.route);
         if (service) {
-          this.installModel(loadCuttingModel('staatsgalerie-stadtbahn', 'Staatsgalerie · Stadtbahn'), fallback.root, model => {
+          this.installModel(station.distanceM, () => loadCuttingModel('staatsgalerie-stadtbahn', 'Staatsgalerie · Stadtbahn'), fallback.root, model => {
             conformStaatsgalerie(model, this.ctx, station.distanceM, service);
             this.addCutting(station.distanceM, service.direction, STAATSGALERIE_HALL, STAATSGALERIE_DAYLIGHT,
               service.track === 3 ? 0.32 : 0);
@@ -178,7 +202,7 @@ export class StationLayer {
       } else if (this.ctx.stationStyleId === HAUPTBAHNHOF_STYLE && station.name === 'EnBW City') {
         const direction = enbwCityDirection(this.ctx.route);
         if (direction) {
-          this.installModel(loadCuttingModel('enbw-city-stadtbahn', 'EnBW City · Stadtbahn'), fallback.root, model => {
+          this.installModel(station.distanceM, () => loadCuttingModel('enbw-city-stadtbahn', 'EnBW City · Stadtbahn'), fallback.root, model => {
             conformEnbwCity(model, this.ctx, station.distanceM, direction);
             // Daylight falls through the central slot, with the shells still covering both tracks.
             this.addCutting(station.distanceM, direction, ENBW_CITY_HALL, ENBW_CITY_DAYLIGHT, 0.25);
@@ -187,7 +211,7 @@ export class StationLayer {
       } else if (this.ctx.stationStyleId === HAUPTBAHNHOF_STYLE && station.name === 'Pragsattel') {
         const direction = pragsattelDirection(this.ctx.route);
         if (direction) {
-          this.installModel(loadCuttingModel('pragsattel-stadtbahn', 'Pragsattel · Stadtbahn'), fallback.root, model => {
+          this.installModel(station.distanceM, () => loadCuttingModel('pragsattel-stadtbahn', 'Pragsattel · Stadtbahn'), fallback.root, model => {
             conformPragsattel(model, this.ctx, station.distanceM, direction);
             this.addCutting(station.distanceM, direction, PRAGSATTEL_HALL, PRAGSATTEL_DAYLIGHT);
           });
@@ -198,12 +222,12 @@ export class StationLayer {
         if (direction) {
           const { asset, cutting, daylightShade, hall, ramp, tunnelEndM } = SURFACE_STATIONS[name];
           const centerM = surfaceStationCenterM(name, station.distanceM);
-          this.installModel(loadCuttingModel(`${asset}-stadtbahn`, `${name} · Stadtbahn`), fallback.root, model => {
+          this.installModel(centerM, () => loadCuttingModel(`${asset}-stadtbahn`, `${name} · Stadtbahn`), fallback.root, model => {
             conformSurfaceStation(model, this.ctx, name, centerM, direction, hasModelledOverhead(this.ctx.route, name));
             if (cutting) this.addCutting(centerM, direction, hall, cutting, daylightShade);
             if (tunnelEndM !== undefined) this.replaceTunnelSpan?.(centerM, orientSpan(hall, direction));
           });
-          if (ramp) this.installModel(loadCuttingModel(`${ramp.asset}-stadtbahn`, `${name} · Tunnelrampe`), undefined, model => {
+          if (ramp) this.installModel(centerM, () => loadCuttingModel(`${ramp.asset}-stadtbahn`, `${name} · Tunnelrampe`), undefined, model => {
             conformSurfaceStation(model, this.ctx, name, centerM, direction, true);
             this.replaceTunnelSpan?.(centerM, orientSpan(ramp.hall, direction));
           });
@@ -213,39 +237,39 @@ export class StationLayer {
         if (isCityTunnelStation(station.name)) {
           const name = station.name;
           const service = cityTunnelService(this.ctx.route, name);
-          if (service) this.installModel(loadCityTunnelStation(name), fallback.root, model => {
+          if (service) this.installModel(station.distanceM, () => loadCityTunnelStation(name), fallback.root, model => {
             conformCityTunnelStation(model, this.ctx, name, station.distanceM, service);
             this.replaceTunnelSpan?.(station.distanceM, cityTunnelHallSpan(name, service.direction));
           });
         } else if (isHauptbahnhofStadtbahn(station.name)) {
           const track = hauptbahnhofTrack(this.ctx.route);
-          if (track) this.installModel(loadHauptbahnhofModel(), fallback.root,
+          if (track) this.installModel(station.distanceM, () => loadHauptbahnhofModel(), fallback.root,
             model => conformHauptbahnhofToRoute(model, this.ctx, placement, track));
         } else if (station.name === 'Charlottenplatz') {
           const track = charlottenplatzTrack(this.ctx.route);
-          if (track) this.installModel(loadCharlottenplatzModel(charlottenplatzLevel(track)), fallback.root,
+          if (track) this.installModel(station.distanceM, () => loadCharlottenplatzModel(charlottenplatzLevel(track)), fallback.root,
             model => conformCharlottenplatzToRoute(model, this.ctx, placement, track));
         } else if (isRotebuehlplatzStadtbahn(station.name)) {
           const track = rotebuehlplatzTrack(this.ctx.route);
-          if (track) this.installModel(loadRotebuehlplatzModel(), fallback.root,
+          if (track) this.installModel(station.distanceM, () => loadRotebuehlplatzModel(), fallback.root,
             model => conformRotebuehlplatzToRoute(model, this.ctx, placement, track));
         } else if (station.name === 'Killesberg') {
           const direction = killesbergDirection(this.ctx.route);
-          if (direction) this.installModel(loadKillesbergModel(), fallback.root,
+          if (direction) this.installModel(station.distanceM, () => loadKillesbergModel(), fallback.root,
             model => conformKillesbergToRoute(model, this.ctx, placement, direction));
         } else if (station.name === 'Degerloch') {
           const track = degerlochTrack(this.ctx.route);
-          if (track) this.installModel(loadDegerlochModel(), fallback.root,
+          if (track) this.installModel(station.distanceM, () => loadDegerlochModel(), fallback.root,
             model => conformDegerlochToRoute(model, this.ctx, placement, track));
         } else if (station.name === 'Waldau') {
           const direction = waldauDirection(this.ctx.route);
-          if (direction) this.installModel(loadWaldauModel(), fallback.root, model => {
+          if (direction) this.installModel(station.distanceM, () => loadWaldauModel(), fallback.root, model => {
             conformWaldauToRoute(model, this.ctx, placement, direction);
             this.waldauOpening = { centerM: station.distanceM, direction };
           });
         } else if (station.name === 'Schlossplatz') {
           const track = schlossplatzTrack(this.ctx.route);
-          if (track) this.installModel(loadSchlossplatzModel(), fallback.root,
+          if (track) this.installModel(station.distanceM, () => loadSchlossplatzModel(), fallback.root,
             model => conformSchlossplatzToRoute(model, this.ctx, placement, track));
         }
       }
@@ -253,7 +277,7 @@ export class StationLayer {
       if (placement.underground && this.ctx.stationStyleId === STAMMSTRECKE_STYLE && isStammstreckeStation(station.name)) {
         const direction = stammstreckeDirection(this.ctx.route, station.name);
         const name = station.name;
-        if (direction) this.installModel(loadStammstreckeStation(name), fallback.root,
+        if (direction) this.installModel(station.distanceM, () => loadStammstreckeStation(name), fallback.root,
           model => conformStammstreckeStation(model, this.ctx, name, station.distanceM, direction));
       }
       const openName = this.ctx.stationStyleId === STAMMSTRECKE_STYLE ? openStationAt(this.ctx.route, station.name) : undefined;
@@ -261,12 +285,9 @@ export class StationLayer {
       if (openName && openDirection) {
         const { hall } = OPEN_STATIONS[openName];
         const centerM = openStationCenterM(this.ctx.route, openName, openDirection);
-        this.pendingModels.push({
-          centerM,
-          install: () => this.installModel(loadOpenStation(openName), fallback.root, model => {
-            conformOpenStation(model, openName, this.ctx, centerM, openDirection);
-            this.addCutting(centerM, openDirection, hall, hall);
-          })
+        this.installModel(centerM, () => loadOpenStation(openName), fallback.root, model => {
+          conformOpenStation(model, openName, this.ctx, centerM, openDirection);
+          this.addCutting(centerM, openDirection, hall, hall);
         });
       }
 
@@ -298,22 +319,39 @@ export class StationLayer {
   }
 
   private installModel(
-    loading: Promise<THREE.Group>, fallback: THREE.Object3D | undefined, align: (model: THREE.Group) => void
+    centerM: number, load: () => Promise<THREE.Group>, fallback: THREE.Object3D | undefined,
+    align: (model: THREE.Group) => void
   ): void {
-    void loading.then(model => {
-      if (this.disposed) {
+    this.modelSlots.push({ centerM, load, fallback, align, wanted: false, loading: false });
+  }
+
+  private loadModel(slot: StationModelSlot): void {
+    // A request still running from the last approach fills the slot.
+    if (slot.loading || slot.model) return;
+    slot.loading = true;
+    void slot.load().then(model => {
+      if (this.disposed || !slot.wanted) {
         disposeStationModel(model);
         return;
       }
       try {
-        align(model);
-        if (fallback) fallback.visible = false;
+        slot.align(model);
+        if (slot.fallback) slot.fallback.visible = false;
         this.root.add(model);
+        slot.model = model;
       } catch (error) {
         disposeStationModel(model);
         throw error;
       }
-    }).catch(error => console.warn('Station model unavailable. Using the station fallback.', error));
+    }).catch(error => console.warn('Station model unavailable. Using the station fallback.', error))
+      .finally(() => { slot.loading = false; });
+  }
+
+  private unloadModel(slot: StationModelSlot): void {
+    if (!slot.model) return;
+    disposeStationModel(slot.model);
+    slot.model = undefined;
+    if (slot.fallback) slot.fallback.visible = true;
   }
 
   private buildSbahnStations(): void {
@@ -435,7 +473,7 @@ export class StationLayer {
       const zackeName = this.ctx.guidewayKind === 'zacke' ? zackeStationAt(this.ctx.route, station.name) : undefined;
       const direction = zackeName && zackeStationDirection(this.ctx.route, zackeName);
       if (zackeName && direction) {
-        this.installModel(loadZackeStation(zackeName), group,
+        this.installModel(station.distanceM, () => loadZackeStation(zackeName), group,
           model => conformZackeStation(model, this.ctx, station.distanceM, direction));
       }
     }

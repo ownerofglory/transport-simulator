@@ -4,7 +4,7 @@ import type { WorldLayerContext } from '../layers/WorldLayerContext';
 import { disposeStation } from './StationFactory';
 
 export async function loadStationModel(url: string, name: string): Promise<THREE.Group> {
-  const model = await loadGltfModel(url);
+  const model = await loadGltfModel(url, { keepBytes: false });
   model.name = name;
   model.traverse(object => {
     if (!(object instanceof THREE.Mesh)) return;
