@@ -38,6 +38,8 @@ const DEFAULT_BUILDING_HEIGHT_M = 11;
 
 export class OsmSceneStreamer {
   readonly group = new THREE.Group();
+  /** Called with the finished meshes of each tile. */
+  onTileReady?: (tile: THREE.Group) => void;
   private readonly tiles = new Map<string, TileEntry>();
   private tileTemplate: Promise<string> | null = null;
   private centerKey = '';
@@ -134,6 +136,7 @@ export class OsmSceneStreamer {
       if (this.disposed || this.tiles.get(key) !== entry || entry.abort.signal.aborted) return;
       const mesh = new THREE.Mesh(unpack(kit[model.key]), new THREE.MeshStandardMaterial({ vertexColors: true, roughness: 0.84, side: THREE.DoubleSide }));
       mesh.name = 'Stuttgart · ' + model.key;
+      mesh.userData.placedModel = true;
       mesh.position.copy(this.projectGeo(model.lat, model.lon));
       mesh.position.y = height;
       mesh.rotation.y = model.yaw ?? 0;
@@ -144,6 +147,7 @@ export class OsmSceneStreamer {
           emissive: 0x006dff, emissiveIntensity: (1 - this.daylight) * 1.8 });
         const glow = new THREE.Mesh(unpack(kit[model.glowKey]), material);
         glow.name = model.key + ' illuminated glazing';
+        glow.userData.placedModel = true;
         glow.position.copy(mesh.position);
         glow.rotation.copy(mesh.rotation);
         entry.group.add(glow);
@@ -172,6 +176,7 @@ export class OsmSceneStreamer {
         this.addPois(tile, x, y, entry.group),
         this.addFences(tile, x, y, entry.group)
       ]);
+      if (!this.disposed && this.tiles.get(key) === entry) this.onTileReady?.(entry.group);
     } catch (error) {
       if (!entry.abort.signal.aborted) console.warn(`Could not load real-world scenery tile ${key}.`, error);
     }

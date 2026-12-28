@@ -16,6 +16,7 @@ export async function loadStationModel(url: string, name: string): Promise<THREE
       if (material instanceof THREE.MeshStandardMaterial && material.emissive.getHex() === 0) {
         material.emissive.copy(material.color).multiplyScalar(0.34);
         material.emissiveMap = material.map;
+        material.userData.fillLight = true;
       }
     }
   });

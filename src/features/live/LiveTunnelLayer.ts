@@ -80,6 +80,8 @@ export type LiveTunnelView = {
 
 export class LiveTunnelLayer {
   readonly group = new THREE.Group();
+  /** Called with each finished bore. */
+  onBoreReady?: (bore: THREE.Object3D) => void;
   private readonly built = new Set<string>();
   // Stretches already lined, so a shared corridor is drawn once.
   private readonly occupancy = new TrackOccupancy(DEDUP);
@@ -237,18 +239,18 @@ export class LiveTunnelLayer {
   private buildBore(curvePoints: THREE.Vector3[], detail: 'full' | 'shell'): void {
     this.materials ??= createTunnelMaterials();
     const curve = new THREE.CatmullRomCurve3(curvePoints, false, 'centripetal');
-    this.group.add(
-      buildTunnelBore({
-        curve,
-        lengthM: curve.getLength(),
-        // Live tunnels are rail alignments; the shared section table keys off
-        // guideway kind and stadtbahn is the right default for these bores.
-        guidewayKind: 'stadtbahn',
-        materials: this.materials,
-        detail,
-        ringSpacingM: detail === 'shell' ? SHELL_RING_SPACING_M : undefined
-      })
-    );
+    const bore = buildTunnelBore({
+      curve,
+      lengthM: curve.getLength(),
+      // Live tunnels are rail alignments; the shared section table keys off
+      // guideway kind and stadtbahn is the right default for these bores.
+      guidewayKind: 'stadtbahn',
+      materials: this.materials,
+      detail,
+      ringSpacingM: detail === 'shell' ? SHELL_RING_SPACING_M : undefined
+    });
+    this.group.add(bore);
+    this.onBoreReady?.(bore);
   }
 }
 
