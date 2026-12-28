@@ -12,6 +12,7 @@ import { daylightAt } from './liveDaylight';
 import { LiveTunnelIndex } from './LiveTunnelIndex';
 import { LiveTunnelLayer } from './LiveTunnelLayer';
 import { LiveTrackLayer } from './LiveTrackLayer';
+import { HauptbahnhofScenery } from '../../world/scenery/HauptbahnhofScenery';
 import { LiveHauptbahnhof } from './LiveHauptbahnhof';
 import { LiveCharlottenplatz } from './LiveCharlottenplatz';
 import { LiveDegerloch } from './LiveDegerloch';
@@ -55,6 +56,9 @@ function followBaseOffset(underground: boolean): number {
 // height via LiveTerrain.heightAt so buildings, vehicles and follow camera share
 // the same ground.
 
+// The camera sees far, so the terminus loads before the focus reaches it.
+const TERMINUS_LOAD_M = 2500;
+const TERMINUS_UNLOAD_M = 4000;
 const DEG = Math.PI / 180;
 const UP = new THREE.Vector3(0, 1, 0);
 
@@ -123,6 +127,8 @@ export class Live3DScene {
   private flight: CameraFlight | null = null;
   private readonly tunnels: LiveTunnelLayer;
   private readonly stationModels: LiveStationModel[] = [];
+  /** The surface terminus. LiveHauptbahnhof is the Stadtbahn stop below its forecourt. */
+  private readonly terminus?: HauptbahnhofScenery;
   private readonly tracks: LiveTrackLayer;
   // Snaps matched rail vehicles onto their route and moves them along it.
   private readonly trackMotion: LiveTrackMotion;
@@ -241,6 +247,18 @@ export class Live3DScene {
       (lat, lon) => this.terrain.surfaceHeight(lat, lon),
       opts.city?.id === 'stuttgart' ? zackeBuildingZones : []
     );
+    if (opts.city?.id === 'stuttgart') {
+      const terminus = this.terminus = new HauptbahnhofScenery({
+        projectGeo: (lat, lon) => this.projection.project(lat, lon),
+        groundHeight: (lat, lon) => this.terrain.surfaceHeight(lat, lon),
+        loadWithinM: TERMINUS_LOAD_M,
+        unloadBeyondM: TERMINUS_UNLOAD_M
+      });
+      terminus.setDaylightFactor(this.daylightFactor);
+      terminus.cutOut(this.ground);
+      this.streamer.onTileReady = tile => terminus.cutOut(tile);
+      this.scene.add(terminus.root);
+    }
 
     // One instanced block mesh per mode (≤5 draw calls for the whole fleet).
     for (const mode of ALL_LIVE_MODES) {
@@ -285,8 +303,11 @@ export class Live3DScene {
       for (const station of this.stationModels) this.scene.add(station.root);
     }
     this.tunnels = new LiveTunnelLayer(this.projection, this.tunnelIndex, groundHeight, this.stationModels);
+    // Bores lie shallow enough to come up through the platforms.
+    this.tunnels.onBoreReady = bore => this.terminus?.cutOut(bore);
     this.scene.add(this.tunnels.group);
-    this.tracks = new LiveTrackLayer(this.projection, this.tunnelIndex, groundHeight, this.stationModels);
+    this.tracks = new LiveTrackLayer(this.projection, this.tunnelIndex, groundHeight, this.stationModels,
+      (x, z) => this.surfaceTrackGround(x, z));
     this.scene.add(this.tracks.group, this.tracks.tunnelGroup);
     this.trackMotion = new LiveTrackMotion(this.projection, this.tunnelIndex, this.stationModels);
     this.scene.add(this.stationMarker.group);
@@ -311,6 +332,7 @@ export class Live3DScene {
     this.tunnels.dispose();
     for (const station of this.stationModels) station.dispose();
     this.tracks.dispose();
+    this.terminus?.dispose();
     this.streamer.dispose();
     for (const mesh of this.meshes.values()) {
       mesh.geometry.dispose();
@@ -351,6 +373,7 @@ export class Live3DScene {
     const d = daylightAt(now.getHours() + now.getMinutes() / 60);
     // Lamps come on around dusk (sun below ~5°); full day well above the horizon.
     this.daylightFactor = THREE.MathUtils.clamp(d.elevationDeg / 12, 0, 1);
+    this.terminus?.setDaylightFactor(this.daylightFactor);
     this.skyColor.setHex(d.skyColor);
     this.skyEnvironment.update('summer', now.getHours() + now.getMinutes() / 60, this.underground ? 1 : 0, this.weather);
     this.weatherSky.update('summer', now.getHours() + now.getMinutes() / 60, this.weather, this.underground);
@@ -404,6 +427,7 @@ export class Live3DScene {
     this.belowGrade = belowGrade;
     this.ground.visible = !belowGrade;
     this.streamer.group.visible = !belowGrade;
+    this.terminus?.setVisible(!belowGrade);
     this.tracks.setUnderground(belowGrade);
     if (underground === this.underground) return;
     this.underground = underground;
@@ -448,14 +472,17 @@ export class Live3DScene {
       focus: this.target,
       followRouteId: followRoute?.id ?? null
     });
-    this.tracks.update(vehicles, this.altitudeM, this.terrain.revision, this.target);
+    this.terminus?.update(this.target.x, this.target.z);
+    // Rails bake in ground height, so they are laid again once the terminus changes it.
+    const trackRevision = this.terrain.revision * 2 + Number(this.terminus?.ready ?? false);
+    this.tracks.update(vehicles, this.altitudeM, trackRevision, this.target);
     // Near vehicles get full models; the rest fall back to instanced blocks.
     const modeled = this.models.update(
       this.opts.store,
       this.target,
       this.altitudeM,
       (vehicle) => this.tunnelIndex.isInTunnel(vehicle),
-      (x, z, vehicle) => vehicle ? this.vehicleGroundHeight(x, z, vehicle) : this.terrain.heightAt(x, z),
+      (x, z, vehicle) => vehicle ? this.vehicleGroundHeight(x, z, vehicle) : this.surfaceTrackGround(x, z),
       (vehicle) => this.resolveWorld(vehicle),
       this.camera.position,
       (runId, offsetM) => this.trackMotion.offsetPoseOf(runId, offsetM),
@@ -553,13 +580,20 @@ export class Live3DScene {
       const station = route && this.stationModels.find(model => model.affects(x, z, route) &&
         (underground || (model.ready && model.containsCutting(x, z, route))));
       if (station) return station.referenceGroundAt(x, z, route);
+      if (underground) return this.terrain.heightAt(x, z);
     }
-    return this.terrain.heightAt(x, z);
+    return this.surfaceTrackGround(x, z);
+  }
+
+  /** Terrain, or the level of the platforms inside the terminus. */
+  private surfaceTrackGround(x: number, z: number): number {
+    const terrainM = this.terrain.heightAt(x, z);
+    return this.terminus?.trackGround(x, z, terrainM) ?? terrainM;
   }
 
   private placeInstance(mesh: THREE.InstancedMesh, index: number, v: TrackedVehicle): void {
     const w = this.resolveWorld(v);
-    this.dummy.position.set(w.x, this.terrain.heightAt(w.x, w.z) + CAR_H / 2 + 0.4, w.z);
+    this.dummy.position.set(w.x, this.surfaceTrackGround(w.x, w.z) + CAR_H / 2 + 0.4, w.z);
     // Bearing is clockwise from north (+z); box forward is +z, so rotate by -bearing.
     this.dummy.rotation.set(0, -w.bearing * DEG, 0);
     this.dummy.updateMatrix();
@@ -950,7 +984,8 @@ export class Live3DScene {
     let closest: { runId: string; distance: number } | null = null;
     for (const vehicle of this.opts.store.list()) {
       const world = this.projection.project(vehicle.render.lat, vehicle.render.lon);
-      world.y = this.terrain.heightAt(world.x, world.z) + (this.tunnelIndex.isInTunnel(vehicle) ? 0.4 : CAR_H / 2);
+      world.y = this.tunnelIndex.isInTunnel(vehicle) ? this.terrain.heightAt(world.x, world.z) + 0.4
+        : this.surfaceTrackGround(world.x, world.z) + CAR_H / 2;
       world.project(this.camera);
       if (world.z < -1 || world.z > 1) continue;
       const x = rect.left + ((world.x + 1) * rect.width) / 2;

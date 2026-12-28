@@ -60,7 +60,8 @@ export class LiveTrackLayer {
     private readonly projection: Projection,
     private readonly index: LiveTunnelIndex,
     private readonly groundHeightAt: (x: number, z: number) => number,
-    private readonly stations: readonly LiveStationModel[] = []
+    private readonly stations: readonly LiveStationModel[] = [],
+    private readonly surfaceHeightAt: (x: number, z: number) => number = groundHeightAt
   ) {
     this.group.name = 'Live overground rails';
     this.tunnelGroup.name = 'Live tunnel rails';
@@ -148,7 +149,7 @@ export class LiveTrackLayer {
         for (const station of stations) if (inTunnel || station.surface) station.conform(centers, route);
         for (const c of centers) {
           const station = inTunnel && stations.find(model => model.affects(c.x, c.z, route));
-          const ground = station ? station.referenceGroundAt(c.x, c.z, route) : this.groundHeightAt(c.x, c.z);
+          const ground = station ? station.referenceGroundAt(c.x, c.z, route) : (inTunnel ? this.groundHeightAt : this.surfaceHeightAt)(c.x, c.z);
           c.y = ground + yOffset;
         }
         let visible = [centers];

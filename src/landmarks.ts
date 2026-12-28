@@ -3,7 +3,7 @@ import * as THREE from 'three';
 export type GeoPoint = { lat: number; lon: number };
 export type LandmarkZone = { lat: number; lon: number; radiusM: number };
 
-type LandmarkKind = 'new-palace' | 'old-castle' | 'stiftskirche' | 'johanneskirche' | 'bonatzbau' | 'weissenhof' | 'tv-tower' | 'chapel';
+type LandmarkKind = 'new-palace' | 'old-castle' | 'stiftskirche' | 'johanneskirche' | 'weissenhof' | 'tv-tower' | 'chapel';
 type LandmarkDefinition = LandmarkZone & { name: string; kind: LandmarkKind; yawDeg: number; heightM: number };
 
 // Curated Stuttgart landmarks used as simple recognizable silhouettes near relevant routes.
@@ -12,7 +12,6 @@ const LANDMARKS: LandmarkDefinition[] = [
   { name: 'Altes Schloss', kind: 'old-castle', lat: 48.7770198, lon: 9.1797704, radiusM: 48, yawDeg: -18, heightM: 24 },
   { name: 'Stiftskirche', kind: 'stiftskirche', lat: 48.776685, lon: 9.1779188, radiusM: 35, yawDeg: 72, heightM: 42 },
   { name: 'Johanneskirche am Feuersee', kind: 'johanneskirche', lat: 48.7733299, lon: 9.1645932, radiusM: 36, yawDeg: -14, heightM: 38 },
-  { name: 'Hauptbahnhof Bonatzbau', kind: 'bonatzbau', lat: 48.7836167, lon: 9.1816624, radiusM: 70, yawDeg: 88, heightM: 48 },
   { name: 'Weißenhofsiedlung', kind: 'weissenhof', lat: 48.8005532, lon: 9.1772977, radiusM: 72, yawDeg: 15, heightM: 15 },
   { name: 'Fernsehturm Stuttgart', kind: 'tv-tower', lat: 48.7557623, lon: 9.1901682, radiusM: 28, yawDeg: 0, heightM: 217 },
   { name: 'Grabkapelle auf dem Württemberg', kind: 'chapel', lat: 48.7820408, lon: 9.2687406, radiusM: 24, yawDeg: 0, heightM: 24 }
@@ -89,7 +88,6 @@ function buildLandmark(definition: LandmarkDefinition, materials: LandmarkMateri
     case 'old-castle': return buildOldCastle(materials);
     case 'stiftskirche': return buildStiftskirche(materials);
     case 'johanneskirche': return buildJohanneskirche(materials);
-    case 'bonatzbau': return buildBonatzbau(materials);
     case 'weissenhof': return buildWeissenhof(materials);
     case 'tv-tower': return buildTvTower(materials);
     case 'chapel': return buildChapel(materials);
@@ -168,23 +166,6 @@ function buildJohanneskirche(m: LandmarkMaterials): THREE.Group {
       addBox(group, [1.2, 8, 1.8], [x, 4, z], m.redSandstone); // side buttresses/window rhythm.
     }
   }
-
-  return group;
-}
-
-/** Simplified Hauptbahnhof Bonatzbau with long hall, tower, glass strip, and clock. */
-function buildBonatzbau(m: LandmarkMaterials): THREE.Group {
-  const group = new THREE.Group();
-
-  addBox(group, [62, 17, 20], [0, 8.5, 0], m.sandstone); // station hall block.
-  addBox(group, [15, 47, 15], [-22, 23.5, 0], m.sandstone); // clock tower.
-  addBox(group, [16, 1.2, 16], [-22, 47.5, 0], m.darkRoof); // tower cap.
-  addBox(group, [44, 3.2, 0.5], [8, 11, -10.2], m.glass); // front glazing strip.
-
-  const clock = new THREE.Mesh(new THREE.CircleGeometry(3, 20), m.white); // simple clock face.
-  clock.position.set(-22, 36, -7.56);
-  clock.rotation.y = Math.PI;
-  group.add(clock);
 
   return group;
 }

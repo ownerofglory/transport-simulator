@@ -8,10 +8,16 @@ import type { GeoPoint, LandmarkZone } from '../../landmarks';
 import { TerrainSampler } from '../../terrain';
 import { OsmSceneStreamer } from '../../osm-scene';
 import { terminusAxes } from '../../world/stations/styles/vvs/surfaceStations';
+import { HauptbahnhofScenery } from '../../world/scenery/HauptbahnhofScenery';
+import { streetHeightForRoute } from '../../world/scenery/hauptbahnhofSite';
 import { zackeBuildingZones } from '../../world/stations/styles/vvs/zackeStations';
 import { LandmarkLayer } from '../../world/layers/LandmarkLayer';
 import type { WorldLayerContext } from '../../world/layers/WorldLayerContext';
 import type { EngineSystem } from '../core/EngineSystem';
+
+// Far enough to load the station before it comes into view, with a margin against loading it again and again.
+const HAUPTBAHNHOF_LOAD_M = 1800;
+const HAUPTBAHNHOF_UNLOAD_M = 2400;
 
 export type EnvironmentContext = {
   scene: THREE.Scene;
@@ -40,6 +46,7 @@ export class EnvironmentSystem implements EngineSystem {
   private readonly landmarkGroup: THREE.Group;
   private readonly landmarkExclusions: LandmarkZone[];
   private osmScene: OsmSceneStreamer | null = null;
+  private hauptbahnhof?: HauptbahnhofScenery;
   private corridor?: CorridorTerrain;
   private trackFootprints?: TrackFootprintIndex;
   private ground: THREE.Mesh | null = null;
@@ -102,6 +109,18 @@ export class EnvironmentSystem implements EngineSystem {
         trackFootprints && ((a, b) => trackFootprints.runsAlong(a, b))
       );
       this.osmScene.setDaylightFactor(this.daylight);
+      if (this.ctx.city?.id === 'stuttgart') {
+        const hauptbahnhof = this.hauptbahnhof = new HauptbahnhofScenery({
+          projectGeo: (lat, lon) => this.ctx.projectGeo(lat, lon),
+          groundHeight: (lat, lon) => this.scenerySurfaceHeight(lat, lon),
+          streetHeight: terrainM => streetHeightForRoute(this.ctx.route, this.ctx.routeGeo, t => this.ctx.surfaceHeightAt(t), terrainM),
+          loadWithinM: HAUPTBAHNHOF_LOAD_M,
+          unloadBeyondM: HAUPTBAHNHOF_UNLOAD_M
+        });
+        hauptbahnhof.setDaylightFactor(this.daylight);
+        this.landmarkGroup.add(hauptbahnhof.root);
+        this.osmScene.onTileReady = tile => hauptbahnhof.cutOut(tile);
+      }
       this.osmScene.update(initialGeoPoint);
     } else if (this.ctx.guidewayKind !== 'ferry') {
       const landmarkLayer = new LandmarkLayer(layerContext);
@@ -113,11 +132,15 @@ export class EnvironmentSystem implements EngineSystem {
   /** Streams new tiles around the current position (no-op when OSM is disabled). */
   updateStreaming(geoPoint: GeoPoint | undefined): void {
     this.osmScene?.update(geoPoint);
+    if (!geoPoint || !this.hauptbahnhof) return;
+    const position = this.ctx.projectGeo(geoPoint.lat, geoPoint.lon);
+    this.hauptbahnhof.update(position.x, position.z);
   }
 
   setDaylightFactor(daylight: number): void {
     this.daylight = daylight;
     this.osmScene?.setDaylightFactor(daylight);
+    this.hauptbahnhof?.setDaylightFactor(daylight);
   }
 
   private fittedHeight(lat: number, lon: number) {
@@ -167,6 +190,8 @@ export class EnvironmentSystem implements EngineSystem {
   dispose(): void {
     this.osmScene?.dispose();
     this.osmScene = null;
+    this.hauptbahnhof?.dispose();
+    this.hauptbahnhof = undefined;
     this.ground = null;
     this.corridor = undefined;
     this.trackFootprints = undefined;
