@@ -7,6 +7,7 @@ import type { CameraMode } from '../../world/CameraController';
 import type { SimulatorUiSnapshot } from '../simulation/SimulatorSnapshotStore';
 import { CityScreen, placeName } from './CityScreen';
 import { ConditionsPanel, formatClock, localHour } from './ConditionsPanel';
+import { ContactPanel } from './ContactPanel';
 import { DestinationSign } from './DestinationSign';
 import { DriveBar } from './DriveBar';
 import { Icon } from './icons';
@@ -15,7 +16,7 @@ import { formatDistance, groupLines, lineColors, mainRoute, oppositeRoute, board
 import { ViewPicker } from './ViewPicker';
 import './explore.css';
 
-export type ExplorePanel = 'line' | 'time' | 'more' | 'city' | null;
+export type ExplorePanel = 'line' | 'time' | 'more' | 'contact' | 'city' | null;
 
 // Flipping through lines updates the sign at once, but a world is only built
 // for the line the user stops at.
@@ -152,11 +153,13 @@ export function ExploreHud({
             <Icon name="sun" />{clock}
           </button>
           <button className="xp-pill xp-wide" onClick={() => { onPanel(null); setHidden(true); }}>Hide controls</button>
+          <button className="xp-pill xp-more" aria-label="Contact" title="Contact" aria-expanded={panel === 'contact'} onClick={() => onPanel(panel === 'contact' ? null : 'contact')}><Icon name="info" /></button>
           <button className="xp-pill xp-more" aria-label="More" title="More" aria-expanded={panel === 'more'} onClick={() => onPanel(panel === 'more' ? null : 'more')}><Icon name="more" /></button>
         </div>
       </div>
 
       {panel === 'time' && <ConditionsPanel onClose={() => onPanel(null)} onTitleTap={onTitleTap}>{conditions}</ConditionsPanel>}
+      {panel === 'contact' && <ContactPanel onClose={() => onPanel(null)} />}
       {panel === 'more' && (
         <div className="xp-panel xp-menu" role="group" aria-label="More">
           {menu}

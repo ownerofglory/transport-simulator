@@ -69,6 +69,16 @@ describe('ExploreHud', () => {
     expect(document.body.textContent).not.toMatch(/season|summer|winter/i);
   });
 
+  it('shows the contact details from the info button', () => {
+    open();
+    expect(screen.queryByRole('dialog', { name: 'Contact' })).toBeNull();
+    fireEvent.click(button('Contact'));
+    expect(screen.getByRole('dialog', { name: 'Contact' })).toBeTruthy();
+    expect(screen.getByRole('link', { name: /@/ }).getAttribute('href')).toMatch(/^mailto:/);
+    fireEvent.keyDown(window, { key: 'Escape' });
+    expect(screen.queryByRole('dialog', { name: 'Contact' })).toBeNull();
+  });
+
   it('offers driving only in the cab', () => {
     open();
     expect(screen.queryByText('Drive it yourself')).toBeNull();
