@@ -29,6 +29,7 @@ import { PedestrianSystem } from './world/traffic/PedestrianSystem';
 import { TransitPassengerSystem } from './world/traffic/TransitPassengerSystem';
 import { TrackSpreadProfile } from './world/trackSpread';
 import { islandSpreadZones } from './world/stations/trackLayout';
+import { stationServices } from './world/stations/stationService';
 import { cityTunnelTrackSpread } from './world/stations/styles/vvs/cityTunnelStations';
 import { openStationTrackSpread } from './world/stations/styles/db/openStations';
 import { staatsgalerieTrackSpread } from './world/stations/styles/vvs/cuttingStations';
@@ -156,8 +157,10 @@ export class TransitWorld {
         this.modeDefinition?.stationStyleId,
         this.route.line
       ),
-      ...staatsgalerieTrackSpread(this.route, this.modeDefinition?.stationStyleId),
-      ...cityTunnelTrackSpread(this.route, this.modeDefinition?.stationStyleId),
+      ...stationServices(this.route, 'Staatsgalerie')
+        .flatMap(route => staatsgalerieTrackSpread(route, this.modeDefinition?.stationStyleId)),
+      ...stationServices(this.route, 'Rathaus')
+        .flatMap(route => cityTunnelTrackSpread(route, this.modeDefinition?.stationStyleId)),
       ...openStationTrackSpread(this.route, this.modeDefinition?.stationStyleId)
     ]);
 

@@ -95,7 +95,8 @@ export class EnvironmentSystem implements EngineSystem {
           ? [...this.landmarkExclusions, ...zackeBuildingZones] : this.landmarkExclusions,
         corridor,
         stuttgartScenery,
-        this.ctx.city?.id === 'stuttgart' && this.ctx.route.transportMode === 'stadtbahn'
+        this.ctx.city?.id === 'stuttgart'
+          && (this.ctx.route.transportMode === 'stadtbahn' || this.ctx.route.transportMode === 'oldtimer')
           ? (lat, lon) => {
             const nearest = this.ctx.nearestSelectedGeoPoint(lat, lon, this.ctx.routeGeo);
             const distanceM = nearest.t * this.ctx.route.routeLengthM;

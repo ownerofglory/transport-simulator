@@ -1,11 +1,12 @@
 import type { DemoRoute, GtfsRouteFeed } from '../../route';
+import { prepareOldtimerStations } from '../../world/stations/styles/vvs/oldtimerStations';
 import { isStuttgartOldtimerRouteId } from '../../domain/heritage';
 import { haversineM } from './interpolation';
 import type { TrackedVehicle } from './LiveVehicleStore';
 import { STUTTGART_ZACKE_ROUTE_ID } from './liveVehicleDefinition';
 import { HAUPTBAHNHOF_CENTER, hauptbahnhofTrack } from '../../world/stations/styles/vvs/hauptbahnhofLayout';
 
-export type TunnelRoute = Pick<DemoRoute, 'id' | 'line' | 'routeId' | 'shapeId' | 'geoPoints' | 'tunnelMask' | 'stations' | 'transportMode'>;
+export type TunnelRoute = Pick<DemoRoute, 'id' | 'line' | 'routeId' | 'shapeId' | 'geoPoints' | 'tunnelMask' | 'stations' | 'sceneryStations' | 'transportMode'>;
 
 type CachedMatch = {
   lat: number;
@@ -107,7 +108,9 @@ export class LiveTunnelIndex {
           const feed = (await response.json()) as GtfsRouteFeed;
           // Keep every rail alignment with geometry (not only tunnelled ones): the
           // same index feeds the overground track layer and the tunnel layer.
-          for (const route of (feed.routes ?? []).filter((candidate) => candidate.geoPoints?.length)) {
+          for (const raw of (feed.routes ?? []).filter((candidate) => candidate.geoPoints?.length)) {
+            const { sceneryStations } = prepareOldtimerStations(raw);
+            const route = sceneryStations ? { ...raw, sceneryStations } : raw;
             this.routes.push(route);
             this.addRoute(this.routesByShapeId, route.shapeId, route);
             this.addRoute(this.routesByRouteId, route.routeId, route);

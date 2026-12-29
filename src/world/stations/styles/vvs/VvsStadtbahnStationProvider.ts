@@ -141,7 +141,7 @@ export class VvsStadtbahnStationProvider implements StationStyleProvider {
       // A stop can be marked as an island by either field; the layout is the one
       // switch the builders (and the world's track spread) read afterwards.
       ...(isIslandLayout(override?.platform, override?.archetype) ? {
-        layout: override?.platform?.sideLines?.includes(context.layer?.route?.line ?? '') ? 'side' as const : 'island' as const
+        layout: override?.platform?.sideLines?.includes(station.servedAs?.line ?? context.layer?.route?.line ?? '') ? 'side' as const : 'island' as const
       } : {})
     };
 
