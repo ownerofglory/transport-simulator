@@ -1,7 +1,7 @@
 import { Icon } from './icons';
 
 const EMAIL = 'contact@ownerofglory.com';
-const GITHUB = 'github.com/ownerofglory';
+const GITHUB = 'ownerofglory/transport-simulator';
 
 /** Who runs this project and how to reach them. */
 export function ContactPanel({ onClose }: { onClose: () => void }) {
@@ -14,7 +14,7 @@ export function ContactPanel({ onClose }: { onClose: () => void }) {
       <p>Questions, ideas or found a bug? Get in touch.</p>
       <dl>
         <div><dt>Email</dt><dd><a href={`mailto:${EMAIL}`}>{EMAIL}</a></dd></div>
-        <div><dt>GitHub</dt><dd><a href={`https://${GITHUB}`} target="_blank" rel="noreferrer">{GITHUB}</a></dd></div>
+        <div><dt>GitHub</dt><dd><a href={`https://github.com/${GITHUB}`} target="_blank" rel="noreferrer">{GITHUB}</a></dd></div>
       </dl>
       <p>This is an independent project, not a service of any transport operator.</p>
     </div>
