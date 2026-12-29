@@ -11,6 +11,7 @@ import {
   PRAGSATTEL_CENTER, PRAGSATTEL_DAYLIGHT, PRAGSATTEL_HALL, PRAGSATTEL_HEADING, pragsattelDirection, pragsattelTrackX
 } from '../../world/stations/styles/vvs/pragsattelLayout';
 import { loadCuttingModel } from '../../world/stations/styles/vvs/cuttingStationModels';
+import { serviceTrackX } from '../../world/stations/stationService';
 import { LiveStationModel } from './LiveStationModel';
 import type { Projection } from './liveProjection';
 
@@ -47,10 +48,11 @@ export function liveCuttingStations(projection: Projection, groundHeight: (x: nu
       hall: STAATSGALERIE_HALL,
       daylightSpan: STAATSGALERIE_DAYLIGHT,
       replacesSurface: true,
-      trackX(route, along) {
-        const service = staatsgalerieService(route);
-        return service && staatsgalerieTrackX(service.track, along);
-      },
+      trackX: (route, along, direction) => serviceTrackX(route, 'Staatsgalerie', direction,
+        leg => staatsgalerieService(leg)?.direction, leg => {
+          const service = staatsgalerieService(leg);
+          return service && staatsgalerieTrackX(service.track, along);
+        }),
       load: () => loadCuttingModel('staatsgalerie-stadtbahn', 'Staatsgalerie · Stadtbahn')
     }),
     new LiveStationModel(projection, groundHeight, {

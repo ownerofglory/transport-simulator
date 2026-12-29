@@ -15,8 +15,13 @@
 // Cuttings between two tunnels have a mouth at either end. `mouthM` is the far mouth of the southern one,
 // and the depth reaches from there to the far end of the northern one.
 //
+// The heritage trams run on the same tracks but call at few stops, so their feed is matched by position instead.
+// Where its tunnels or bridges at a stop differ from the regular line, it takes over the profile of that line. Run
+// it for the regular feed first.
+//
 // Usage:
 //   node tools/fix-tunnel-portals.mjs [public/data/routes-stadtbahn.json] [--stop=Silberwald] [--dry-run]
+//   node tools/fix-tunnel-portals.mjs public/data/routes-oldtimer.json
 //
 // Run it after fix-tunnel-station-depth.mjs, which rebuilds the depths. It can
 // be repeated safely.
@@ -35,21 +40,26 @@ const POINT_EPSILON_M = 5;
 const JOIN_M = 140;
 
 const feed = JSON.parse(readFileSync(inputPath, 'utf8'));
+if (feed.routes.some(isHeritage)) {
+  const regular = JSON.parse(readFileSync('public/data/routes-stadtbahn.json', 'utf8')).routes;
+  for (const [name, layout] of Object.entries(layouts)) {
+    if (layout.depth || layout.ramp || (onlyStop && name !== onlyStop)) continue;
+    for (const route of feed.routes.filter(isHeritage)) {
+      for (const pass of passes(route, layout)) followRegularLine(route, name, layout, pass, regular);
+    }
+  }
+}
 for (const [name, layout] of Object.entries(layouts)) {
   const depth = layout.ramp?.depth ?? layout.depth;
   if (!depth || (onlyStop && name !== onlyStop)) continue;
   if (isOpenCutting(layout) || isBetweenTunnels(layout)) {
-    for (const route of feed.routes) lowerCutting(route, name, layout);
+    for (const route of feed.routes) {
+      for (const visit of visits(route, name, layout)) lowerCutting(route, name, layout, visit);
+    }
     continue;
   }
   const mouthM = layout.ramp?.mouthM ?? layout.mouthM ?? layout.tunnelEndM ?? cuttingMouth(layout);
-  for (const route of feed.routes) {
-    const index = route.stations.findIndex(stop => stop.name === (layout.stop ?? name));
-    if (index < 0 || !layout.lines.includes(route.line)) continue;
-    const { distanceM } = route.stations[index];
-    const previous = route.stations[index - 1]?.name;
-    const next = route.stations[index + 1]?.name;
-    const direction = layout.north.includes(next) || layout.south.includes(previous) ? 1 : -1;
+  for (const [route, { distanceM, direction }] of feed.routes.flatMap(route => visits(route, name, layout).map(visit => [route, visit]))) {
     // The tunnel lies ahead (1) or behind (-1) the train at this stop.
     const side = Math.sign(mouthM) * direction;
     const outward = depth.map(([along, m]) => [Math.abs(along) * Math.sign(along * mouthM), m]).sort((a, b) => a[0] - b[0]);
@@ -108,13 +118,78 @@ function isBetweenTunnels({ cutting, hall }) {
   return cutting && cutting.startM > hall.startM && cutting.endM < hall.endM;
 }
 
-function lowerCutting(route, name, layout) {
-  const { cutting, depth, mouthM, lines, north, south, stop: stopName = name } = layout;
+/** Where the route runs through this stop, and whether northbound (1) or southbound (-1). */
+function visits(route, name, layout) {
+  if (isHeritage(route)) return passes(route, layout);
+  const index = route.stations.findIndex(stop => stop.name === (layout.stop ?? name));
+  if (index < 0 || !layout.lines.includes(route.line)) return [];
+  const north = layout.north.includes(route.stations[index + 1]?.name) || layout.south.includes(route.stations[index - 1]?.name);
+  return [{ distanceM: route.stations[index].distanceM, direction: north ? 1 : -1 }];
+}
+
+/** The same match as in oldtimerStations.ts: on the track itself, once per direction. */
+function passes(route, { center, headingRad }) {
+  const distances = pointDistances(route);
+  const found = [];
+  for (let i = 1; i < route.geoPoints.length; i++) {
+    const [a, b] = [route.geoPoints[i - 1], route.geoPoints[i]];
+    const [x, z] = [(a[1] - center.lon) * 73_367, (a[0] - center.lat) * 111_320];
+    const [dx, dz] = [(b[1] - a[1]) * 73_367, (b[0] - a[0]) * 111_320];
+    const t = Math.max(0, Math.min(1, -(x * dx + z * dz) / (dx * dx + dz * dz || 1)));
+    const offM = Math.hypot(x + t * dx, z + t * dz);
+    if (offM < 8) found.push({
+      offM, distanceM: distances[i - 1] + t * (distances[i] - distances[i - 1]),
+      direction: dz * Math.cos(headingRad) > dx * Math.sin(headingRad) ? 1 : -1
+    });
+  }
+  return found.sort((a, b) => a.offM - b.offM)
+    .filter((pass, i, all) => all.findIndex(other => Math.abs(other.distanceM - pass.distanceM) < 200) === i);
+}
+
+function isHeritage(route) {
+  return route.transportMode === 'oldtimer';
+}
+
+/** Takes over the regular line's tunnels and depths around a stop where the map tiles gave the two different ones. */
+function followRegularLine(route, name, layout, pass, regular) {
+  const line = regular.find(candidate => visits(candidate, name, layout).length);
+  const [visit] = visits(line, name, layout);
+  const alongs = (of, { distanceM, direction }) => pointDistances(of).map(d => (d - distanceM) * direction);
+  const structures = (of, at) => {
+    const near = alongs(of, at).map((along, i) => along > layout.hall.startM - 60 && along < layout.hall.endM + 60 ? i : -1).filter(i => i >= 0);
+    return [of.tunnelMask, of.bridgeMask].map(mask => near.some(i => mask[i])).join();
+  };
+  if (structures(route, pass) === structures(line, visit)) return;
+
+  const at = alongs(line, visit);
+  const order = at.map((_, i) => i).sort((a, b) => at[a] - at[b]);
+  const depth = order.map(i => [at[i], line.surfaceHeightsM[i] - line.controlPoints[i][1]]);
+  // Long enough to reach full depth in a tunnel beyond the stop.
+  const reachM = 430;
+  const knots = depth.map(([along]) => along).filter(along => Math.abs(along) < reachM);
+  for (const along of knots) insertPoint(route, pass.distanceM + pass.direction * along);
+  const inTunnel = along => maskRanges(order.map(i => line.tunnelMask[i]), order.map(i => at[i]), Infinity)
+    .some(range => along >= range.startM - 1 && along <= range.endM + 1);
+  // New depths change the track length a little, which moves the points. Repeat until it settles.
+  for (let i = 0; i < 5; i++) {
+    alongs(route, pass).forEach((along, i) => {
+      if (Math.abs(along) > reachM || !onTrack(route.geoPoints[i], line)) return;
+      route.controlPoints[i][1] = round(route.surfaceHeightsM[i] - interpolate(depth, along));
+      route.tunnelMask[i] = inTunnel(along);
+      route.bridgeMask[i] = false;
+    });
+  }
+  route.tunnelRanges = maskRanges(route.tunnelMask, pointDistances(route), route.routeLengthM);
+  console.log(`[tunnel-portals] ${route.id} ${name}: profile of the ${line.line}`);
+}
+
+function onTrack([lat, lon], line) {
+  return passes(line, { center: { lat, lon }, headingRad: 0 }).length > 0;
+}
+
+function lowerCutting(route, name, layout, { distanceM, direction }) {
+  const { cutting, depth, mouthM } = layout;
   const mouths = isBetweenTunnels(layout) ? [mouthM, cutting.startM, cutting.endM] : [];
-  const index = route.stations.findIndex(stop => stop.name === stopName);
-  if (index < 0 || !lines.includes(route.line)) return;
-  const { distanceM } = route.stations[index];
-  const direction = north.includes(route.stations[index + 1]?.name) || south.includes(route.stations[index - 1]?.name) ? 1 : -1;
   // Midpoints keep the spline on the straight gradients between the knots.
   const knots = depth.flatMap(([along], i) => i ? [(depth[i - 1][0] + along) / 2, along] : [along]);
   for (const along of [...mouths, ...knots]) insertPoint(route, distanceM + direction * along);

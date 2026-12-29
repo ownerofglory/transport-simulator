@@ -1,8 +1,9 @@
 import { curveStationModel } from '../../world/stations/StationModelGeometry';
 import { loadCuttingModel } from '../../world/stations/styles/vvs/cuttingStationModels';
 import {
-  SURFACE_STATIONS, liveTrackX, surfaceStationLateralAt, surfaceStationNames
+  SURFACE_STATIONS, liveTrackX, surfaceStationDirection, surfaceStationLateralAt, surfaceStationNames, surfaceStopName
 } from '../../world/stations/styles/vvs/surfaceStations';
+import { serviceTrackX } from '../../world/stations/stationService';
 import { LiveStationModel } from './LiveStationModel';
 import type { Projection } from './liveProjection';
 
@@ -24,7 +25,8 @@ export function liveSurfaceStations(projection: Projection, groundHeight: (x: nu
         hall: shift(span),
         railTopM: 0,
         ...('surface' in placement ? placement : { replacesSurface: true, daylightSpan: shift(placement.daylightSpan) }),
-        trackX: (route, along) => liveTrackX(route, name, along + originM),
+        trackX: (route, along, direction) => serviceTrackX(route, surfaceStopName(name), direction,
+          service => surfaceStationDirection(service, name), service => liveTrackX(service, name, along + originM)),
         async load() {
           const group = await loadCuttingModel(`${file}-stadtbahn`, `${name} · Stadtbahn`);
           for (const part of group.children) part.position.z -= originM;

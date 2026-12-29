@@ -124,7 +124,8 @@ export function islandSpreadZones(
   for (const station of stations) {
     const widthM = catalogIslandWidthM(station.name, guidewayKind, stationStyleId);
     const platform = catalog.get(station.name)?.platform;
-    if (widthM === null || (line && platform?.sideLines?.includes(line.trim()))) continue;
+    const servedBy = station.servedAs?.line ?? line;
+    if (widthM === null || (servedBy && platform?.sideLines?.includes(servedBy.trim()))) continue;
     const spreadM = islandTrackSpreadM(widthM, baseTrackOffsetM, vehicleHalfWidthM(guidewayKind));
     if (spreadM <= 0) continue;
     zones.push({

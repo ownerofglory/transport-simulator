@@ -19,8 +19,9 @@ import * as THREE from 'three';
 import { makeLabelTexture } from '../../labels';
 import type { GuidewayKind } from '../../domain/transport';
 import { BuilderRegistry } from '../../engine/builders/BuilderRegistry';
+import { serviceAt } from '../stations/stationService';
 import { createStationStyleRegistry, orientAlongRoute, resolveStationPlacement } from '../stations';
-import type { StationStyleProvider } from '../stations';
+import type { StationInstance, StationStyleProvider } from '../stations';
 import type { WorldLayerContext } from './WorldLayerContext';
 import type { WeatherKind } from '../weather';
 import { unpack } from '../scenery/SurveyModels';
@@ -169,12 +170,16 @@ export class StationLayer {
   // visual definition per stop, then let the provider build it.
   private buildStyledStations(style: StationStyleProvider): void {
     const buildContext = { layer: this.ctx, root: this.root };
+    // A heritage tram that passes a stop in both directions needs its fallback once.
+    const borrowed = new Map<string, StationInstance>();
     (this.ctx.route.sceneryStations ?? this.ctx.route.stations).forEach((station, index) => {
       const placement = resolveStationPlacement(station, index, this.ctx);
+      const service = serviceAt(this.ctx.route, station);
       const definition = style.resolve(station, { layer: this.ctx, placement });
-      const fallback = style.build(definition, placement, buildContext);
+      const fallback = (station.servedAs && borrowed.get(station.name)) || style.build(definition, placement, buildContext);
+      if (station.servedAs) borrowed.set(station.name, fallback);
       const surfaceName = this.ctx.stationStyleId === HAUPTBAHNHOF_STYLE
-        ? surfaceStationAt(this.ctx.route, station.name) : undefined;
+        ? surfaceStationAt(service, station.name) : undefined;
       if (this.ctx.stationStyleId === HAUPTBAHNHOF_STYLE && station.name === 'Weinsteige') {
         const direction = weinsteigeDirection(this.ctx.route);
         if (direction) {
@@ -191,12 +196,12 @@ export class StationLayer {
           }
         }
       } else if (this.ctx.stationStyleId === HAUPTBAHNHOF_STYLE && station.name === 'Staatsgalerie') {
-        const service = staatsgalerieService(this.ctx.route);
-        if (service) {
+        const tracks = staatsgalerieService(service);
+        if (tracks) {
           this.installModel(station.distanceM, () => loadCuttingModel('staatsgalerie-stadtbahn', 'Staatsgalerie · Stadtbahn'), fallback.root, model => {
-            conformStaatsgalerie(model, this.ctx, station.distanceM, service);
-            this.addCutting(station.distanceM, service.direction, STAATSGALERIE_HALL, STAATSGALERIE_DAYLIGHT,
-              service.track === 3 ? 0.32 : 0);
+            conformStaatsgalerie(model, this.ctx, station.distanceM, tracks);
+            this.addCutting(station.distanceM, tracks.direction, STAATSGALERIE_HALL, STAATSGALERIE_DAYLIGHT,
+              tracks.track === 3 ? 0.32 : 0);
           });
         }
       } else if (this.ctx.stationStyleId === HAUPTBAHNHOF_STYLE && station.name === 'EnBW City') {
@@ -218,12 +223,12 @@ export class StationLayer {
         }
       } else if (surfaceName) {
         const name = surfaceName;
-        const direction = surfaceStationDirection(this.ctx.route, name);
+        const direction = surfaceStationDirection(service, name);
         if (direction) {
           const { asset, cutting, daylightShade, hall, ramp, tunnelEndM } = SURFACE_STATIONS[name];
           const centerM = surfaceStationCenterM(name, station.distanceM);
           this.installModel(centerM, () => loadCuttingModel(`${asset}-stadtbahn`, `${name} · Stadtbahn`), fallback.root, model => {
-            conformSurfaceStation(model, this.ctx, name, centerM, direction, hasModelledOverhead(this.ctx.route, name));
+            conformSurfaceStation(model, this.ctx, name, centerM, direction, hasModelledOverhead(service, name));
             if (cutting) this.addCutting(centerM, direction, hall, cutting, daylightShade);
             if (tunnelEndM !== undefined) this.replaceTunnelSpan?.(centerM, orientSpan(hall, direction));
           });
@@ -236,10 +241,10 @@ export class StationLayer {
       if (placement.underground && this.ctx.stationStyleId === HAUPTBAHNHOF_STYLE) {
         if (isCityTunnelStation(station.name)) {
           const name = station.name;
-          const service = cityTunnelService(this.ctx.route, name);
-          if (service) this.installModel(station.distanceM, () => loadCityTunnelStation(name), fallback.root, model => {
-            conformCityTunnelStation(model, this.ctx, name, station.distanceM, service);
-            this.replaceTunnelSpan?.(station.distanceM, cityTunnelHallSpan(name, service.direction));
+          const tracks = cityTunnelService(service, name);
+          if (tracks) this.installModel(station.distanceM, () => loadCityTunnelStation(name), fallback.root, model => {
+            conformCityTunnelStation(model, this.ctx, name, station.distanceM, tracks);
+            this.replaceTunnelSpan?.(station.distanceM, cityTunnelHallSpan(name, tracks.direction));
           });
         } else if (isHauptbahnhofStadtbahn(station.name)) {
           const track = hauptbahnhofTrack(this.ctx.route);
@@ -351,7 +356,7 @@ export class StationLayer {
     if (!slot.model) return;
     disposeStationModel(slot.model);
     slot.model = undefined;
-    if (slot.fallback) slot.fallback.visible = true;
+    if (slot.fallback) slot.fallback.visible = !this.modelSlots.some(other => other.fallback === slot.fallback && other.model);
   }
 
   private buildSbahnStations(): void {

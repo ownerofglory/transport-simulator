@@ -1,11 +1,12 @@
 import type { DemoRoute } from '../../../../route';
 import { TrackSpreadProfile } from '../../../trackSpread';
+import { serviceAt } from '../../stationService';
 import { islandSpreadZones } from '../../trackLayout';
 import layouts from './configs/surface-stations.json';
 import type { Direction, StationSpan } from './cuttingStations';
 import { HAUPTBAHNHOF_STYLE } from './hauptbahnhofLayout';
 
-type StationRoute = Pick<DemoRoute, 'line' | 'stations'>;
+type StationRoute = Pick<DemoRoute, 'line' | 'stations' | 'sceneryStations'>;
 type Layout = {
   asset: string;
   /** Stop name in the feed, where one stop has several models. */
@@ -137,13 +138,14 @@ export function hasModelledOverhead(route: StationRoute, name: SurfaceStation): 
 /** Route distances whose masts and wires come from a station model. */
 export function surfaceStationOverheadSpans(route: StationRoute, style?: string): StationSpan[] {
   if (style !== HAUPTBAHNHOF_STYLE) return [];
-  return route.stations.flatMap(({ name: stopName, distanceM }) => {
-    const name = surfaceStationAt(route, stopName);
-    const direction = name && surfaceStationDirection(route, name);
+  return (route.sceneryStations ?? route.stations).flatMap(station => {
+    const service = serviceAt(route, station);
+    const name = surfaceStationAt(service, station.name);
+    const direction = name && surfaceStationDirection(service, name);
     if (!name || !direction) return [];
     const { hall, ramp } = SURFACE_STATIONS[name];
-    const centerM = surfaceStationCenterM(name, distanceM);
-    return [...(hasModelledOverhead(route, name) ? [hall] : []), ...(ramp ? [ramp.hall] : [])].map(span => {
+    const centerM = surfaceStationCenterM(name, station.distanceM);
+    return [...(hasModelledOverhead(service, name) ? [hall] : []), ...(ramp ? [ramp.hall] : [])].map(span => {
       const { startM, endM } = orientSpan(span, direction);
       return { startM: centerM + startM, endM: centerM + endM };
     });

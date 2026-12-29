@@ -6,6 +6,8 @@ export type StationConfig = {
   // Present in generated GTFS route packages; optional for legacy demo routes.
   lat?: number;
   lon?: number;
+  // The regular service whose platforms a heritage tram borrows here. Scenery only.
+  servedAs?: { line: string; previous: string; next: string };
 };
 
 // Config used to initialize or restart one simulator session.

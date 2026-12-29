@@ -3,7 +3,7 @@ import type { DemoRoute } from '../../route';
 import { disposeStationModel } from '../../world/stations/StationModelGeometry';
 import type { LatLon, Projection } from './liveProjection';
 
-type StationRoute = Pick<DemoRoute, 'line' | 'stations' | 'transportMode'>;
+type StationRoute = Pick<DemoRoute, 'line' | 'stations' | 'sceneryStations' | 'transportMode'>;
 type Span = { startM: number; endM: number };
 type Options = {
   center: LatLon;
@@ -21,7 +21,8 @@ type Options = {
   rails?: Span;
   lateralAt?: (along: number) => number;
   terminalExtensionM?: number;
-  trackX(route: StationRoute, along: number): number | undefined;
+  /** `direction` is 1 for travel along the heading. Only a route that passes twice needs it. */
+  trackX(route: StationRoute, along: number, direction?: 1 | -1): number | undefined;
   load(): Promise<THREE.Group>;
 };
 
@@ -101,10 +102,13 @@ export class LiveStationModel {
    */
   conform(points: THREE.Vector3[], route: StationRoute): THREE.Vector3[] {
     if (!this.handles(route)) return points;
-    for (const point of points) {
-      const along = this.along(point.x, point.z);
+    // Moving a point sideways leaves its position along the station unchanged.
+    const alongs = points.map(point => this.along(point.x, point.z));
+    for (const [i, point] of points.entries()) {
+      const along = alongs[i];
       const weight = this.weight(along);
-      const trackX = this.options.trackX(route, along);
+      const forward = alongs[Math.min(i + 1, points.length - 1)] - alongs[Math.max(i - 1, 0)];
+      const trackX = this.options.trackX(route, along, forward ? forward < 0 ? -1 : 1 : undefined);
       if (weight === 0 || trackX === undefined) continue;
       const x = this.lateral(point.x, point.z);
       if (Math.abs(x) > APPROACH_WIDTH_M) continue;
