@@ -2,6 +2,7 @@ import * as THREE from 'three';
 import { mergeGeometries } from 'three/addons/utils/BufferGeometryUtils.js';
 import { pick } from './trafficMeshUtils';
 import { outfits, trousers } from './pedestrianWardrobe';
+import { buildKitPerson, peopleKitReady, steadyCane, stepLegs, type BodyFrame, type KitJoints } from './peopleKit';
 
 /**
  * A walking figure plus the joints needed to animate it. Built once per
@@ -34,6 +35,10 @@ export type PedestrianRig = {
   swayScale: number;
   /** Which habit this person falls into while riding — see `poseSeated`. */
   idleVariant: 0 | 1 | 2;
+  /** Joint heights and limb lengths before `scale`. */
+  frame: BodyFrame;
+  /** Set on people from the modelled kit, null on the simple stand-ins. */
+  kit: KitJoints | null;
 };
 
 // Joint heights of an unscaled rig, which stands about 1.62 m tall.
@@ -49,6 +54,23 @@ const ANKLE_HEIGHT_M = HIP_HEIGHT_M - THIGH_LENGTH_M - SHIN_LENGTH_M;
 
 /** Hip height of an unscaled rig, so a seated rider can be dropped onto a cushion. */
 export const PEDESTRIAN_HIP_HEIGHT_M = HIP_HEIGHT_M;
+
+const STAND_IN_FRAME: BodyFrame = {
+  hipM: HIP_HEIGHT_M,
+  shoulderM: SHOULDER_HEIGHT_M,
+  thighM: THIGH_LENGTH_M,
+  shinM: SHIN_LENGTH_M,
+  upperArmM: UPPER_ARM_LENGTH_M,
+  forearmM: FOREARM_LENGTH_M,
+  ankleM: ANKLE_HEIGHT_M,
+  cushionM: 0,
+  thighPadM: 0
+};
+
+/** How far below a cushion's surface the root of someone sitting on it belongs. */
+export function seatedRootDropM(rig: PedestrianRig): number {
+  return (rig.frame.hipM - rig.frame.cushionM) * rig.scale;
+}
 
 // ---------------------------------------------------------------------------
 // Shared geometry. Every rig reuses these, so a crowd only ever allocates cheap
@@ -443,7 +465,52 @@ function buildArm(
   return { shoulder, elbow, hand };
 }
 
-export function buildPedestrian(): PedestrianRig {
+function buildUmbrella(): THREE.Group {
+  const umbrella = new THREE.Group();
+  umbrella.name = 'Umbrella';
+  const canopy = new THREE.Mesh(umbrellaCanopyGeometry, pick(umbrellaCanopyMaterials));
+  canopy.position.y = 1.84;
+  canopy.castShadow = true;
+  const shaft = new THREE.Mesh(umbrellaShaftGeometry, umbrellaShaftMaterial);
+  shaft.position.y = 1.37;
+  umbrella.add(canopy, shaft);
+  umbrella.visible = false;
+  return umbrella;
+}
+
+function buildModelledPedestrian(rider: boolean): PedestrianRig {
+  const root = new THREE.Group();
+  root.name = 'Pedestrian';
+  const kit = buildKitPerson(root, rider);
+  const { body, head, legs, shins, arms, elbows, hands, feet, frame } = kit;
+  let umbrella: THREE.Object3D | null = null;
+  if (!kit.look.phone && !kit.cane && Math.random() < 0.45) {
+    umbrella = buildUmbrella();
+    umbrella.position.set(arms[0].position.x, frame.shoulderM + 0.5 - 1.84, UMBRELLA_FORWARD_M);
+    body.add(umbrella);
+  }
+  const scale = 0.95 + Math.random() * 0.1;
+  root.scale.setScalar(scale);
+  const rig: PedestrianRig = {
+    root, body, head, legs, shins, arms, elbows, hands, feet, umbrella, scale, frame, kit,
+    phaseOffset: Math.random() * Math.PI * 2,
+    strideScale: 0.95 + Math.random() * 0.1,
+    swayScale: 0.75 + Math.random() * 0.5,
+    idleVariant: kit.look.phone ? 2 : Math.random() < 0.4 ? 1 : 0
+  };
+  poseStanding(rig);
+  return rig;
+}
+
+/** Frees what belongs to one person; geometry and materials are shared by the crowd. */
+export function disposePedestrian(rig: PedestrianRig): void {
+  rig.root.removeFromParent();
+  rig.kit?.dispose();
+}
+
+/** A person from the modelled kit, or a simple stand-in until it has loaded. */
+export function buildPedestrian({ rider = false } = {}): PedestrianRig {
+  if (peopleKitReady()) return buildModelledPedestrian(rider);
   const root = new THREE.Group();
   root.name = 'Pedestrian';
   const body = new THREE.Group();
@@ -510,16 +577,8 @@ export function buildPedestrian(): PedestrianRig {
 
   let umbrella: THREE.Object3D | null = null;
   if (Math.random() < 0.38) {
-    umbrella = new THREE.Group();
-    umbrella.name = 'Umbrella';
+    umbrella = buildUmbrella();
     umbrella.position.set(0.2, 0, 0.035);
-    const canopy = new THREE.Mesh(umbrellaCanopyGeometry, pick(umbrellaCanopyMaterials));
-    canopy.position.y = 1.84;
-    canopy.castShadow = true;
-    const shaft = new THREE.Mesh(umbrellaShaftGeometry, umbrellaShaftMaterial);
-    shaft.position.y = 1.37;
-    umbrella.add(canopy, shaft);
-    umbrella.visible = false;
     body.add(umbrella);
   }
 
@@ -540,14 +599,20 @@ export function buildPedestrian(): PedestrianRig {
     phaseOffset: Math.random() * Math.PI * 2,
     strideScale: 0.9 + Math.random() * 0.2,
     swayScale: 0.75 + Math.random() * 0.5,
-    idleVariant
+    idleVariant,
+    frame: STAND_IN_FRAME,
+    kit: null
   };
   poseStanding(rig);
   return rig;
 }
 
 export function setPedestrianUmbrella(rig: PedestrianRig, visible: boolean): void {
-  if (rig.umbrella) rig.umbrella.visible = visible;
+  if (!rig.umbrella || rig.umbrella.visible === visible) return;
+  rig.umbrella.visible = visible;
+  if (!rig.kit) return;
+  if (visible) carry(rig);
+  else hangArm(rig, 0);
 }
 
 // ---------------------------------------------------------------------------
@@ -563,6 +628,7 @@ const DEFAULT_SEAT_DROP_M = 0.42;
 // A seated shin leans this far forward of vertical, which is what leaves the
 // feet slightly ahead of the knees rather than tucked under the seat.
 const SEATED_SHIN_RAD = 0.22;
+const UMBRELLA_FORWARD_M = 0.25;
 
 function clamp(value: number, min: number, max: number): number {
   return value < min ? min : value > max ? max : value;
@@ -573,20 +639,39 @@ function clamp(value: number, min: number, max: number): number {
  * `dropM` below and `forwardM` ahead of the shoulder. Out-of-reach targets
  * resolve to a straight arm pointing at them.
  */
-function reachArm(dropM: number, forwardM: number): [number, number] {
-  const reach = UPPER_ARM_LENGTH_M + FOREARM_LENGTH_M;
+function reachArm({ upperArmM, forearmM }: BodyFrame, dropM: number, forwardM: number): [number, number] {
+  const reach = upperArmM + forearmM;
   const distance = Math.min(Math.hypot(dropM, forwardM), reach - 0.005);
   const lineRad = Math.atan2(forwardM, dropM);
   const elbowInterior = Math.acos(
     clamp(
-      (UPPER_ARM_LENGTH_M * UPPER_ARM_LENGTH_M + FOREARM_LENGTH_M * FOREARM_LENGTH_M - distance * distance) /
-        (2 * UPPER_ARM_LENGTH_M * FOREARM_LENGTH_M),
+      (upperArmM * upperArmM + forearmM * forearmM - distance * distance) /
+        (2 * upperArmM * forearmM),
       -1,
       1
     )
   );
-  const offset = Math.asin(clamp((FOREARM_LENGTH_M * Math.sin(elbowInterior)) / Math.max(distance, 1e-4), -1, 1));
+  const offset = Math.asin(clamp((forearmM * Math.sin(elbowInterior)) / Math.max(distance, 1e-4), -1, 1));
   return [-(lineRad - offset), -(Math.PI - elbowInterior)];
+}
+
+function hangArm(rig: PedestrianRig, side: 0 | 1): void {
+  rig.arms[side].rotation.set(0, 0, (side === 0 ? 1 : -1) * (rig.kit?.armOutRad ?? ARM_CLEARANCE_RAD));
+  rig.elbows[side].rotation.set(RESTING_ELBOW_RAD, 0, 0);
+}
+
+/** Puts an umbrella or phone into the hand that carries it. Returns whether that arm is busy. */
+function carry(rig: PedestrianRig): boolean {
+  if (rig.umbrella?.visible) {
+    const [shoulderRad, elbowRad] = reachArm(rig.frame, 0.16, UMBRELLA_FORWARD_M - 0.02);
+    rig.arms[0].rotation.set(shoulderRad, 0, 0);
+    rig.elbows[0].rotation.set(elbowRad, 0, 0);
+    return true;
+  }
+  if (rig.idleVariant !== 2) return false;
+  rig.arms[0].rotation.set(-0.38, 0, 0.1);
+  rig.elbows[0].rotation.set(-1.5, -0.42, 0);
+  return true;
 }
 
 /**
@@ -599,19 +684,20 @@ function reachArm(dropM: number, forwardM: number): [number, number] {
  * instead of the feet being driven through the floor by a fixed pose.
  */
 export function poseSeated(rig: PedestrianRig, seatDropM = DEFAULT_SEAT_DROP_M): void {
+  const { frame } = rig;
   const lean = 0.06 * (rig.phaseOffset > Math.PI ? 1 : -1);
   // Work in rig-local units: the root carries the per-person height scale.
   // The ankle, not the sole, is what has to land a foot's height above the floor.
-  const ankleDropM = seatDropM / rig.scale - ANKLE_HEIGHT_M;
+  const ankleDropM = seatDropM / rig.scale + frame.cushionM - frame.ankleM;
   const thighRad = clamp(
-    Math.acos(clamp((ankleDropM - SHIN_LENGTH_M * Math.cos(SEATED_SHIN_RAD)) / THIGH_LENGTH_M, -1, 1)),
+    Math.acos(clamp((ankleDropM - frame.shinM * Math.cos(SEATED_SHIN_RAD)) / frame.thighM, -1, 1)),
     1.1,
     2
   );
-  const kneeDropM = THIGH_LENGTH_M * Math.cos(thighRad);
-  const kneeForwardM = THIGH_LENGTH_M * Math.sin(thighRad);
+  const kneeDropM = frame.thighM * Math.cos(thighRad);
+  const kneeForwardM = frame.thighM * Math.sin(thighRad);
   // Whatever drop the thigh could not absorb is taken up by the shin's lean.
-  const shinRad = Math.acos(clamp((ankleDropM - kneeDropM) / SHIN_LENGTH_M, -1, 1));
+  const shinRad = Math.acos(clamp((ankleDropM - kneeDropM) / frame.shinM, -1, 1));
 
   for (let side = 0; side < 2; side++) {
     // A slight splay keeps two riders on adjacent seats from looking cloned.
@@ -621,26 +707,29 @@ export function poseSeated(rig: PedestrianRig, seatDropM = DEFAULT_SEAT_DROP_M):
     // angles above; the sole ends up flat on the floor either way.
     rig.shins[side].rotation.set(thighRad - shinRad, 0, 0);
     rig.feet[side].rotation.set(shinRad, 0, 0);
+    rig.kit?.drapes[side].rotation.copy(rig.shins[side].rotation);
   }
 
-  const shoulderDropM = SHOULDER_HEIGHT_M - HIP_HEIGHT_M;
+  const shoulderDropM = frame.shoulderM - frame.hipM;
   for (let side = 0; side < 2; side++) {
     const inward = side === 0 ? -1 : 1;
     if (rig.idleVariant === 1) {
       // Arms folded across the waist.
       rig.arms[side].rotation.set(-0.24, 0, inward * -0.06);
       rig.elbows[side].rotation.set(-1.78, inward * 0.55, 0);
-    } else if (rig.idleVariant === 2) {
+    } else if (rig.idleVariant === 2 && !(rig.kit && side === 1)) {
       // Both hands up in front, close together, looking down at a phone.
       rig.arms[side].rotation.set(-0.5, 0, inward * 0.1);
       rig.elbows[side].rotation.set(-1.52, inward * 0.52, 0);
     } else {
       // Hands resting on the knees, wherever this seat put them.
-      const [shoulderRad, elbowRad] = reachArm(shoulderDropM + kneeDropM, kneeForwardM);
-      rig.arms[side].rotation.set(shoulderRad, 0, inward * 0.13);
+      const [shoulderRad, elbowRad] = reachArm(frame, shoulderDropM + kneeDropM - frame.thighPadM, kneeForwardM - frame.thighPadM);
+      rig.arms[side].rotation.set(shoulderRad, 0, inward * (rig.kit ? 0.04 : 0.13));
       rig.elbows[side].rotation.set(elbowRad, 0, 0);
     }
   }
+
+  if (rig.kit) carry(rig);
 
   rig.body.position.y = 0;
   // Pitching the entire seated rig would tip its feet below the floor.
@@ -655,13 +744,14 @@ export function poseStandingHold(rig: PedestrianRig): void {
     rig.legs[side].rotation.set(0, 0, (side === 0 ? 1 : -1) * 0.04);
     rig.shins[side].rotation.set(0, 0, 0);
     rig.feet[side].rotation.set(0, 0, 0);
+    rig.kit?.drapes[side].rotation.set(0, 0, 0);
   }
   // Raised arm reaches up and slightly forward for the rail; the other hangs.
   rig.arms[holding].rotation.set(-2.3, 0, 0);
   rig.elbows[holding].rotation.set(-0.5, 0, 0);
   const free = holding === 0 ? 1 : 0;
-  rig.arms[free].rotation.set(-0.12, 0, (free === 0 ? 1 : -1) * ARM_CLEARANCE_RAD);
-  rig.elbows[free].rotation.set(RESTING_ELBOW_RAD, 0, 0);
+  hangArm(rig, free);
+  rig.arms[free].rotation.x = -0.12;
   rig.body.position.y = 0;
   rig.body.rotation.set(0, 0, 0);
   rig.head.rotation.set(0, 0, 0);
@@ -670,26 +760,34 @@ export function poseStandingHold(rig: PedestrianRig): void {
 /** Relaxed upright stance; also clears a seated or holding pose before walking. */
 export function poseStanding(rig: PedestrianRig): void {
   for (let side = 0; side < 2; side++) {
-    const outward = side === 0 ? 1 : -1;
     rig.legs[side].rotation.set(0, 0, 0);
     rig.shins[side].rotation.set(0, 0, 0);
     rig.feet[side].rotation.set(0, 0, 0);
-    rig.arms[side].rotation.set(0, 0, outward * ARM_CLEARANCE_RAD);
-    rig.elbows[side].rotation.set(RESTING_ELBOW_RAD, 0, 0);
+    rig.kit?.drapes[side].rotation.set(0, 0, 0);
+    hangArm(rig, side as 0 | 1);
   }
   rig.body.position.y = 0;
   rig.body.rotation.set(0, 0, 0);
   rig.head.rotation.set(0, 0, 0);
+  if (!rig.kit) return;
+  if (carry(rig) && !rig.umbrella?.visible) rig.head.rotation.x = PHONE_GAZE_RAD;
+  steadyCane(rig.kit);
 }
 
 // One full stride (both legs) per this much ground covered. Tied to distance
 // rather than time so feet never slide, whatever the walker's speed.
 const STRIDE_M = 0.78;
+const PHONE_GAZE_RAD = 0.3;
 
 /** Swings a pedestrian's limbs for the distance they have walked. */
 export function animatePedestrian(rig: PedestrianRig, distanceM: number): void {
-  const phase = (distanceM / (STRIDE_M * rig.scale * rig.strideScale)) * Math.PI + rig.phaseOffset;
+  const legScale = rig.scale * (rig.frame.hipM / HIP_HEIGHT_M);
+  const phase = (distanceM / (STRIDE_M * legScale * rig.strideScale)) * Math.PI + rig.phaseOffset;
   const swing = Math.sin(phase);
+  if (rig.kit) {
+    animateModelled(rig, rig.kit, phase, swing);
+    return;
+  }
   rig.legs[0].rotation.x = swing * 0.52;
   rig.legs[1].rotation.x = -swing * 0.52;
   // The knee only flexes on the trailing leg, which is what stops a walk cycle
@@ -706,4 +804,19 @@ export function animatePedestrian(rig: PedestrianRig, distanceM: number): void {
   rig.body.position.y = Math.abs(Math.cos(phase)) * 0.022;
   rig.body.rotation.z = Math.sin(phase * 0.5) * 0.018 * rig.swayScale;
   rig.head.rotation.y = Math.sin(phase * 0.25 + rig.phaseOffset) * 0.12;
+}
+
+function animateModelled(rig: PedestrianRig, kit: KitJoints, phase: number, swing: number): void {
+  stepLegs(kit, phase);
+  const busy = carry(rig);
+  for (let side = busy ? 1 : 0; side < 2; side++) {
+    // Counter-swings against the leg on its own side; an arm with a stick stays closer.
+    const forward = (side === 0 ? swing : -swing) * (side === 0 && kit.cane ? 0.5 : 1);
+    rig.arms[side].rotation.x = -forward * 0.36;
+    rig.elbows[side].rotation.x = RESTING_ELBOW_RAD - Math.max(0, forward) * 0.4;
+  }
+  rig.body.rotation.z = Math.cos(phase) * 0.016 * rig.swayScale;
+  if (busy && !rig.umbrella?.visible) rig.head.rotation.set(PHONE_GAZE_RAD, -0.08, 0);
+  else rig.head.rotation.set(0, Math.sin(phase * 0.25 + rig.phaseOffset) * 0.12, 0);
+  steadyCane(kit);
 }

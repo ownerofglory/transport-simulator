@@ -3,6 +3,7 @@ import { mergeGeometries } from 'three/addons/utils/BufferGeometryUtils.js';
 import { axleCylinder, pick } from './trafficMeshUtils';
 import type { WeatherKind } from '../weather';
 import { roadCarGeometries } from './roadCarGeometry';
+import { buildRoadVehicle, pickRoadVehicle, ROAD_CARS, ROAD_TRUCKS, roadVehicleModelsReady, type RoadVehicleMaterials, type RoadVehicleRig, type TrailerRig } from './roadVehicleModels';
 import { roadTruckGeometry, TRUCK_WHEEL_RADIUS_M, truckWheelPositions } from './roadTruckGeometry';
 
 export type TrafficKind = 'car' | 'truck' | 'cyclist';
@@ -19,6 +20,11 @@ export type TrafficRig = {
   wheelRadiusM: number;
   /** Cyclist legs, cycled with the wheels. */
   cranks: THREE.Object3D[];
+  trailer?: TrailerRig;
+  /** How far the vehicle reaches behind its origin, where that matters for spacing. */
+  tailM?: number;
+  /** Built before the detailed models arrived; replaced instead of reused. */
+  standIn?: boolean;
 };
 
 export type TrafficKindSpec = {
@@ -65,7 +71,7 @@ export function setTrafficWeather(kind: WeatherKind): void {
   glassMaterial.roughness = wet ? 0.07 : 0.12;
 }
 
-const carBodyMaterials = [0xb4b8bd, 0x1c1f26, 0x8b1e1e, 0x27436b, 0xe8e2d0, 0x4a4f57, 0x2f5d4a, 0xc9a227].map(
+const carBodyMaterials = [0xb4b8bd, 0x1c1f26, 0x8b1e1e, 0x27436b, 0xe8e2d0, 0x4a4f57, 0x2f5d4a, 0xc9a227, 0xeceeee].map(
   (color) => new THREE.MeshPhysicalMaterial({ color, roughness: 0.3, metalness: 0.25, clearcoat: 0.65, clearcoatRoughness: 0.23 })
 );
 
@@ -95,7 +101,22 @@ function makeWheel(tyre: THREE.BufferGeometry, rim: THREE.BufferGeometry): THREE
   return wheel;
 }
 
+const vanWhite = carBodyMaterials[carBodyMaterials.length - 1];
+
+function modelRig(id: string, paint: THREE.Material): TrafficRig {
+  const materials: RoadVehicleMaterials = {
+    paint, cargo: pick(truckBoxMaterials), glass: glassMaterial, headlamps: headlampMaterial, taillamps: taillampMaterial
+  };
+  const rig: RoadVehicleRig = buildRoadVehicle(id, materials);
+  return { ...rig, cranks: [] };
+}
+
 function buildCar(): TrafficRig {
+  if (roadVehicleModelsReady()) {
+    const id = pickRoadVehicle(ROAD_CARS);
+    // Delivery vans on German roads are overwhelmingly white.
+    return modelRig(id, id === 'delivery-van' && Math.random() < 0.7 ? vanWhite : pick(carBodyMaterials));
+  }
   const variant = pick(CAR_VARIANTS);
   const root = new THREE.Group();
   root.name = `Traffic car (${variant.name})`;
@@ -122,7 +143,7 @@ function buildCar(): TrafficRig {
     root.add(wheel);
     wheels.push(wheel);
   }
-  return { root, wheels, wheelRadiusM: variant.wheelRadiusM, cranks: [] };
+  return { root, wheels, wheelRadiusM: variant.wheelRadiusM, cranks: [], standIn: true };
 }
 
 // ---------------------------------------------------------------------------
@@ -138,6 +159,7 @@ const truckBoxMaterials = [0x46525e, 0x82858a, 0xc8cdd2].map(
 const truckAccentMaterial = new THREE.MeshStandardMaterial({ color: 0x4e8ca9, metalness: .34, roughness: .42 });
 
 function buildTruck(): TrafficRig {
+  if (roadVehicleModelsReady()) return modelRig(pickRoadVehicle(ROAD_TRUCKS), pick(truckCabMaterials));
   const root = new THREE.Group();
   root.name = 'Traffic truck (aerodynamic cab-over)';
   const model = roadTruckGeometry;
@@ -164,7 +186,7 @@ function buildTruck(): TrafficRig {
     root.add(wheel);
     return wheel;
   });
-  return { root, wheels, wheelRadiusM: TRUCK_WHEEL_RADIUS_M, cranks: [] };
+  return { root, wheels, wheelRadiusM: TRUCK_WHEEL_RADIUS_M, cranks: [], standIn: true };
 }
 
 // ---------------------------------------------------------------------------

@@ -2,7 +2,8 @@ import * as THREE from 'three';
 import { buildPathGeometry, lerpAt, pickHeightAnchors, poseAtDistance, type PathGeometry } from './trafficPath';
 import { flatDistanceM, randomGeoPointNear, type LatLon } from './trafficGeo';
 import { fetchWalkingRoute } from './pedestrianRoutingClient';
-import { animatePedestrian, buildPedestrian, setPedestrianUmbrella, type PedestrianRig } from './pedestrianMesh';
+import { animatePedestrian, buildPedestrian, disposePedestrian, setPedestrianUmbrella, type PedestrianRig } from './pedestrianMesh';
+import { loadPeopleKit, peopleKitReady } from './peopleKit';
 import { trafficDensityScale } from './trafficDensity';
 import type { TrafficDensity } from '../../app/types';
 import type { WeatherKind } from '../weather';
@@ -99,6 +100,7 @@ export class PedestrianSystem {
 
   constructor(private readonly ctx: PedestrianContext) {
     this.root.name = 'Pedestrians';
+    void loadPeopleKit();
   }
 
   setWeather(kind: WeatherKind): void {
@@ -191,6 +193,8 @@ export class PedestrianSystem {
     this.disposed = true;
     for (const controller of this.abortControllers) controller.abort();
     this.abortControllers.clear();
+    for (const pedestrian of this.active) disposePedestrian(pedestrian.rig);
+    for (const rig of this.pool) disposePedestrian(rig);
     this.active.length = 0;
     this.pool.length = 0;
     this.stationStates.clear();
@@ -311,7 +315,9 @@ export class PedestrianSystem {
   }
 
   private acquireRig(): PedestrianRig {
-    const pooled = this.pool.pop();
+    let pooled = this.pool.pop();
+    // Stand-ins from before the kit arrived retire once they have left the street.
+    while (pooled && !pooled.kit && peopleKitReady()) pooled = this.pool.pop();
     if (pooled) return pooled;
     return buildPedestrian();
   }
