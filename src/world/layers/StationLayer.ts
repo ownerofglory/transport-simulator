@@ -22,6 +22,8 @@ import { BuilderRegistry } from '../../engine/builders/BuilderRegistry';
 import { createStationStyleRegistry, orientAlongRoute, resolveStationPlacement } from '../stations';
 import type { StationStyleProvider } from '../stations';
 import type { WorldLayerContext } from './WorldLayerContext';
+import type { StationConfig } from '../../simulator/simulator-types';
+import { buildKitStops, loadStopKit, stopDesignFor } from '../stations/stopKit';
 import type { WeatherKind } from '../weather';
 import { unpack } from '../scenery/SurveyModels';
 import { HAUPTBAHNHOF_STYLE, hauptbahnhofTrack, isHauptbahnhofStadtbahn } from '../stations/styles/vvs/hauptbahnhofLayout';
@@ -75,7 +77,7 @@ export class StationLayer {
   private waldauOpening?: { centerM: number; direction: WaldauDirection };
   // Per-guideway station builders; unmapped kinds fall back to rail stations.
   private readonly builders = new BuilderRegistry<GuidewayKind, () => void>()
-    .register('bus', () => this.buildBusStops())
+    .register('bus', () => this.buildStreetStops())
     .register('ferry', () => this.buildFerryStops())
     .register('schwebebahn', () => this.buildSchwebebahnStations())
     .register('s-bahn', () => this.buildSbahnStations())
@@ -571,7 +573,28 @@ export class StationLayer {
     }
   }
 
-  private buildBusStops(): void {
+  private buildStreetStops(): void {
+    const { route, stopKit } = this.ctx;
+    if (!stopKit) {
+      this.buildBusStops(route.stations);
+      return;
+    }
+    void loadStopKit(stopKit).then(({ data, kit }) => {
+      if (this.disposed) {
+        disposeStationModel(kit);
+        return;
+      }
+      const stops = route.stations.map(station => ({ station, design: stopDesignFor(data, station) }));
+      const equipped = stops.flatMap(({ station, design }) => design ? [{ station, design }] : []);
+      if (equipped.length) this.root.add(buildKitStops(this.ctx, kit, equipped));
+      this.buildBusStops(stops.filter(({ design }) => !design).map(({ station }) => station));
+    }).catch(error => {
+      console.warn('Stop kit unavailable. Using the generic stops.', error);
+      if (!this.disposed) this.buildBusStops(route.stations);
+    });
+  }
+
+  private buildBusStops(stations: readonly StationConfig[]): void {
     const poleMaterial = new THREE.MeshStandardMaterial({ color: 0x4c555a, roughness: 0.58, metalness: 0.55 });
     const yellowMaterial = new THREE.MeshStandardMaterial({ color: 0xffdf00, roughness: 0.48 });
     const stopGreenMaterial = new THREE.MeshStandardMaterial({ color: 0x16723a, roughness: 0.5 });
@@ -584,7 +607,7 @@ export class StationLayer {
     });
     const seatMaterial = new THREE.MeshStandardMaterial({ color: 0x234e68, roughness: 0.75 });
 
-    for (const station of this.ctx.route.stations) {
+    for (const station of stations) {
       const t = THREE.MathUtils.clamp(station.distanceM / this.ctx.route.routeLengthM, 0, 1);
       const tangent = this.ctx.curve.getTangentAt(t).normalize();
       const normal = this.ctx.normalAt(t);

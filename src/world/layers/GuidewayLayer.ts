@@ -232,14 +232,16 @@ export class GuidewayLayer {
       emissiveIntensity: 0.18
     });
 
-    const street = new THREE.Mesh(this.ctx.makeRouteStrip(0, 9.2, 0, 1, 420, 0.2), asphaltMaterial);
+    // Short enough to follow a street corner on lines of any length.
+    const segments = Math.max(420, Math.ceil(this.ctx.route.routeLengthM / 5));
+    const street = new THREE.Mesh(this.ctx.makeRouteStrip(0, 9.2, 0, 1, segments, 0.2), asphaltMaterial);
     street.name = `GTFS bus street corridor ${this.ctx.route.line}`;
     street.receiveShadow = true;
     street.renderOrder = 2;
     this.root.add(street);
 
     for (const side of [-1, 1]) {
-      const sidewalk = new THREE.Mesh(this.ctx.makeRouteStrip(side * 5.45, 2.2, 0, 1, 360, 0.24), sidewalkMaterial);
+      const sidewalk = new THREE.Mesh(this.ctx.makeRouteStrip(side * 5.45, 2.2, 0, 1, segments, 0.24), sidewalkMaterial);
       sidewalk.name = `Bus corridor sidewalk ${side}`;
       sidewalk.receiveShadow = true;
       sidewalk.renderOrder = 1;

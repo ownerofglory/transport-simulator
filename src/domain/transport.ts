@@ -1,3 +1,4 @@
+import type { StopKitSource } from '../world/stations/stopKit';
 // City-specific transport mode id, kept as string so new cities can define custom modes.
 export type TransportMode = string;
 
@@ -50,6 +51,7 @@ export type TransportModeDefinition = {
   lineAccentColor?: string; // CSS/canvas color used for vehicle displays and route accents
   vehicleDesignId?: string; // optional explicit vehicle registry id, overrides vehicleFamily/vehicleKind resolution
   stationStyleId?: string; // optional station style provider id (e.g. 'vvs-stadtbahn'); falls back to guideway station builders
+  stopKit?: StopKitSource; // optional reusable stop parts; stops missing from its list keep the generic design
 };
 
 // Default Stuttgart Stadtbahn behavior used when older route data has no transportMode.
