@@ -41,6 +41,28 @@ it('places the three Milaneo blocks from their own file and keeps their neighbou
   }
 });
 
+it('places the arena, museum, gas holder and SI-Centrum on their mapped outlines', () => {
+  const feed: GtfsRouteFeed = JSON.parse(readFileSync('public/data/routes-stadtbahn.json', 'utf8'));
+  const models = stuttgartCity.mappedSceneryModels!(feed.routes.find(r => r.line === 'U3')!)
+    .filter(m => m.key.startsWith('si') || ['mhpArena', 'mercedesMuseum', 'gaisburgGasometer'].includes(m.key));
+  expect(models).toHaveLength(10);
+  for (const model of models) {
+    expect(model.seenFromCuttings).toBe(true);
+    expect(pointInsideFootprint(model.lat, model.lon, model.footprint)).toBe(true);
+    const geometry = unpack(kit(model.file!.match(/scenery\/(.*)\.json/)![1])[model.key]);
+    geometry.computeBoundingBox();
+    expect(geometry.boundingBox!.min.y).toBeLessThan(-3.9); // foundations reach the falling ground
+    const positions = geometry.getAttribute('position'), lonScale = 111_320 * Math.cos(model.lat * Math.PI / 180);
+    let outside = 0;
+    for (let i = 0; i < positions.count; i++) {
+      const lat = model.lat + positions.getZ(i) * 0.97 / 111_320, lon = model.lon - positions.getX(i) * 0.97 / lonScale;
+      if (!pointInsideFootprint(lat, lon, model.footprint)) outside++;
+    }
+    expect(outside / positions.count, model.key).toBeLessThan(0.08);
+    geometry.dispose();
+  }
+});
+
 it('swaps the simple tower for the 217 m model', async () => {
   vi.stubGlobal('fetch', vi.fn(async () => new Response(new Uint8Array(file('fernsehturm')))));
   const { skyline: group } = createStuttgartLandmarks(towerSite, () => new THREE.Vector3(), async () => 0);

@@ -1,24 +1,38 @@
-"""Export the Fernsehturm and Milaneo to compressed scenery models.
+"""Export the landmark buildings to compressed scenery models.
 
-Run: blender -b --python tools/export-landmark-buildings.py
+Run: blender -b --python tools/export-landmark-buildings.py [-- name …]
 """
 import bpy
 import gzip
 import json
+import sys
 from pathlib import Path
 
 ROOT = Path(__file__).resolve().parents[1]
-# File, model key -> (collection name start, origin in Blender metres). Milaneo's blocks stand at different
-# heights, so each origin is the point whose ground height suits its block.
+# File, model key -> (collection name starts, origin in Blender metres, lift, slope east and north). Blocks of a
+# sloping site stand at different heights, so each origin is the point whose ground height suits its block.
 FILES = {
     'fernsehturm': {'fernsehturm': ('0', (0, 0))},
     'milaneo': {'milaneoEast': ('East', (90, -20)), 'milaneoCentre': ('Centre', (0, 0)), 'milaneoWest': ('West', (-90, 0))},
+    # The terrain data bulges inside the stadium. The lift keeps the pitch above it.
+    'mhparena': {'mhpArena': (('Pitch', 'Stands', 'Roof', 'Rings'), (0, 0), .75)},
+    'mercedes-museum': {'mercedesMuseum': (('Glass', 'Ribbons', 'Roof', 'Forecourt'), (0, 0))},
+    'gaisburg-gasometer': {'gaisburgGasometer': (('Shell', 'Walkways', 'Roof', 'Lift shaft'), (0, 0))},
+    'si-centrum': {
+        'siSlab': (('Office slab', 'Spa'), (-76, -71)), 'siCasino': ('Casino', (-150, -60)),
+        'siTheatre': (('Hotel tower', 'Arcade', 'Apollo'), (53, -82)), 'siPalladium': ('Palladium', (37, 70)),
+        'siCinema': ('Cinema', (63, 64)), 'siSuites': ('Suites', (-20, 126)),
+        'siColonnade': ('Colonnade', (60, 95), 0, (-.0154, -.0272)),
+    },
 }
+wanted = sys.argv[sys.argv.index('--') + 1:] if '--' in sys.argv else FILES
 
-for name, models in FILES.items():
+for name in wanted:
+    models = FILES[name]
     bpy.ops.wm.open_mainfile(filepath=str(ROOT / f'blender/buildings/{name}.blend'))
     result = {}
-    for key, (prefix, (east, north)) in models.items():
+    for key, (prefix, (east, north), *rest) in models.items():
+        lift, (fall_east, fall_north) = (*rest, *(0, (0, 0))[len(rest):])
         index, triangles = {}, []
         for collection in bpy.context.scene.collection.children:
             if not collection.name.startswith(prefix):
@@ -29,7 +43,9 @@ for name, models in FILES.items():
                 color = shader.inputs['Base Color'].default_value[:3]
                 rgb = sum(round(v * 255) << (16 - 8 * i) for i, v in enumerate(color))
                 # App axes: x west, y up, z north, as in projectGeo.
-                points = [(round((east - v.co.x) * 1000), round(v.co.z * 1000), round((v.co.y - north) * 1000)) for v in mesh.vertices]
+                points = [(round((east - v.co.x) * 1000),
+                           round((v.co.z + lift + (v.co.x - east) * fall_east + (v.co.y - north) * fall_north) * 1000),
+                           round((v.co.y - north) * 1000)) for v in mesh.vertices]
                 mesh.calc_loop_triangles()
                 for tri in mesh.loop_triangles:
                     corners = [points[i] for i in tri.vertices]
