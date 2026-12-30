@@ -158,7 +158,7 @@ export function ExploreHud({
         </div>
       </div>
 
-      {panel === 'time' && <ConditionsPanel onClose={() => onPanel(null)} onTitleTap={onTitleTap}>{conditions}</ConditionsPanel>}
+      {panel === 'time' && <ConditionsPanel events={!!city.createEvents} onClose={() => onPanel(null)} onTitleTap={onTitleTap}>{conditions}</ConditionsPanel>}
       {panel === 'contact' && <ContactPanel onClose={() => onPanel(null)} />}
       {panel === 'more' && (
         <div className="xp-panel xp-menu" role="group" aria-label="More">

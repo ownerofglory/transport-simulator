@@ -3,6 +3,7 @@ import * as THREE from 'three';
 import type { AnnouncementProfile } from '../features/announcements/types';
 import type { DemoRoute, RouteFeedManifest } from '../route';
 import type { LandmarkZone } from '../landmarks';
+import type { CityEvents, CityEventsContext } from '../world/events/types';
 import type { TransportMode, TransportModeDefinition } from '../domain/transport';
 
 // Lightweight city entry used by the public city catalog.
@@ -85,4 +86,7 @@ export type CityDefinition = CityCatalogEntry & {
   sceneryBuildingModels?: (route: DemoRoute, lat: number, lon: number, height?: number) => readonly string[] | undefined;
   mappedSceneryModels?: (route: DemoRoute) => readonly MappedSceneryModel[];
   landmarkFactory?: CityLandmarkFactory;
+
+  // Optional festivals, match days and surprises along the route, chosen in the conditions panel.
+  createEvents?: (context: CityEventsContext) => CityEvents;
 };

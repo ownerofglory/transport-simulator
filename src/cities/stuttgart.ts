@@ -1,3 +1,4 @@
+import { StuttgartEvents } from '../world/events/StuttgartEvents';
 import { charlottenplatzProfile } from '../world/stations/styles/vvs/charlottenplatzProfile';
 import { prepareOldtimerStations } from '../world/stations/styles/vvs/oldtimerStations';
 import { betweenStops } from '../world/scenery/detailSection';
@@ -257,5 +258,6 @@ export const stuttgartCity: CityDefinition = {
     if (centre < 2100 && height >= 11) return historic;
     return ['sillenbuch', 'heumaden', 'silberwald', 'u12House', 'terrace', 'rowHouse'];
   },
-  landmarkFactory: createStuttgartLandmarks
+  landmarkFactory: createStuttgartLandmarks,
+  createEvents: context => new StuttgartEvents(context)
 };

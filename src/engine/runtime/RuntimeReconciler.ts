@@ -1,5 +1,5 @@
 import type { CameraMode } from '../../world/CameraController';
-import type { DebugWeather, Season, TrafficDensity } from '../../app/types';
+import type { DebugWeather, EventChoice, Season, TrafficDensity } from '../../app/types';
 import type { RouteSession } from '../../simulator/SimulatorRuntime';
 import type { DesiredRuntimeState } from './DesiredRuntimeState';
 import { worldKey } from './worldKey';
@@ -12,6 +12,7 @@ export interface ReconcilerRuntime {
   setSeason(season: Season): void;
   setTime(time: 'auto' | number): void;
   setTrafficDensity(density: TrafficDensity): void;
+  setEvents(events: EventChoice): void;
   setDebugWeather(weather: DebugWeather): void;
   setAnnouncementsEnabled(enabled: boolean): void;
   setCameraMode(mode: CameraMode): void;
@@ -67,6 +68,9 @@ export class RuntimeReconciler {
     }
     if (previous?.presentation.trafficDensity !== next.presentation.trafficDensity) {
       this.runtime.setTrafficDensity(next.presentation.trafficDensity);
+    }
+    if (previous?.presentation.events !== next.presentation.events) {
+      this.runtime.setEvents(next.presentation.events);
     }
     if (previous?.presentation.debugWeather !== next.presentation.debugWeather) {
       this.runtime.setDebugWeather(next.presentation.debugWeather);

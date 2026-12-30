@@ -26,6 +26,8 @@ export function appReducer(state: AppState, action: AppAction): AppState {
       return { ...state, selectedMode: action.mode };
     case 'time-selected':
       return { ...state, selectedTime: action.time };
+    case 'events-selected':
+      return { ...state, selectedEvents: action.events };
     case 'traffic-density-selected':
       return { ...state, selectedTrafficDensity: action.density };
     case 'debug-mode-toggled':

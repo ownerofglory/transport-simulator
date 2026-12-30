@@ -7,8 +7,10 @@ import * as THREE from 'three';
 import { makeLabelTexture } from './labels';
 import type { DemoRoute } from './route';
 import type { GuidewayKind, TransportModeDefinition } from './domain/transport';
-import type { Season, TrafficDensity } from './app/types';
+import type { EventChoice, Season, TrafficDensity } from './app/types';
 import type { CityDefinition } from './cities';
+import type { CityEvents } from './world/events/types';
+import { readSeatAnchors } from './vehicles/interiorSeating';
 import type { CameraMode } from './world/CameraController';
 import { CameraSystem } from './engine/systems/CameraSystem';
 import { LightingSystem } from './engine/systems/LightingSystem';
@@ -58,6 +60,8 @@ export class TransitWorld {
   private pedestrians: PedestrianSystem | null = null;
   // Scheduled public-transport cohorts for cities covered by the backend graph.
   private transitPassengers: TransitPassengerSystem | null = null;
+  // Festivals, match days and surprises, where the city has any.
+  private cityEvents: CityEvents | null = null;
   private trafficDensity: TrafficDensity = 'few';
   // The active vehicle (placement, doors, interior display, visibility, lamps).
   private activeVehicle!: ActiveVehicleSystem;
@@ -252,6 +256,9 @@ export class TransitWorld {
       }
     }
 
+    this.cityEvents = this.createCityEvents();
+    if (this.cityEvents) this.scene.add(this.cityEvents.root);
+
     window.addEventListener('resize', this.onRendererResizeBound);
   }
 
@@ -270,6 +277,10 @@ export class TransitWorld {
     this.transitPassengers?.setDensity(density);
   }
 
+  setEvents(choice: EventChoice): void {
+    this.cityEvents?.setChoice(choice);
+  }
+
   setSeason(season: Season): void {
     this.currentSeason = season;
     this.lightingSystem.setSeason(season);
@@ -282,6 +293,7 @@ export class TransitWorld {
   setTimeOfDay(hour: number): void {
     this.lightingSystem.setTimeOfDay(hour);
     this.environment.setDaylightFactor(this.lightingSystem.daylightFactor());
+    this.cityEvents?.setDaylightFactor(this.lightingSystem.daylightFactor());
     this.updateVehicleLighting();
   }
 
@@ -365,6 +377,7 @@ export class TransitWorld {
     this.activeVehicle.updateInteriorDisplay(nextStation, doorsOpen);
     this.activeVehicle.place(distanceM);
     this.opposingLayer?.update(distanceM);
+    this.cityEvents?.update({ distanceM, position, doorsOpen, underground, deltaSeconds });
     this.cameraSystem.follow({
       detailWeight: weight,
       position,
@@ -412,6 +425,9 @@ export class TransitWorld {
     this.cameraSystem.dispose();
     this.lightingSystem.dispose();
     this.photoSystem.dispose();
+    // Before the vehicle, which some of the event passengers sit in.
+    this.cityEvents?.dispose();
+    this.cityEvents = null;
     this.environment.dispose();
     this.stationLayer.dispose();
     this.activeVehicle.dispose();
@@ -536,6 +552,33 @@ export class TransitWorld {
     if (!mask?.length) return false;
     const { index, fraction } = this.geoSegmentAt(t);
     return Boolean(mask[Math.min(mask.length - 1, Math.round(index + fraction))]);
+  }
+
+  private createCityEvents(): CityEvents | null {
+    if (!this.city?.createEvents || this.routeGeo.length < 2) return null;
+    const ray = new THREE.Raycaster();
+    const down = new THREE.Vector3(0, -1, 0);
+    return this.city.createEvents({
+      route: this.route,
+      activeLaneOffsetM: this.activeLaneOffsetM,
+      oppositeLaneOffsetM: this.oppositeLaneOffsetM,
+      projectGeo: (lat, lon) => this.projectGeo(lat, lon),
+      groundHeight: (lat, lon) => this.environment.terrainHeightAt(lat, lon),
+      placeOnTrack: (object, distanceM, direction, laneOffsetM) => {
+        const pose = this.trackPose(distanceM, direction, laneOffsetM);
+        object.position.copy(pose.position);
+        object.quaternion.copy(pose.quaternion);
+      },
+      platformHeightAt: (point) => {
+        // Starts below overhead lines and most canopies, but above machines and benches.
+        ray.set(point.clone().add(new THREE.Vector3(0, 3, 0)), down);
+        ray.far = 4;
+        return ray.intersectObject(this.stationLayer.root, true)[0]?.point.y;
+      },
+      vehicleCars: this.activeVehicle.cars,
+      reserveSeat: (car) => this.transitPassengers?.reserveSeat(car) ?? readSeatAnchors(car)[Math.floor(Math.random() * readSeatAnchors(car).length)] ?? null,
+      closeOppositeTrack: (range) => this.opposingLayer?.setClosedStretch(range)
+    });
   }
 
   /** Bundles shared route geometry/sampling helpers for the scene layers. */

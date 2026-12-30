@@ -257,6 +257,7 @@
 .xp-clock output { min-width: 48px; text-align: right; font-variant-numeric: tabular-nums; }
 .xp-segments { display: flex; gap: 6px; margin-top: 8px; }
 .xp-segments button { flex: 1; min-height: 44px; border-radius: 6px; background: #e9edf1; font-size: 16px; }
+.xp-segments-wrap { display: grid; grid-template-columns: repeat(3, 1fr); }
 .xp-segments button[aria-pressed='true'] { background: var(--ink); color: #ffffff; }
 
 .xp .xp-sun { width: 100%; height: 44px; appearance: none; background: transparent; }
