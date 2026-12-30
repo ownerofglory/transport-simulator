@@ -150,8 +150,8 @@ export const stuttgartCity: CityDefinition = {
   },
   // OSM relation 21173554, © OpenStreetMap contributors (ODbL).
   mappedSceneryModels: route => route.transportMode === 'stadtbahn' ? ([{
-    // The simulator's wider platform needs a small offset from the mapped footprint.
-    key: 'budapesterHotel', lat: 48.7908253, lon: 9.185493,
+    // The simulator's platform needs a small offset from the mapped footprint.
+    key: 'budapesterHotel', lat: 48.7907714, lon: 9.185493, seenFromCuttings: true,
     footprint: [[48.7905528,9.1850222],[48.7907786,9.1852358],[48.7909261,9.1853669],
       [48.7908737,9.1854468],[48.7906921,9.1857308],[48.7905445,9.1859638]]
   }, {

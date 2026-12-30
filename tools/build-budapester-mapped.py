@@ -36,6 +36,12 @@ for i in range(len(points)):
  a,b=points[i],points[(i+1)%len(points)]; delta=b-a;axis=delta.normalized();mid=(a+b)*.5
  shell.box((mid.x,mid.y,(height+ground)/2),(axis.x,axis.y),delta.length,.12,height-ground,glass)
  shell.box((mid.x,mid.y,ground/2),(axis.x,axis.y),delta.length,.12,ground,glass)
+# The street falls by about two metres along the building.
+footing=Mesh('Stone footing')
+for i in range(len(points)):
+ a,b=points[i],points[(i+1)%len(points)];axis=(b-a).normalized();mid=(a+b)*.5
+ footing.box((mid.x,mid.y,-2),(axis.x,axis.y),(b-a).length,.4,4,base)
+footing.save()
 # Triangulated roof on the mapped outline.
 vs=[Vector((p.x,p.y,height)) for p in points]
 for tri in tessellate_polygon([vs]):
