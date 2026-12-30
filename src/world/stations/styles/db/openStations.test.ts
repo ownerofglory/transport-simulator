@@ -117,6 +117,13 @@ describe('open S-Bahn stations along a route', () => {
     }
   });
 
+  it('keeps the simple Porsche Museum in a part of its own', async () => {
+    const model = await readModel('Neuwirtsh. (Porschep.)');
+    const simple = new THREE.Box3().setFromObject(model.getObjectByName('MappedBuildings')!);
+    expect(simple.max.y).toBeGreaterThan(20);
+    expect(new THREE.Box3().setFromObject(model.getObjectByName('Surroundings')!).max.y).toBeLessThan(simple.max.y);
+  });
+
   it('ends only the S60 at Böblingen', () => {
     const ending = serving('Böblingen').filter(route => openStationEndsRoute(route, 'Böblingen')).map(route => route.line);
     expect(new Set(ending)).toEqual(new Set(['S60']));

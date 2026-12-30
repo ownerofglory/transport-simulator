@@ -142,7 +142,8 @@ def pick(*keys):
     return v - math.floor(v)
 
 
-def finish(file, origin, source, cameras, ground=(.30, .29, .27), sun=(48, -32)):
+def finish(file, origin, source, cameras, ground=(.30, .29, .27), sun=(48, -32), relief=None):
+    "relief: x values, y values and rows of ground heights, for a preview on a sloping site"
     scene, collections = bpy.context.scene, {}
     for (group, material), (vs, fs, sm) in batches.items():
         collection = collections.get(group)
@@ -161,6 +162,13 @@ def finish(file, origin, source, cameras, ground=(.30, .29, .27), sun=(48, -32))
     scene.collection.children.link(stage)
     mesh = bpy.data.meshes.new('Ground')
     mesh.from_pydata([(-900, -900, -.05), (900, -900, -.05), (900, 900, -.05), (-900, 900, -.05)], [], [(0, 1, 2, 3)])
+    if relief:
+        xs, ys, rows = relief
+        n = len(xs)
+        mesh = bpy.data.meshes.new('Relief')
+        mesh.from_pydata([(x, y, z) for y, row in zip(ys, rows) for x, z in zip(xs, row)], [],
+                         [(j * n + i, j * n + i + 1, j * n + i + 1 + n, j * n + i + n)[::1 if ys[1] > ys[0] else -1]
+                          for j in range(len(ys) - 1) for i in range(n - 1)])
     mesh.materials.append(mat('Presentation ground', ground, .95))
     stage.objects.link(bpy.data.objects.new('Ground', mesh))
     for name, loc, target, lens in cameras:

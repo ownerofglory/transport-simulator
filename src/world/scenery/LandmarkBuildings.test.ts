@@ -41,11 +41,12 @@ it('places the three Milaneo blocks from their own file and keeps their neighbou
   }
 });
 
-it('places the arena, museum, gas holder and SI-Centrum on their mapped outlines', () => {
+it('places the arena, museums, gas holder, power station and SI-Centrum on their mapped outlines', () => {
   const feed: GtfsRouteFeed = JSON.parse(readFileSync('public/data/routes-stadtbahn.json', 'utf8'));
   const models = stuttgartCity.mappedSceneryModels!(feed.routes.find(r => r.line === 'U3')!)
-    .filter(m => m.key.startsWith('si') || ['mhpArena', 'mercedesMuseum', 'gaisburgGasometer'].includes(m.key));
-  expect(models).toHaveLength(10);
+    .filter(m => m.key.startsWith('si') || ['mhpArena', 'mercedesMuseum', 'gaisburgGasometer',
+      'muensterPowerStation', 'porscheMuseum'].includes(m.key));
+  expect(models).toHaveLength(12);
   for (const model of models) {
     expect(model.seenFromCuttings).toBe(true);
     expect(pointInsideFootprint(model.lat, model.lon, model.footprint)).toBe(true);
@@ -61,6 +62,14 @@ it('places the arena, museum, gas holder and SI-Centrum on their mapped outlines
     expect(outside / positions.count, model.key).toBeLessThan(0.08);
     geometry.dispose();
   }
+});
+
+it('shows the detailed buildings on the S-Bahn too, but not on buses', () => {
+  const load = (mode: string): GtfsRouteFeed => JSON.parse(readFileSync(`public/data/routes-${mode}.json`, 'utf8'));
+  const keys = stuttgartCity.mappedSceneryModels!(load('s-bahn').routes.find(r => r.line === 'S6')!).map(m => m.key);
+  expect(keys).toEqual(expect.arrayContaining(['porscheMuseum', 'porscheSculpture', 'milaneoCentre', 'lbbwTower']));
+  expect(keys).not.toContain('budapesterHotel');
+  expect(stuttgartCity.mappedSceneryModels!(load('bus').routes[0])).toEqual([]);
 });
 
 it('swaps the simple tower for the 217 m model', async () => {

@@ -18,6 +18,11 @@ FILES = {
     'mhparena': {'mhpArena': (('Pitch', 'Stands', 'Roof', 'Rings'), (0, 0), .75)},
     'mercedes-museum': {'mercedesMuseum': (('Glass', 'Ribbons', 'Roof', 'Forecourt'), (0, 0))},
     'gaisburg-gasometer': {'gaisburgGasometer': (('Shell', 'Walkways', 'Roof', 'Lift shaft'), (0, 0))},
+    # The blocks already follow the slope; the lift is the model's zero level (225 m) above the ground at its origin.
+    'muenster-power-station': {'muensterPowerStation': (
+        ('Chimney', 'Boiler houses', 'Turquoise blocks', 'Low buildings', 'Black stacks', 'New plant'), (60, 150), -7.46)},
+    'porsche-museum': {
+        'porscheMuseum': (('Museum body', 'Cores', 'Entrance level'), (0, 0)), 'porscheSculpture': ('Sculpture', (-10, 65))},
     'si-centrum': {
         'siSlab': (('Office slab', 'Spa'), (-76, -71)), 'siCasino': ('Casino', (-150, -60)),
         'siTheatre': (('Hotel tower', 'Arcade', 'Apollo'), (53, -82)), 'siPalladium': ('Palladium', (37, 70)),

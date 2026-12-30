@@ -161,6 +161,31 @@ const gaisburgGasometer: MappedSceneryModel = {
     [48.7879581,9.2196875],[48.7879831,9.2198779],[48.7880542,9.2200394],[48.7881605,9.2201473]]
 };
 
+// Site around OSM way 144441076 and its neighbours, © OpenStreetMap contributors (ODbL).
+const muensterPowerStation: MappedSceneryModel = {
+  key: 'muensterPowerStation', lat: 48.8148475, lon: 9.2198185, file: '/data/scenery/muenster-power-station.json.gz', seenFromCuttings: true,
+  footprint: [[48.8132718,9.2182813],[48.8134655,9.2180161],[48.8136236,9.2182953],[48.8136645,9.2185294],
+    [48.8138013,9.2186345],[48.8142859,9.218229],[48.8144291,9.2182835],[48.8145708,9.2182105],[48.8147358,9.2186494],
+    [48.8148708,9.2187488],[48.8151529,9.2185337],[48.8152327,9.2183152],[48.8153742,9.2182085],
+    [48.8156324,9.2188512],[48.8152537,9.2191186],[48.8151832,9.219345],[48.8152518,9.2195772],[48.8154137,9.219698],
+    [48.8154695,9.2199715],[48.8156554,9.2202478],[48.8158805,9.2203852],[48.8165464,9.2200222],
+    [48.8167137,9.2204388],[48.8161049,9.2209974],[48.8159901,9.2212118],[48.8157885,9.2212407],
+    [48.8156985,9.2215139],[48.8153503,9.2218201],[48.8149376,9.2207606],[48.814796,9.2206754],[48.814591,9.2207825],
+    [48.8144805,9.2205073],[48.8144801,9.2202145],[48.8142155,9.2198169],[48.8140605,9.2197797],
+    [48.8138609,9.2199983],[48.8136753,9.2197907],[48.8134481,9.219712],[48.81325,9.2192671],[48.8130584,9.2191952],
+    [48.8128001,9.2186228],[48.813025,9.2183513]]
+};
+
+// OSM way 30698972 and the sculpture on Porscheplatz, © OpenStreetMap contributors (ODbL).
+const porscheMuseum: MappedSceneryModel[] = [{
+  key: 'porscheMuseum', lat: 48.8343, lon: 9.1523, file: '/data/scenery/porsche-museum.json.gz', seenFromCuttings: true,
+  footprint: [[48.8340341,9.1515931],[48.8345623,9.1519711],[48.8345955,9.1525347],[48.8339667,9.1537589],
+    [48.8339011,9.1532976],[48.8340116,9.1526425],[48.8340314,9.1517268]]
+}, {
+  key: 'porscheSculpture', lat: 48.8348839, lon: 9.1521635, file: '/data/scenery/porsche-museum.json.gz', seenFromCuttings: true,
+  footprint: [[48.8348839,9.1523136],[48.8349827,9.1521635],[48.8348839,9.1520134],[48.8347851,9.1521635]]
+}];
+
 export const stuttgartCity: CityDefinition = {
   id: 'stuttgart',
   name: 'Stuttgart',
@@ -200,7 +225,7 @@ export const stuttgartCity: CityDefinition = {
     }
   },
   // OSM relation 21173554, © OpenStreetMap contributors (ODbL).
-  mappedSceneryModels: route => route.transportMode === 'stadtbahn' ? ([{
+  mappedSceneryModels: route => route.transportMode === 'stadtbahn' || route.transportMode === 's-bahn' ? ([{
     // The simulator's platform needs a small offset from the mapped footprint.
     key: 'budapesterHotel', lat: 48.7907714, lon: 9.185493, seenFromCuttings: true,
     footprint: [[48.7905528,9.1850222],[48.7907786,9.1852358],[48.7909261,9.1853669],
@@ -218,7 +243,7 @@ export const stuttgartCity: CityDefinition = {
     yaw: -0.035,
     footprint: [[48.7903567,9.1834231],[48.7903755,9.1828172],
       [48.7899762,9.1827889],[48.7899574,9.1833948]]
-  }, ...milaneoBlocks, ...siCentrum, mhpArena, mercedesMuseum, gaisburgGasometer] satisfies MappedSceneryModel[]).filter(model => route.line === 'U12' || model.key !== 'budapesterHotel') : [],
+  }, ...milaneoBlocks, ...siCentrum, mhpArena, mercedesMuseum, gaisburgGasometer, muensterPowerStation, ...porscheMuseum] satisfies MappedSceneryModel[]).filter(model => route.line === 'U12' || model.key !== 'budapesterHotel') : [],
   sceneryBuildingModels: (route, lat, lon, height = 0) => {
     if (route.transportMode !== 'stadtbahn' && route.transportMode !== 's-bahn'
       && route.transportMode !== 'zacke' && route.transportMode !== 'bus' && route.transportMode !== 'oldtimer') return;
