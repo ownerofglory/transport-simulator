@@ -13,6 +13,8 @@ export function conformSurfaceStation(
   const surroundings = model.getObjectByName('Surroundings');
   // Explore hides its own streets inside a cutting.
   if (surroundings) surroundings.visible = SURFACE_STATIONS[name].cutting !== undefined;
+  const mapped = model.getObjectByName('MappedBuildings');
+  if (mapped) mapped.visible = false;
   // A route that ends at this stop draws no rails behind it.
   const behindM = centerM - direction * 10;
   const south = model.getObjectByName('RunningWaySouth');

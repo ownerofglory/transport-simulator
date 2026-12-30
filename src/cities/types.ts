@@ -26,7 +26,7 @@ export type CityLandmarkFactory = (
   route: Array<{ lat: number; lon: number }>,
   projectGeo: (lat: number, lon: number) => THREE.Vector3,
   surfaceHeight: (lat: number, lon: number) => Promise<number>
-) => { group: THREE.Group; zones: LandmarkZone[] };
+) => { group: THREE.Group; zones: LandmarkZone[]; skyline?: THREE.Group };
 
 export type MappedSceneryModel = {
   key: string;
@@ -35,6 +35,10 @@ export type MappedSceneryModel = {
   footprint: readonly (readonly [number, number])[];
   yaw?: number;
   glowKey?: string;
+  /** Own model file, loaded only with the map tiles around it. Otherwise the shared kit holds the model. */
+  file?: string;
+  /** Stays in view from open cuttings, where the other map scenery is hidden. */
+  seenFromCuttings?: boolean;
 };
 
 // Full in-code city definition used by the app controller after catalog selection.

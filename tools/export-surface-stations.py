@@ -242,6 +242,7 @@ def export(asset, start, end, ramp, surroundings):
 
     depsgraph = bpy.context.evaluated_depsgraph_get()
     pits, torn = [], 0
+    mapped = layout.get('mappedBuildings')
     for obj in source.objects:
         if obj.type not in {'MESH', 'FONT'}:
             continue
@@ -293,6 +294,10 @@ def export(asset, start, end, ramp, surroundings):
             if is_street and 'coverM' in layout:
                 corners = [covered(corner) for corner in corners]
             part_of, limited = section, bounded
+            if is_street and mapped and obj.name.startswith(('Building façades', 'Flat roofs', 'Ribbon window bands', 'Window panes')):
+                x, y = (sum(points[i][axis] for i in face.vertices) / len(corners) for axis in (0, 1))
+                if mapped[0] < x < mapped[1] and mapped[2] < y < mapped[3]:
+                    part_of = 'MappedBuildings'
             if section == 'RunningWay' and min(abs(abs(x) - track_offset(a)) for x, _, a in corners) > (1.9 if OTHER_TRACKS else 2.6):
                 if not OTHER_TRACKS:
                     continue  # Rails of the branch line, which the app draws itself.

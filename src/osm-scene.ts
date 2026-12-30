@@ -1,5 +1,6 @@
 import type { CorridorTerrain } from './world/scenery/CorridorTerrain';
-import { unpack, type SurveyModel } from './world/scenery/SurveyModels';
+import { unpack } from './world/scenery/SurveyModels';
+import { loadSceneryKit, type SceneryKit } from './world/scenery/sceneryKit';
 import { steppedFootprintOrientation } from './world/scenery/SteppedFootprint';
 import { StreetBuildings } from './world/scenery/StreetBuildings';
 import { BuildingPoiIndex } from './world/scenery/BuildingPois';
@@ -15,6 +16,7 @@ export type GeoPoint = { lat: number; lon: number };
 type TileEntry = {
   abort: AbortController;
   group: THREE.Group;
+  cuttingGroup: THREE.Group;
 };
 
 type GeoJsonGeometry = {
@@ -38,13 +40,16 @@ const DEFAULT_BUILDING_HEIGHT_M = 11;
 
 export class OsmSceneStreamer {
   readonly group = new THREE.Group();
+  /** Mapped models that open cuttings keep in view. */
+  private readonly cuttingGroup = new THREE.Group();
   /** Called with the finished meshes of each tile. */
   onTileReady?: (tile: THREE.Group) => void;
   private readonly tiles = new Map<string, TileEntry>();
   private tileTemplate: Promise<string> | null = null;
   private centerKey = '';
   private disposed = false;
-  private kit?: Promise<Record<string, Omit<SurveyModel, 'placements'>>>;
+  private kit?: Promise<SceneryKit>;
+  private readonly modelFiles = new Map<string, Promise<SceneryKit>>();
   private daylight = 1;
   private readonly glowingMaterials = new Set<THREE.MeshStandardMaterial>();
 
@@ -62,15 +67,10 @@ export class OsmSceneStreamer {
     private readonly mappedModels: readonly MappedSceneryModel[] = [],
     private readonly runsAlongTrack?: (a: THREE.Vector3, b: THREE.Vector3) => boolean
   ) {
-    if (stuttgartKit) this.kit = fetch('/data/scenery/stuttgart-kit.json.gz')
-      .then(async response => {
-        if (!response.ok) throw new Error('Missing Stuttgart scenery kit');
-        const body = response.headers.get('content-encoding') === 'gzip' ? response.body : response.body?.pipeThrough(new DecompressionStream('gzip'));
-        if (!body) throw new Error('Missing scenery kit body');
-        return new Response(body).json();
-      }).catch(() => ({}));
+    if (stuttgartKit) this.kit = loadSceneryKit('/data/scenery/stuttgart-kit.json.gz').catch(() => ({}));
     this.group.name = 'OpenStreetMap streamed scenery';
-    scene.add(this.group);
+    this.cuttingGroup.name = 'Scenery seen from cuttings';
+    scene.add(this.group, this.cuttingGroup);
   }
 
   update(point: GeoPoint | undefined): void {
@@ -91,7 +91,9 @@ export class OsmSceneStreamer {
       if (Math.abs(x - center.x) <= RETAIN_RADIUS && Math.abs(y - center.y) <= RETAIN_RADIUS) continue;
       entry.abort.abort();
       this.disposeObject(entry.group);
+      this.disposeObject(entry.cuttingGroup);
       this.group.remove(entry.group);
+      this.cuttingGroup.remove(entry.cuttingGroup);
       this.tiles.delete(tileKey);
     }
   }
@@ -101,10 +103,17 @@ export class OsmSceneStreamer {
     for (const entry of this.tiles.values()) {
       entry.abort.abort();
       this.disposeObject(entry.group);
+      this.disposeObject(entry.cuttingGroup);
     }
     this.tiles.clear();
     this.glowingMaterials.clear();
     this.group.removeFromParent();
+    this.cuttingGroup.removeFromParent();
+  }
+
+  setUnderground(underground: boolean, openCutting = false): void {
+    this.group.visible = !underground;
+    this.cuttingGroup.visible = !underground || openCutting;
   }
 
   setDaylightFactor(daylight: number): void {
@@ -115,12 +124,26 @@ export class OsmSceneStreamer {
   private ensureTile(x: number, y: number): void {
     const key = `${x}/${y}`;
     if (this.tiles.has(key)) return;
-    const entry: TileEntry = { abort: new AbortController(), group: new THREE.Group() };
+    const entry: TileEntry = { abort: new AbortController(), group: new THREE.Group(), cuttingGroup: new THREE.Group() };
     entry.group.name = `OSM ${VECTOR_TILE_ZOOM}/${x}/${y}`;
     this.tiles.set(key, entry);
     this.group.add(entry.group);
+    this.cuttingGroup.add(entry.cuttingGroup);
     void this.addMappedModels(x, y, key, entry);
     void this.loadTile(x, y, key, entry);
+  }
+
+  private mappedKit(model: MappedSceneryModel): Promise<SceneryKit | undefined> {
+    if (!model.file) return Promise.resolve(this.kit);
+    let kit = this.modelFiles.get(model.file);
+    if (!kit) {
+      kit = loadSceneryKit(model.file).catch((error: unknown) => {
+        console.warn('Keeping the map buildings.', error);
+        return {};
+      });
+      this.modelFiles.set(model.file, kit);
+    }
+    return kit;
   }
 
   private async addMappedModels(x: number, y: number, key: string, entry: TileEntry): Promise<void> {
@@ -129,8 +152,8 @@ export class OsmSceneStreamer {
       return tile.x === x && tile.y === y;
     });
     if (!models.length) return;
-    const kit = await this.kit;
     for (const model of models) {
+      const kit = await this.mappedKit(model);
       if (!kit?.[model.key]) continue;
       const height = await this.surfaceHeight(model.lat, model.lon);
       if (this.disposed || this.tiles.get(key) !== entry || entry.abort.signal.aborted) return;
@@ -141,7 +164,7 @@ export class OsmSceneStreamer {
       mesh.position.y = height;
       mesh.rotation.y = model.yaw ?? 0;
       mesh.castShadow = mesh.receiveShadow = true;
-      entry.group.add(mesh);
+      (model.seenFromCuttings ? entry.cuttingGroup : entry.group).add(mesh);
       if (model.glowKey && kit[model.glowKey]) {
         const material = new THREE.MeshStandardMaterial({ vertexColors: true, roughness: 0.6, side: THREE.DoubleSide,
           emissive: 0x006dff, emissiveIntensity: (1 - this.daylight) * 1.8 });
@@ -598,6 +621,14 @@ export class OsmSceneStreamer {
     const geometries: THREE.BufferGeometry[] = [];
     const kit = await this.kit;
     const instances = new Map<string, THREE.Matrix4[]>();
+    // A large footprint can reach into tiles other than the one that holds its model.
+    const mapped = (await Promise.all(this.mappedModels.map(async model => {
+      const reachesTile = !model.file || model.footprint.some(([lat, lon]) => {
+        const corner = geoToTile({ lat, lon }, VECTOR_TILE_ZOOM);
+        return corner.x === tileX && corner.y === tileY;
+      });
+      return reachesTile && (await this.mappedKit(model))?.[model.key] ? [model] : [];
+    }))).flat();
 
     for (let index = 0; index < layer.length; index++) {
       const feature = layer.feature(index);
@@ -616,7 +647,7 @@ export class OsmSceneStreamer {
         const anchor = polygon[0]?.[0];
         if (anchor && this.buildingIsExcluded(anchor[1], anchor[0])) continue;
         const ringPoints = polygon[0]?.slice(0, -1) ?? [];
-        if (ringPoints.length && this.mappedModels.some(model => kit?.[model.key] && pointInsideFootprint(
+        if (ringPoints.length && mapped.some(model => pointInsideFootprint(
           ringPoints.reduce((sum, p) => sum + p[1], 0) / ringPoints.length,
           ringPoints.reduce((sum, p) => sum + p[0], 0) / ringPoints.length, model.footprint))) continue;
         if (this.trackClearance && polygon[0]?.some(([lon, lat], index, ring) => {

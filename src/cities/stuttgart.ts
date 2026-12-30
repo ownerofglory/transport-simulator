@@ -97,6 +97,19 @@ const fallbackManifest: RouteFeedManifest = {
   ]
 };
 
+// OSM relation 3898761, © OpenStreetMap contributors (ODbL). The site slopes, so each block takes the ground height at its own point.
+const milaneoBlocks: MappedSceneryModel[] = [
+  { key: 'milaneoEast', lat: 48.7910933, lon: 9.1846182 },
+  { key: 'milaneoCentre', lat: 48.7912730, lon: 9.1833910 },
+  { key: 'milaneoWest', lat: 48.7912730, lon: 9.1821638 }
+].map(block => ({
+  ...block,
+  file: '/data/scenery/milaneo.json.gz',
+  seenFromCuttings: true,
+  footprint: [[48.7906808,9.1815188],[48.7906236,9.1825834],[48.7905512,9.1848186],[48.7910510,9.1852593],
+    [48.7916151,9.1843985],[48.7917376,9.1841137],[48.7919343,9.1829146],[48.7919863,9.1816375]]
+}));
+
 export const stuttgartCity: CityDefinition = {
   id: 'stuttgart',
   name: 'Stuttgart',
@@ -154,7 +167,7 @@ export const stuttgartCity: CityDefinition = {
     yaw: -0.035,
     footprint: [[48.7903567,9.1834231],[48.7903755,9.1828172],
       [48.7899762,9.1827889],[48.7899574,9.1833948]]
-  }] satisfies MappedSceneryModel[]).filter(model => route.line === 'U12' || model.key !== 'budapesterHotel') : [],
+  }, ...milaneoBlocks] satisfies MappedSceneryModel[]).filter(model => route.line === 'U12' || model.key !== 'budapesterHotel') : [],
   sceneryBuildingModels: (route, lat, lon, height = 0) => {
     if (route.transportMode !== 'stadtbahn' && route.transportMode !== 's-bahn'
       && route.transportMode !== 'zacke' && route.transportMode !== 'bus' && route.transportMode !== 'oldtimer') return;
