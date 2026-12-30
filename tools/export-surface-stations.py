@@ -242,7 +242,7 @@ def export(asset, start, end, ramp, surroundings):
 
     depsgraph = bpy.context.evaluated_depsgraph_get()
     pits, torn = [], 0
-    mapped = layout.get('mappedBuildings', [])
+    mapped, mapped_trees = layout.get('mappedBuildings', []), layout.get('mappedTrees', [])
     for obj in source.objects:
         if obj.type not in {'MESH', 'FONT'}:
             continue
@@ -294,9 +294,13 @@ def export(asset, start, end, ramp, surroundings):
             if is_street and 'coverM' in layout:
                 corners = [covered(corner) for corner in corners]
             part_of, limited = section, bounded
-            if is_street and mapped and obj.name.startswith(('Building façades', 'Flat roofs', 'Ribbon window bands', 'Window panes')):
+            if is_street and mapped and obj.name.startswith(('Building façades', 'Façade ', 'Flat roofs', 'Ribbon window bands', 'Window panes')):
                 x, y = (sum(points[i][axis] for i in face.vertices) / len(corners) for axis in (0, 1))
                 if any(x0 < x < x1 and y0 < y < y1 for x0, x1, y0, y1 in mapped):
+                    part_of = 'MappedBuildings'
+            if tree and mapped_trees:  # whole trees, so that no crown is cut in half
+                x, y = (sum(p[axis] for p in points) / len(points) for axis in (0, 1))
+                if any(x0 < x < x1 and y0 < y < y1 for x0, x1, y0, y1 in mapped_trees):
                     part_of = 'MappedBuildings'
             if section == 'RunningWay' and min(abs(abs(x) - track_offset(a)) for x, _, a in corners) > (1.9 if OTHER_TRACKS else 2.6):
                 if not OTHER_TRACKS:

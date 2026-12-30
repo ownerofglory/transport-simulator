@@ -2537,6 +2537,8 @@
       "startM": -64,
       "endM": 76
     },
+    "mappedBuildings": [[50, 86, -62, 22], [18, 61, 67, 145]],
+    "mappedTrees": [[14, 28, -76, -41]],
     "treeThinning": 14
   },
   "Plieninger Straße": {

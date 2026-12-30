@@ -8,5 +8,7 @@ export type HudTab = 'simulator' | 'realtime';
 // world. Higher settings reuse the routes already fetched — see
 // `trafficDensityScale` — so they never cost extra routing requests.
 export type TrafficDensity = 'few' | 'medium' | 'many';
+// City events: by the calendar with rare surprises, one kind at any time, or none.
+export type EventChoice = 'auto' | 'spring' | 'volksfest' | 'match' | 'surprises' | 'none';
 // Debug-mode weather selection: a forced condition, or the live provider.
 export type DebugWeather = WeatherKind | 'auto';

@@ -71,6 +71,7 @@ export function useAppBootstrap(): BootstrapResult {
             ...(url.season && { selectedSeason: url.season }),
             ...(url.time !== undefined && { selectedTime: url.time }),
             ...(url.trafficDensity && { selectedTrafficDensity: url.trafficDensity }),
+            ...(url.events && { selectedEvents: url.events }),
             ...(url.cameraMode && { selectedCameraMode: url.cameraMode })
           }
         });

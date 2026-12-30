@@ -90,6 +90,7 @@ export function AppShell() {
         time: state.selectedTime,
         cameraMode: state.selectedCameraMode,
         trafficDensity: state.selectedTrafficDensity,
+        events: state.selectedEvents,
         debugWeather: state.debugWeather
       };
     }
@@ -105,10 +106,11 @@ export function AppShell() {
           time: state.selectedTime,
           cameraMode: state.selectedCameraMode,
           trafficDensity: state.selectedTrafficDensity,
+          events: state.selectedEvents,
           debugWeather: state.debugWeather
         }
       : null;
-  }, [survey, state.realtimeRoute, realtimeCity, catalogRoute, catalog.routes, catalog.currentCity, state.selectedMode, state.selectedStartStation, state.selectedSeason, state.selectedTime, state.selectedTrafficDensity, state.selectedCameraMode, state.debugWeather]);
+  }, [survey, state.realtimeRoute, realtimeCity, catalogRoute, catalog.routes, catalog.currentCity, state.selectedMode, state.selectedStartStation, state.selectedSeason, state.selectedTime, state.selectedTrafficDensity, state.selectedEvents, state.selectedCameraMode, state.debugWeather]);
 
   // Realtime transfers change the world imperatively, so keep presentation
   // panels aligned with the currently active journey leg.
@@ -137,10 +139,11 @@ export function AppShell() {
       time: state.selectedTime,
       cameraMode: state.selectedCameraMode,
       trafficDensity: state.selectedTrafficDensity,
+      events: state.selectedEvents,
       debugWeather: state.debugWeather,
       announcements: state.announcements
     }
-  }), [session, state.paused, liveShown, panel, state.selectedSeason, state.selectedTime, state.selectedCameraMode, state.selectedTrafficDensity, state.debugWeather, state.announcements]);
+  }), [session, state.paused, liveShown, panel, state.selectedSeason, state.selectedTime, state.selectedCameraMode, state.selectedTrafficDensity, state.selectedEvents, state.debugWeather, state.announcements]);
 
   // Low-frequency notifications (not commands) stay as one-shot subscriptions.
   useEffect(() => { runtime?.onPhotoLabel(setPhotoLabel); }, [runtime]);

@@ -1,3 +1,4 @@
+import { StuttgartEvents } from '../world/events/StuttgartEvents';
 import { charlottenplatzProfile } from '../world/stations/styles/vvs/charlottenplatzProfile';
 import { prepareOldtimerStations } from '../world/stations/styles/vvs/oldtimerStations';
 import { betweenStops } from '../world/scenery/detailSection';
@@ -110,6 +111,55 @@ const milaneoBlocks: MappedSceneryModel[] = [
     [48.7916151,9.1843985],[48.7917376,9.1841137],[48.7919343,9.1829146],[48.7919863,9.1816375]]
 }));
 
+// OSM ways 28778794, 308537708 and neighbours, © OpenStreetMap contributors (ODbL). The site falls by 9 m, so each part has its own ground height.
+const siCentrum: MappedSceneryModel[] = [
+  { key: 'siSlab', lat: 48.7225622, lon: 9.1613651 },
+  { key: 'siCasino', lat: 48.722661, lon: 9.1603574 },
+  { key: 'siTheatre', lat: 48.7224634, lon: 9.1631217 },
+  { key: 'siPalladium', lat: 48.7238288, lon: 9.1629038 },
+  { key: 'siCinema', lat: 48.7237749, lon: 9.1632579 },
+  { key: 'siSuites', lat: 48.7243319, lon: 9.1621277 },
+  { key: 'siColonnade', lat: 48.7240534, lon: 9.163217 }
+].map(part => ({
+  ...part,
+  file: '/data/scenery/si-centrum.json.gz',
+  seenFromCuttings: true,
+  footprint: [[48.7223286,9.1600715],[48.7222747,9.1605617],[48.7220412,9.1611336],[48.7222208,9.1613106],[48.722113,9.1618281],
+    [48.7217986,9.1622774],[48.7216459,9.1622911],[48.7214213,9.1628494],[48.7217897,9.1631626],
+    [48.7218615,9.1630672],[48.7221759,9.1633804],[48.7223915,9.1634757],[48.722661,9.1634349],[48.7235414,9.1636255],
+    [48.723739,9.1637209],[48.7240264,9.1636936],[48.7251943,9.1643336],[48.725302,9.1641294],[48.7242061,9.1633804],
+    [48.724278,9.1631626],[48.7242151,9.1630536],[48.7244217,9.1625089],[48.7247361,9.1624817],[48.7247092,9.162223],
+    [48.7241253,9.1616783],[48.7233347,9.1611745],[48.7229125,9.1606298],[48.7229754,9.1604528],
+    [48.7227329,9.1604119],[48.722643,9.1600579]]
+}));
+
+// OSM relation 9207449, © OpenStreetMap contributors (ODbL).
+const mhpArena: MappedSceneryModel = {
+  key: 'mhpArena', lat: 48.7923, lon: 9.232, file: '/data/scenery/mhparena.json.gz', seenFromCuttings: true,
+  footprint: [[48.7933905,9.2310846],[48.7934691,9.2316506],[48.7934025,9.2322195],[48.7932267,9.2327307],[48.7929954,9.23319],
+    [48.7927206,9.2335916],[48.792394,9.2338978],[48.7920137,9.2340074],[48.7916473,9.2338908],[48.7913281,9.2335664],
+    [48.7911106,9.2330818],[48.7910329,9.2325172],[48.7911023,9.2319414],[48.791279,9.2314329],[48.7915076,9.2309793],
+    [48.7917824,9.230579],[48.792109,9.2302658],[48.792481,9.2301633],[48.7928594,9.2302855],[48.7931795,9.2306099]]
+};
+
+// OSM relation 14292942, © OpenStreetMap contributors (ODbL).
+const mercedesMuseum: MappedSceneryModel = {
+  key: 'mercedesMuseum', lat: 48.7881, lon: 9.234, file: '/data/scenery/mercedes-museum.json.gz', seenFromCuttings: true,
+  footprint: [[48.7878435,9.2340051],[48.7879793,9.2344543],[48.7880724,9.234575],[48.7881908,9.2345765],
+    [48.7883848,9.2343217],[48.7885837,9.2338947],[48.7886002,9.2337386],[48.7885469,9.2335855],
+    [48.7883664,9.2334721],[48.7879715,9.2333984],[48.7878483,9.2334706],[48.787794,9.2336193],
+    [48.7878415,9.2339963]]
+};
+
+// OSM way 13866573, © OpenStreetMap contributors (ODbL).
+const gaisburgGasometer: MappedSceneryModel = {
+  key: 'gaisburgGasometer', lat: 48.788286, lon: 9.2196875, file: '/data/scenery/gaisburg-gasometer.json.gz', seenFromCuttings: true,
+  footprint: [[48.788286,9.2201852],[48.7884115,9.2201473],[48.7885178,9.2200394],[48.7885889,9.2198779],
+    [48.7886139,9.2196875],[48.7885889,9.2194971],[48.7885178,9.2193356],[48.7884115,9.2192277],
+    [48.788286,9.2191898],[48.7881605,9.2192277],[48.7880542,9.2193356],[48.7879831,9.2194971],
+    [48.7879581,9.2196875],[48.7879831,9.2198779],[48.7880542,9.2200394],[48.7881605,9.2201473]]
+};
+
 export const stuttgartCity: CityDefinition = {
   id: 'stuttgart',
   name: 'Stuttgart',
@@ -167,7 +217,7 @@ export const stuttgartCity: CityDefinition = {
     yaw: -0.035,
     footprint: [[48.7903567,9.1834231],[48.7903755,9.1828172],
       [48.7899762,9.1827889],[48.7899574,9.1833948]]
-  }, ...milaneoBlocks] satisfies MappedSceneryModel[]).filter(model => route.line === 'U12' || model.key !== 'budapesterHotel') : [],
+  }, ...milaneoBlocks, ...siCentrum, mhpArena, mercedesMuseum, gaisburgGasometer] satisfies MappedSceneryModel[]).filter(model => route.line === 'U12' || model.key !== 'budapesterHotel') : [],
   sceneryBuildingModels: (route, lat, lon, height = 0) => {
     if (route.transportMode !== 'stadtbahn' && route.transportMode !== 's-bahn'
       && route.transportMode !== 'zacke' && route.transportMode !== 'bus' && route.transportMode !== 'oldtimer') return;
@@ -208,5 +258,6 @@ export const stuttgartCity: CityDefinition = {
     if (centre < 2100 && height >= 11) return historic;
     return ['sillenbuch', 'heumaden', 'silberwald', 'u12House', 'terrace', 'rowHouse'];
   },
-  landmarkFactory: createStuttgartLandmarks
+  landmarkFactory: createStuttgartLandmarks,
+  createEvents: context => new StuttgartEvents(context)
 };

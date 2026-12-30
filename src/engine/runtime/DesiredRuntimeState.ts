@@ -1,5 +1,5 @@
 import type { CameraMode } from '../../world/CameraController';
-import type { DebugWeather, Season, TrafficDensity } from '../../app/types';
+import type { DebugWeather, EventChoice, Season, TrafficDensity } from '../../app/types';
 import type { RouteSession } from '../../simulator/SimulatorRuntime';
 
 /**
@@ -23,6 +23,7 @@ export type DesiredRuntimeState = {
     time: 'auto' | number;
     cameraMode: CameraMode;
     trafficDensity: TrafficDensity;
+    events: EventChoice;
     /** Debug-mode weather override; 'auto' follows the live provider. */
     debugWeather: DebugWeather;
     announcements: boolean;

@@ -2,7 +2,7 @@ import type { TransportMode } from '../domain/transport';
 import type { CameraMode } from '../world/CameraController';
 import type { AppState } from './AppState';
 import type { EndpointValue } from '../features/realtime/LocationField';
-import type { Mode, Season, TrafficDensity } from './types';
+import type { EventChoice, Mode, Season, TrafficDensity } from './types';
 
 export type AppUrlState = {
   city: string;
@@ -13,6 +13,7 @@ export type AppUrlState = {
   season: Season;
   time: 'auto' | number;
   trafficDensity: TrafficDensity;
+  events: EventChoice;
   cameraMode: CameraMode;
   // Live-traffic workspace flag (own key; `view` above is ride/driver mode).
   liveView?: boolean;
@@ -23,6 +24,7 @@ const CAMERA_MODES = new Set<CameraMode>(['chase', 'passenger', 'cab']);
 const RIDE_MODES = new Set<Mode>(['ride', 'driver']);
 const SEASONS = new Set<Season>(['spring', 'summer', 'autumn', 'winter']);
 const TRAFFIC_DENSITIES = new Set<TrafficDensity>(['few', 'medium', 'many']);
+const EVENT_CHOICES = new Set<EventChoice>(['auto', 'spring', 'volksfest', 'match', 'surprises', 'none']);
 
 export function readUrlState(): Partial<AppUrlState> {
   const params = new URLSearchParams(window.location.search);
@@ -61,6 +63,9 @@ export function readUrlState(): Partial<AppUrlState> {
   const traffic = params.get('traffic');
   if (traffic && TRAFFIC_DENSITIES.has(traffic as TrafficDensity)) state.trafficDensity = traffic as TrafficDensity;
 
+  const events = params.get('events');
+  if (events && EVENT_CHOICES.has(events as EventChoice)) state.events = events as EventChoice;
+
   const cameraMode = params.get('camera');
   if (cameraMode && CAMERA_MODES.has(cameraMode as CameraMode)) state.cameraMode = cameraMode as CameraMode;
 
@@ -95,6 +100,8 @@ export function writeUrlState(state: AppState): void {
   params.delete('season');
   params.set('time', state.selectedTime === 'auto' ? 'auto' : String(state.selectedTime));
   params.set('traffic', state.selectedTrafficDensity);
+  if (state.selectedEvents === 'auto') params.delete('events');
+  else params.set('events', state.selectedEvents);
   params.set('camera', state.selectedCameraMode);
 
   if (state.view === 'live') params.set('live', '1');

@@ -13,7 +13,7 @@ import {
   type PedestrianRig
 } from './pedestrianMesh';
 import { loadPeopleKit } from './peopleKit';
-import { readInteriorFloorY, readSeatAnchors } from '../../vehicles/interiorSeating';
+import { readInteriorFloorY, readSeatAnchors, type InteriorSeatAnchor } from '../../vehicles/interiorSeating';
 import { dampAngle } from './trafficPath';
 import { trafficDensityScale } from './trafficDensity';
 import type { TrafficDensity } from '../../app/types';
@@ -328,6 +328,12 @@ export class TransitPassengerSystem {
       return index;
     }
     return null;
+  }
+
+  /** Takes a seat out of use for someone this system does not manage. */
+  reserveSeat(car: THREE.Group): InteriorSeatAnchor | null {
+    const index = this.claimSeat(car);
+    return index === null ? null : readSeatAnchors(car)[index];
   }
 
   private releaseSeat(passenger: Passenger): void {

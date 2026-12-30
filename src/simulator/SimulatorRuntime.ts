@@ -6,7 +6,7 @@ import type { CameraMode } from '../world/CameraController';
 import { TransitWorld } from '../world';
 import { SimulatorClient } from './SimulatorClient';
 import { SimulatorLoop } from '../app/SimulatorLoop';
-import type { DebugWeather, Mode, Season, TrafficDensity } from '../app/types';
+import type { DebugWeather, EventChoice, Mode, Season, TrafficDensity } from '../app/types';
 import type { SimulatorSnapshotStore } from '../features/simulation/SimulatorSnapshotStore';
 import { InputState } from '../engine/runtime/InputState';
 import { RuntimeMachine } from '../engine/runtime/RuntimeMachine';
@@ -32,6 +32,7 @@ export type RouteSession = {
   time: 'auto' | number;
   cameraMode: CameraMode;
   trafficDensity: TrafficDensity;
+  events: EventChoice;
   debugWeather: DebugWeather;
 };
 
@@ -54,6 +55,7 @@ export type SimulatorCommands = {
   setSeason(season: Season): void;
   setTime(time: 'auto' | number): void;
   setTrafficDensity(density: TrafficDensity): void;
+  setEvents(events: EventChoice): void;
   setDebugWeather(weather: DebugWeather): void;
   setAnnouncementsEnabled(enabled: boolean): void;
   togglePhotoMode(): void;
@@ -313,6 +315,11 @@ export class SimulatorRuntime implements SimulatorCommands {
     this.world?.setTrafficDensity(density);
   }
 
+  setEvents(events: EventChoice): void {
+    if (this.session) this.session.events = events;
+    this.world?.setEvents(events);
+  }
+
   setDebugWeather(weather: DebugWeather): void {
     if (this.session) this.session.debugWeather = weather;
     this.world?.setWeatherOverride(weather === 'auto' ? null : weather);
@@ -397,6 +404,7 @@ export class SimulatorRuntime implements SimulatorCommands {
     this.world?.setSeason(session.season);
     this.world?.setTimeOfDay(session.time === 'auto' ? currentLocalHour() : session.time);
     this.world?.setTrafficDensity(session.trafficDensity);
+    this.world?.setEvents(session.events);
     this.world?.setWeatherOverride(session.debugWeather === 'auto' ? null : session.debugWeather);
   }
 

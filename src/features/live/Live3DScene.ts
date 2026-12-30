@@ -13,6 +13,8 @@ import { LiveTunnelIndex } from './LiveTunnelIndex';
 import { LiveTunnelLayer } from './LiveTunnelLayer';
 import { LiveTrackLayer } from './LiveTrackLayer';
 import { HauptbahnhofScenery } from '../../world/scenery/HauptbahnhofScenery';
+import { WasenFair } from '../../world/events/WasenFair';
+import { fairOn } from '../../world/events/stuttgartEventPlan';
 import { LiveHauptbahnhof } from './LiveHauptbahnhof';
 import { LiveCharlottenplatz } from './LiveCharlottenplatz';
 import { LiveDegerloch } from './LiveDegerloch';
@@ -129,6 +131,8 @@ export class Live3DScene {
   private readonly stationModels: LiveStationModel[] = [];
   /** The surface terminus. LiveHauptbahnhof is the Stadtbahn stop below its forecourt. */
   private readonly terminus?: HauptbahnhofScenery;
+  /** Live shows the real day, so the fairground stands only while the festival is on. */
+  private readonly fair?: WasenFair;
   private readonly tracks: LiveTrackLayer;
   // Snaps matched rail vehicles onto their route and moves them along it.
   private readonly trackMotion: LiveTrackMotion;
@@ -258,6 +262,15 @@ export class Live3DScene {
       terminus.cutOut(this.ground);
       this.streamer.onTileReady = tile => terminus.cutOut(tile);
       this.scene.add(terminus.root);
+      const season = fairOn(new Date());
+      if (season) {
+        this.fair = new WasenFair({
+          projectGeo: (lat, lon) => this.projection.project(lat, lon),
+          groundHeight: (lat, lon) => this.terrain.surfaceHeight(lat, lon)
+        }, season);
+        this.fair.setDaylightFactor(this.daylightFactor);
+        this.scene.add(this.fair.root);
+      }
     }
 
     // One instanced block mesh per mode (≤5 draw calls for the whole fleet).
@@ -333,6 +346,7 @@ export class Live3DScene {
     for (const station of this.stationModels) station.dispose();
     this.tracks.dispose();
     this.terminus?.dispose();
+    this.fair?.dispose();
     this.streamer.dispose();
     for (const mesh of this.meshes.values()) {
       mesh.geometry.dispose();
@@ -374,6 +388,7 @@ export class Live3DScene {
     // Lamps come on around dusk (sun below ~5°); full day well above the horizon.
     this.daylightFactor = THREE.MathUtils.clamp(d.elevationDeg / 12, 0, 1);
     this.terminus?.setDaylightFactor(this.daylightFactor);
+    this.fair?.setDaylightFactor(this.daylightFactor);
     this.skyColor.setHex(d.skyColor);
     this.skyEnvironment.update('summer', now.getHours() + now.getMinutes() / 60, this.underground ? 1 : 0, this.weather);
     this.weatherSky.update('summer', now.getHours() + now.getMinutes() / 60, this.weather, this.underground);
@@ -473,6 +488,7 @@ export class Live3DScene {
       followRouteId: followRoute?.id ?? null
     });
     this.terminus?.update(this.target.x, this.target.z);
+    this.fair?.update({ position: this.target, underground: this.underground, deltaSeconds: dt });
     // Rails bake in ground height, so they are laid again once the terminus changes it.
     const trackRevision = this.terrain.revision * 2 + Number(this.terminus?.ready ?? false);
     this.tracks.update(vehicles, this.altitudeM, trackRevision, this.target);

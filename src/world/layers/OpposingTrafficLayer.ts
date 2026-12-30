@@ -32,6 +32,7 @@ export function clearMeetingPhase(phaseM: number, routeLengthM: number, isShared
 /** Oncoming services use the route's vehicle design and run on the opposite lane. */
 export class OpposingTrafficLayer {
   private readonly trains: { visual: VehicleVisualController; phaseM: number }[] = [];
+  private closed: { startM: number; endM: number } | null = null;
   readonly root = new THREE.Group();
 
   constructor(
@@ -67,9 +68,15 @@ export class OpposingTrafficLayer {
       const opposingDistance = this.ctx.guidewayKind === 'seilbahn'
         ? reverseDistance
         : this.ctx.wrapDistance(reverseDistance + phaseM);
+      visual.root.visible = !this.closed || opposingDistance < this.closed.startM || opposingDistance > this.closed.endM;
       this.ctx.updateArticulatedVehicle(visual.root, visual.cars, opposingDistance, -1, this.ctx.oppositeLaneOffsetM);
       visual.updateConnections();
     }
+  }
+
+  /** Keeps services out of sight on a stretch where something blocks their track. */
+  setClosedStretch(range: { startM: number; endM: number } | null): void {
+    this.closed = range;
   }
 
   updateExteriorLights(daylight: number): void {

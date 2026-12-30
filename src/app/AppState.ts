@@ -2,7 +2,7 @@ import type { TransportMode } from '../domain/transport';
 import type { CameraMode } from '../world/CameraController';
 import { demoRoute, type DemoRoute } from '../route';
 import type { RealtimeJourneySimulation } from '../features/realtime/journeyRoute';
-import type { DebugWeather, HudTab, Mode, Season, TrafficDensity } from './types';
+import type { DebugWeather, EventChoice, HudTab, Mode, Season, TrafficDensity } from './types';
 
 /**
  * Serializable selection state for the app. Routes are referenced by id and
@@ -29,6 +29,7 @@ export type AppState = {
   selectedSeason: Season;
   selectedTime: 'auto' | number;
   selectedTrafficDensity: TrafficDensity;
+  selectedEvents: EventChoice;
   // Hidden developer mode, unlocked by tapping the HUD title (see tapUnlock).
   // Deliberately not persisted to the URL — it is a local debugging aid.
   debugMode: boolean;
@@ -52,6 +53,7 @@ export function createInitialAppState(routeId: string = demoRoute.id): AppState 
     selectedSeason: 'summer',
     selectedTime: 'auto',
     selectedTrafficDensity: 'few',
+    selectedEvents: 'auto',
     debugMode: false,
     debugWeather: 'auto',
     selectedStartStation: 0,
