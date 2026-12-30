@@ -81,7 +81,8 @@ export class EnvironmentSystem implements EngineSystem {
           || this.ctx.route.transportMode === 'zacke' || this.ctx.route.transportMode === 'bus'
           || this.ctx.route.transportMode === 'oldtimer');
       const trackFootprints = stuttgartScenery && this.ctx.route.transportMode !== 'bus'
-        ? new TrackFootprintIndex(layerContext.curve, this.ctx.route) : undefined;
+        ? new TrackFootprintIndex(layerContext.curve, this.ctx.route, t => Math.max(
+          ...[layerContext.activeLaneOffsetM, layerContext.oppositeLaneOffsetM].map(lane => Math.abs(layerContext.laneOffsetAtT(t, lane))))) : undefined;
       this.trackFootprints = trackFootprints;
       const terminusFootprints = trackFootprints ? terminusAxes(this.ctx.route, layerContext.stationStyleId).map(axis => {
         const curve = new THREE.CatmullRomCurve3(axis.map(({ lat, lon }) => this.ctx.projectGeo(lat, lon)));
@@ -106,7 +107,16 @@ export class EnvironmentSystem implements EngineSystem {
         trackFootprints && (ring => trackFootprints.overlaps(ring) || terminusFootprints.some(index => index.overlaps(ring))),
         (lat, lon) => layerContext.curve.getPointAt(this.ctx.nearestSelectedGeoPoint(lat, lon, this.ctx.routeGeo).t),
         this.ctx.city?.mappedSceneryModels?.(this.ctx.route),
-        trackFootprints && ((a, b) => trackFootprints.runsAlong(a, b))
+        trackFootprints && ((a, b) => trackFootprints.runsAlong(a, b)),
+        {
+          besideTrack: trackFootprints && ((points, halfWidthM, oneWay) => trackFootprints.roadBeside(points, halfWidthM, oneWay)),
+          heightSmoothing: (lat, lon) => {
+            const { innerM } = this.heightCorridor();
+            return THREE.MathUtils.smoothstep(this.ctx.nearestSelectedGeoPoint(lat, lon, this.ctx.routeGeo).distanceM, innerM, innerM + 30);
+          },
+          onOwnStreet: this.ctx.guidewayKind === 'bus'
+            ? (lat, lon) => this.ctx.nearestSelectedGeoPoint(lat, lon, this.ctx.routeGeo).distanceM < 7 : undefined
+        }
       );
       this.osmScene.setDaylightFactor(this.daylight);
       if (this.ctx.city?.id === 'stuttgart') {
@@ -165,6 +175,12 @@ export class EnvironmentSystem implements EngineSystem {
     this.landmarkGroup.visible = !underground;
   }
 
+  /** Ground is level with the route up to `innerM` from it and plain terrain beyond `outerM`. */
+  private heightCorridor(): { innerM: number; outerM: number } {
+    const kind = this.ctx.guidewayKind;
+    return kind === 's-bahn' ? { innerM: 28, outerM: 110 } : kind === 'bus' ? { innerM: 20, outerM: 80 } : { innerM: 12, outerM: 52 };
+  }
+
   /**
    * Blends sampled terrain toward the route's own surface height near the
    * corridor so streamed buildings meet the track instead of floating/sinking.
@@ -175,8 +191,7 @@ export class EnvironmentSystem implements EngineSystem {
     const sampledHeight = await (this.terrain?.sample(lat, lon) ?? Promise.resolve(0));
     if (this.ctx.routeGeo.length < 2) return sampledHeight;
     const nearest = this.ctx.nearestSelectedGeoPoint(lat, lon, this.ctx.routeGeo);
-    const innerCorridorM = this.ctx.guidewayKind === 's-bahn' ? 28 : this.ctx.guidewayKind === 'bus' ? 20 : 12;
-    const outerCorridorM = this.ctx.guidewayKind === 's-bahn' ? 110 : this.ctx.guidewayKind === 'bus' ? 80 : 52;
+    const { innerM: innerCorridorM, outerM: outerCorridorM } = this.heightCorridor();
     if (nearest.distanceM >= outerCorridorM) return sampledHeight;
     let routeSurfaceHeight = this.ctx.surfaceHeightAt(nearest.t);
     // The drawn track is a curve through the shape points. Where they are far apart on a slope it leaves
