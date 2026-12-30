@@ -44,6 +44,7 @@ export type EnvironmentContext = {
 export class EnvironmentSystem implements EngineSystem {
   private readonly terrain: TerrainSampler | null;
   private readonly landmarkGroup: THREE.Group;
+  private readonly skyline?: THREE.Group;
   private readonly landmarkExclusions: LandmarkZone[];
   private osmScene: OsmSceneStreamer | null = null;
   private hauptbahnhof?: HauptbahnhofScenery;
@@ -62,6 +63,8 @@ export class EnvironmentSystem implements EngineSystem {
     this.landmarkGroup = landmarkLayer?.group ?? new THREE.Group();
     this.landmarkExclusions = landmarkLayer?.zones ?? [];
     ctx.scene.add(this.landmarkGroup);
+    this.skyline = landmarkLayer?.skyline;
+    if (this.skyline) ctx.scene.add(this.skyline);
   }
 
   /**
@@ -162,7 +165,8 @@ export class EnvironmentSystem implements EngineSystem {
    */
   setUnderground(underground: boolean, openCutting = false): void {
     if (this.ground) this.ground.visible = !underground || openCutting;
-    if (this.osmScene) this.osmScene.group.visible = !underground;
+    this.osmScene?.setUnderground(underground, openCutting);
+    if (this.skyline) this.skyline.visible = !underground || openCutting;
     this.landmarkGroup.visible = !underground;
   }
 

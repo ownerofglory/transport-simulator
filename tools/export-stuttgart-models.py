@@ -134,6 +134,8 @@ with bpy.context.temp_override(scene=scene, view_layer=layer):
         origin[1] = lo[1]
         if key.startswith('stuttgartLibrary'):
             origin = [0, 0, 0]
+        if key == 'budapesterHotel':
+            origin[1] = 0  # Its footing reaches below the street.
         print(key, size, len(triangles)//4, len(set(triangles[3::4])))
         assert max(size) < 80 and min(size) > 0
         models[key] = dict(size=size, triangles=triangles,

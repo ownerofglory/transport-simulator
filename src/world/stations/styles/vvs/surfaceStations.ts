@@ -25,6 +25,8 @@ type Layout = {
   tunnelEndM?: number;
   /** Part open to the sky. The model brings the streets around it, and tunnels continue where the hall reaches further. */
   cutting?: StationSpan;
+  /** Scene areas [x0, x1, y0, y1] of plain houses that Explore replaces with mapped scenery models. */
+  mappedBuildings?: number[][];
   /** Tunnel share of the light in the open part, where a roof covers most of it. */
   daylightShade?: number;
   /** Some lines end here and draw no rails behind the stop. */

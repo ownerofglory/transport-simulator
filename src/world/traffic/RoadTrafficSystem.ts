@@ -10,6 +10,7 @@ import {
 import { flatDistanceM, randomGeoPointNear, type LatLon } from './trafficGeo';
 import { fetchRoadRoute } from './roadRoutingClient';
 import { animateTrafficRig, pickWeightedKind, setTrafficLampsOn, setTrafficWeather, type TrafficKind, type TrafficKindSpec, type TrafficRig } from './trafficVehicleKinds';
+import { loadRoadVehicleModels, roadVehicleModelsReady, steerTrailer } from './roadVehicleModels';
 import { trafficDensityScale } from './trafficDensity';
 import type { TrafficDensity } from '../../app/types';
 import type { WeatherKind } from '../weather';
@@ -88,6 +89,7 @@ export class RoadTrafficSystem {
 
   constructor(private readonly ctx: RoadTrafficContext) {
     this.root.name = 'Road traffic';
+    void loadRoadVehicleModels();
   }
 
   /** Advances every vehicle and (rate-limited) tries to keep the population near target. */
@@ -129,6 +131,15 @@ export class RoadTrafficSystem {
       const y = this.ctx.streetHeightAt?.(pose.x, pose.z) ?? lerpAt(vehicle.trip.heightAnchorAtM, vehicle.trip.heightAnchorM, vehicle.distanceM);
       vehicle.rig.root.position.set(pose.x, y, pose.z);
       vehicle.rig.root.rotation.y = vehicle.headingRad;
+      const trailer = vehicle.rig.trailer;
+      if (trailer && visible) {
+        const axleAtM = vehicle.distanceM + trailer.kingpinM + trailer.axleM;
+        const axle = poseAtDistance(vehicle.trip.path, axleAtM, turnRadiusM);
+        // A trip that has only just begun has no road behind it: extend it straight back.
+        const missingM = Math.min(axleAtM, 0);
+        steerTrailer(trailer, vehicle.rig.root, vehicle.headingRad,
+          axle.x + Math.sin(axle.headingRad) * missingM, axle.z + Math.cos(axle.headingRad) * missingM);
+      }
       if (visible && (distanceSq <= FULL_ANIMATION_RADIUS_M * FULL_ANIMATION_RADIUS_M || this.frameIndex % FAR_ANIMATION_INTERVAL === 0)) {
         animateTrafficRig(vehicle.rig, vehicle.distanceM);
       }
@@ -171,7 +182,8 @@ export class RoadTrafficSystem {
 
     let trailingM = Infinity;
     for (const vehicle of this.active) {
-      if (vehicle.trip === trip && vehicle.distanceM < trailingM) trailingM = vehicle.distanceM;
+      const tailAtM = vehicle.distanceM - (vehicle.rig.trailer ? vehicle.rig.tailM ?? 0 : 0);
+      if (vehicle.trip === trip && tailAtM < trailingM) trailingM = tailAtM;
     }
     const gapM = FOLLOWER_GAP_MIN_M + Math.random() * (FOLLOWER_GAP_MAX_M - FOLLOWER_GAP_MIN_M);
     // Nobody on this trip yet: start it from the top rather than mid-road.
@@ -267,7 +279,8 @@ export class RoadTrafficSystem {
   }
 
   private acquireRig(spec: TrafficKindSpec): TrafficRig {
-    const pooled = this.pools.get(spec.id)?.pop();
+    let pooled = this.pools.get(spec.id)?.pop();
+    while (pooled?.standIn && roadVehicleModelsReady()) pooled = this.pools.get(spec.id)?.pop();
     if (pooled) {
       pooled.root.visible = true;
       return pooled;

@@ -1,0 +1,88 @@
+import { readFileSync } from 'node:fs';
+import { gunzipSync } from 'node:zlib';
+import { afterEach, expect, it, vi } from 'vitest';
+import * as THREE from 'three';
+import { stuttgartCity } from '../../cities/stuttgart';
+import { createStuttgartLandmarks } from '../../landmarks';
+import { OsmSceneStreamer, pointInsideFootprint } from '../../osm-scene';
+import type { GtfsRouteFeed } from '../../route';
+import type { SceneryKit } from './sceneryKit';
+import { unpack } from './SurveyModels';
+
+const file = (name: string) => readFileSync(`public/data/scenery/${name}.json.gz`);
+const kit = (name: string): SceneryKit => JSON.parse(gunzipSync(file(name)).toString());
+const towerSite = [{ lat: 48.7557623, lon: 9.1901682 }];
+
+afterEach(() => vi.unstubAllGlobals());
+
+it('places the three Milaneo blocks from their own file and keeps their neighbours', () => {
+  const feed: GtfsRouteFeed = JSON.parse(readFileSync('public/data/routes-stadtbahn.json', 'utf8'));
+  const blocks = stuttgartCity.mappedSceneryModels!(feed.routes.find(r => r.line === 'U12')!).filter(m => m.key.startsWith('milaneo'));
+  expect(blocks.map(b => b.key)).toEqual(['milaneoEast', 'milaneoCentre', 'milaneoWest']);
+  const models = kit('milaneo');
+  for (const block of blocks) {
+    expect(block.file).toBe('/data/scenery/milaneo.json.gz');
+    expect(pointInsideFootprint(block.lat, block.lon, block.footprint)).toBe(true);
+    expect(pointInsideFootprint(48.79016645, 9.183106, block.footprint)).toBe(false); // library
+    expect(pointInsideFootprint(48.7907400, 9.1855, block.footprint)).toBe(false); // hotel
+    const geometry = unpack(models[block.key]);
+    geometry.computeBoundingBox();
+    expect(geometry.boundingBox!.min.y).toBeCloseTo(-6, 2);
+    expect(geometry.boundingBox!.max.y).toBeGreaterThan(25);
+    // The app's x axis points west and its z axis north. A turned block would leave the mapped outline.
+    const positions = geometry.getAttribute('position'), lonScale = 111_320 * Math.cos(block.lat * Math.PI / 180);
+    let outside = 0;
+    for (let i = 0; i < positions.count; i++) {
+      const lat = block.lat + positions.getZ(i) * 0.98 / 111_320, lon = block.lon - positions.getX(i) * 0.98 / lonScale;
+      if (!pointInsideFootprint(lat, lon, block.footprint)) outside++;
+    }
+    expect(outside / positions.count).toBeLessThan(0.02);
+    geometry.dispose();
+  }
+});
+
+it('swaps the simple tower for the 217 m model', async () => {
+  vi.stubGlobal('fetch', vi.fn(async () => new Response(new Uint8Array(file('fernsehturm')))));
+  const { skyline: group } = createStuttgartLandmarks(towerSite, () => new THREE.Vector3(), async () => 0);
+  await vi.waitFor(() => expect(group.getObjectByName('Fernsehturm model')).toBeDefined());
+  expect(group.getObjectByName('Fernsehturm Stuttgart')!.children).toHaveLength(1);
+  const height = new THREE.Box3().setFromObject(group).max.y;
+  expect(height).toBeGreaterThan(216);
+  expect(height).toBeLessThan(219);
+});
+
+it('keeps the simple tower when the model is missing', async () => {
+  vi.stubGlobal('fetch', vi.fn(async () => new Response(null, { status: 404 })));
+  const warn = vi.spyOn(console, 'warn').mockImplementation(() => undefined);
+  const { skyline: group } = createStuttgartLandmarks(towerSite, () => new THREE.Vector3(), async () => 0);
+  await vi.waitFor(() => expect(warn).toHaveBeenCalled());
+  expect(group.getObjectByName('Fernsehturm Stuttgart')!.children.length).toBeGreaterThan(1);
+  warn.mockRestore();
+});
+
+it('keeps Milaneo in view from an open cutting and hides it in a tunnel', async () => {
+  vi.stubGlobal('fetch', vi.fn(async (url: string) => url.endsWith('milaneo.json.gz')
+    ? new Response(new Uint8Array(file('milaneo'))) : new Response(null, { status: 404 })));
+  const warn = vi.spyOn(console, 'warn').mockImplementation(() => undefined);
+  const feed: GtfsRouteFeed = JSON.parse(readFileSync('public/data/routes-stadtbahn.json', 'utf8'));
+  const blocks = stuttgartCity.mappedSceneryModels!(feed.routes.find(r => r.line === 'U12')!).filter(m => m.seenFromCuttings);
+  const scene = new THREE.Scene();
+  const streamer = new OsmSceneStreamer(scene, () => new THREE.Vector3(), async () => 0, [], undefined, false,
+    undefined, undefined, undefined, undefined, blocks);
+  streamer.update(blocks[1]);
+  await vi.waitFor(() => expect(scene.getObjectByName('Stuttgart · milaneoWest')).toBeDefined());
+  const seen = () => {
+    let visible = true;
+    for (let o = scene.getObjectByName('Stuttgart · milaneoCentre')!.parent; o; o = o.parent) visible &&= o.visible;
+    return visible;
+  };
+  expect(seen()).toBe(true);
+  streamer.setUnderground(true, true);
+  expect(seen()).toBe(true);
+  expect(streamer.group.visible).toBe(false);
+  streamer.setUnderground(true);
+  expect(seen()).toBe(false);
+  streamer.dispose();
+  expect(scene.children).toHaveLength(0);
+  warn.mockRestore();
+});

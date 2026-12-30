@@ -2,15 +2,17 @@ import * as THREE from 'three';
 import type { StationConfig } from '../../simulator/simulator-types';
 import type { LatLon } from './trafficGeo';
 import {
-  PEDESTRIAN_HIP_HEIGHT_M,
   animatePedestrian,
   buildPedestrian,
+  disposePedestrian,
   poseSeated,
   poseStanding,
   poseStandingHold,
+  seatedRootDropM,
   setPedestrianUmbrella,
   type PedestrianRig
 } from './pedestrianMesh';
+import { loadPeopleKit } from './peopleKit';
 import { readInteriorFloorY, readSeatAnchors } from '../../vehicles/interiorSeating';
 import { dampAngle } from './trafficPath';
 import { trafficDensityScale } from './trafficDensity';
@@ -76,6 +78,7 @@ export class TransitPassengerSystem {
 
   constructor(private readonly ctx: TransitPassengerContext) {
     this.root.name = 'Transit passengers';
+    void loadPeopleKit();
   }
 
   setWeather(kind: WeatherKind): void {
@@ -153,7 +156,7 @@ export class TransitPassengerSystem {
     this.disposed = true;
     for (const controller of this.controllers) controller.abort();
     this.controllers.clear();
-    for (const passenger of this.passengers) passenger.rig.root.removeFromParent();
+    for (const passenger of this.passengers) disposePedestrian(passenger.rig);
     this.passengers.length = 0;
     this.occupiedSeats.clear();
     this.seatingLayout.clear();
@@ -198,7 +201,7 @@ export class TransitPassengerSystem {
     const tangent = this.ctx.stationTangentAt(originIndex);
     const lateral = new THREE.Vector3(tangent.z, 0, -tangent.x).normalize();
     for (let index = 0; index < count; index++) {
-      const rig = buildPedestrian();
+      const rig = buildPedestrian({ rider: true });
       setPedestrianUmbrella(rig, this.wetWeather);
       // Wrapped into rows of four: a denser cohort waits further along the
       // platform instead of trailing off sideways into the track bed.
@@ -287,8 +290,8 @@ export class TransitPassengerSystem {
     if (seatIndex !== null) {
       const seat = anchors[seatIndex];
       passenger.seatIndex = seatIndex;
-      // Drop the rig so its hips land on the cushion; hip height scales with build.
-      passenger.rig.root.position.set(seat.x, seat.y - PEDESTRIAN_HIP_HEIGHT_M * passenger.rig.scale, seat.z);
+      // Drop the rig so its hips land on the cushion; the drop depends on the person.
+      passenger.rig.root.position.set(seat.x, seat.y - seatedRootDropM(passenger.rig), seat.z);
       passenger.rig.root.rotation.set(0, seat.yaw, 0);
       // How high this cushion sits above this car's floor decides how far the
       // knees come up, so the feet land on the floor in every vehicle.
@@ -348,7 +351,7 @@ export class TransitPassengerSystem {
   private removePassenger(index: number): void {
     const [passenger] = this.passengers.splice(index, 1);
     this.releaseSeat(passenger);
-    passenger.rig.root.removeFromParent();
+    disposePedestrian(passenger.rig);
   }
 }
 

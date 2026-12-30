@@ -1,4 +1,6 @@
 import * as THREE from 'three';
+import { loadSceneryKit } from './world/scenery/sceneryKit';
+import { unpack } from './world/scenery/SurveyModels';
 
 export type GeoPoint = { lat: number; lon: number };
 export type LandmarkZone = { lat: number; lon: number; radiusM: number };
@@ -33,9 +35,12 @@ export function createStuttgartLandmarks(
   route: GeoPoint[],
   projectGeo: (lat: number, lon: number) => THREE.Vector3,
   surfaceHeight: (lat: number, lon: number) => Promise<number>
-): { group: THREE.Group; zones: LandmarkZone[] } {
+): { group: THREE.Group; zones: LandmarkZone[]; skyline: THREE.Group } {
   const group = new THREE.Group();
   group.name = 'Curated Stuttgart landmark silhouettes';
+  // Tall enough to be seen from open cuttings, where the other landmarks are hidden.
+  const skyline = new THREE.Group();
+  skyline.name = 'Stuttgart skyline';
 
   // Only render landmarks within 1.4 km of the selected route.
   const nearby = LANDMARKS.filter((landmark) => distanceToRouteM(landmark, route) <= 1400);
@@ -55,7 +60,9 @@ export function createStuttgartLandmarks(
       object.receiveShadow = true;
     });
 
-    group.add(model);
+    (landmark.kind === 'tv-tower' ? skyline : group).add(model);
+
+    if (landmark.kind === 'tv-tower') void loadTvTower(model);
 
     // Height loads async so landmark creation does not block the world rebuild.
     void surfaceHeight(landmark.lat, landmark.lon)
@@ -64,7 +71,7 @@ export function createStuttgartLandmarks(
   }
 
   // Exclusion zones prevent streamed OSM buildings from overlapping curated landmarks.
-  return { group, zones: nearby.map(({ lat, lon, radiusM }) => ({ lat, lon, radiusM })) };
+  return { group, skyline, zones: nearby.map(({ lat, lon, radiusM }) => ({ lat, lon, radiusM })) };
 }
 
 /** Shared materials for all low-poly landmark silhouettes. */
@@ -194,6 +201,23 @@ function buildWeissenhof(m: LandmarkMaterials): THREE.Group {
   }
 
   return group;
+}
+
+/** Puts the Blender model in place of the simple tower, which stays if the file is unavailable. */
+async function loadTvTower(placeholder: THREE.Group): Promise<void> {
+  try {
+    const { fernsehturm } = await loadSceneryKit('/data/scenery/fernsehturm.json.gz');
+    const tower = new THREE.Mesh(unpack(fernsehturm), new THREE.MeshStandardMaterial({ vertexColors: true, roughness: 0.84, side: THREE.DoubleSide }));
+    tower.name = 'Fernsehturm model';
+    tower.receiveShadow = true;
+    for (const part of [...placeholder.children]) {
+      if (part instanceof THREE.Mesh) part.geometry.dispose(); // its materials are shared with other landmarks
+      part.removeFromParent();
+    }
+    placeholder.add(tower);
+  } catch (error) {
+    console.warn('Fernsehturm model unavailable. Keeping the simple tower.', error);
+  }
 }
 
 /** Simplified Fernsehturm: tapered shaft, observation deck, and antenna. */
