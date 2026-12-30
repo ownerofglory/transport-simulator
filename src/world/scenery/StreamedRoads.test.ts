@@ -1,6 +1,6 @@
 import { expect, it } from 'vitest';
 import * as THREE from 'three';
-import { hasCentreLine, roadStrip, roadWidth, smoothedSurfaceHeight, subdivideLine } from './StreamedRoads';
+import { pavementWidth, roadMarkings, roadStrip, roadWidth, smoothedSurfaceHeight, subdivideLine, withoutStraightPoints } from './StreamedRoads';
 
 const upward = (geometry: THREE.BufferGeometry) => {
   const p = geometry.getAttribute('position'), index = geometry.index!;
@@ -18,8 +18,16 @@ it('draws one-way carriageways and ramps narrower than two-way roads', () => {
   expect(roadWidth({ class: 'primary', oneway: 1, ramp: 1 })).toBe(5);
   expect(roadWidth({ class: 'service', oneway: 1 })).toBe(4.2);
   expect(roadWidth({ class: 'ferry' })).toBe(0);
-  expect(hasCentreLine({ class: 'secondary' })).toBe(true);
-  expect(hasCentreLine({ class: 'secondary', oneway: 1 })).toBe(false);
+});
+
+it('paints and paves roads by their kind', () => {
+  expect(roadMarkings({ class: 'minor' })).toEqual([]);
+  expect(roadMarkings({ class: 'primary', ramp: 1, oneway: 1 })).toEqual([]);
+  expect(roadMarkings({ class: 'secondary' })).toEqual([{ offsetM: 0, widthM: 0.12, dash: { lengthM: 3, gapM: 6 } }]);
+  expect(roadMarkings({ class: 'motorway', oneway: 1 })).toHaveLength(4);
+  expect(pavementWidth({ class: 'minor' })).toBe(1.6);
+  expect(pavementWidth({ class: 'service' })).toBe(0);
+  expect(pavementWidth({ class: 'motorway', oneway: 1 })).toBe(0);
 });
 
 it('splits long lines and drops repeated points', () => {
@@ -54,4 +62,11 @@ it('keeps its width in a bend, faces up and closes its ends', () => {
   geometry.computeBoundingBox();
   expect(geometry.boundingBox!.min.x).toBeCloseTo(-3, 1);
   expect(p.getY(0)).toBeCloseTo(5.1, 5);
+});
+
+it('keeps only the points that bend a road, sideways or upwards', () => {
+  const at = (x: number, y: number, z: number) => new THREE.Vector3(x, y, z);
+  const points = [at(0, 0, 0), at(12, 0.01, 0), at(24, 0, 0), at(36, 0.5, 0), at(48, 1, 0), at(48, 1, 12)];
+  expect(withoutStraightPoints(points)).toEqual([points[0], points[2], points[4], points[5]]);
+  expect(withoutStraightPoints(points.slice(0, 2))).toHaveLength(2);
 });

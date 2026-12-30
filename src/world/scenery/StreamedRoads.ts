@@ -1,4 +1,5 @@
 import * as THREE from 'three';
+import type { RoadMarking } from './RoadEdges';
 
 type RoadProperties = Record<string, string | number | boolean | undefined>;
 type SurfaceHeight = (lat: number, lon: number) => Promise<number>;
@@ -23,9 +24,24 @@ export function roadWidth(properties: RoadProperties): number {
   return ROAD_WIDTH_M[roadClass] ?? 0;
 }
 
-/** One line down the middle only makes sense where both directions share the road. */
-export function hasCentreLine(properties: RoadProperties): boolean {
-  return !isOneWay(properties) && !isSet(properties.ramp) && roadWidth(properties) >= 7;
+/** Pavements belong to streets. Motorways and slip roads have none. */
+export function pavementWidth(properties: RoadProperties): number {
+  return properties.class === 'motorway' || isSet(properties.ramp) || roadWidth(properties) < 5 ? 0 : 1.6;
+}
+
+/** Lines of an ordinary German road: 3 m dashes in town, 6 m dashes and solid edges on fast roads. */
+export function roadMarkings(properties: RoadProperties): RoadMarking[] {
+  const width = roadWidth(properties), fast = properties.class === 'motorway' || properties.class === 'trunk';
+  if (isSet(properties.ramp) || width < 6.5) return [];
+  const widthM = fast ? 0.15 : 0.12;
+  const dash = fast ? { lengthM: 6, gapM: 12 } : { lengthM: 3, gapM: 6 };
+  const edge = width / 2 - 0.4;
+  // One-way motorways have three lanes. Everything else is divided once, down the middle.
+  const lanes = fast && isOneWay(properties) && width > 9 ? [-edge / 3, edge / 3] : [0];
+  return [
+    ...lanes.map(offsetM => ({ offsetM, widthM, dash })),
+    ...(fast ? [-edge, edge].map(offsetM => ({ offsetM, widthM })) : [])
+  ];
 }
 
 export function isOneWay(properties: RoadProperties): boolean {
@@ -48,6 +64,25 @@ export function subdivideLine(line: number[][], stepM = STEP_M): number[][] {
     for (let j = 1; j <= pieces; j++) result.push([lon0 + (lon1 - lon0) * j / pieces, lat0 + (lat1 - lat0) * j / pieces]);
   }
   return result;
+}
+
+/** Drops points that a straight piece would pass within `toleranceM` anyway. */
+export function withoutStraightPoints(points: THREE.Vector3[], toleranceM = 0.03): THREE.Vector3[] {
+  const kept = [points[0]];
+  const closest = new THREE.Vector3(), piece = new THREE.Line3();
+  const split = (first: number, last: number) => {
+    let farthest = 0, worst = toleranceM;
+    piece.set(points[first], points[last]);
+    for (let i = first + 1; i < last; i++) {
+      const distance = piece.closestPointToPoint(points[i], true, closest).distanceTo(points[i]);
+      if (distance > worst) { worst = distance; farthest = i; }
+    }
+    if (!farthest) { kept.push(points[last]); return; }
+    split(first, farthest);
+    split(farthest, last);
+  };
+  split(0, points.length - 1);
+  return kept;
 }
 
 /**
