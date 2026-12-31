@@ -42,6 +42,17 @@ FILES = {
     'grabkapelle': {'grabkapelle': (('Rotunda', 'Dome', 'Porticoes', 'Hilltop', 'Stairs'), (0, 0), .7)},
     'weissenhof': {'weissenhof': (
         ('Mies block', 'Oud terrace', 'Le Corbusier', 'Citrohan', 'Stam', 'Frank', 'Behrens', 'Scharoun', 'Bourgeois', 'Schneck'), (0, 0))},
+    # Zero levels of 265.0, 230.3 and 235.2 m, minus the ground at each origin.
+    'liederhalle': {
+        'liederhalle': (('Beethovensaal', 'Mozartsaal', 'Silchersaal', 'Foyers', 'Entrance canopy', 'Pavilion', 'Covered walk'), (0, 0), 1.3),
+        'hegelsaal': (('Congress centre',), (-45, 75), -0.11),
+    },
+    'lutherkirche': {
+        'lutherkirche': (('Nave', 'Finials', 'Roofs', 'Stair turret', 'Gabled aisle', 'Choir', 'Parish rooms', 'Tower'), (0, 0), 0.0),
+    },
+    'gaisburger-kirche': {
+        'gaisburgerKirche': (('Church body', 'Entrance front', 'Roofs', 'Apse', 'Vestry', 'Tower'), (0, 0), 1.2),
+    },
     # Zero levels of 225.0, 226.2 and 402.8 m, minus the ground at each origin.
     'schleyerhalle': {'schleyerhalle': (('Schleyer-Halle', 'Folded roof', 'Low wings', 'Porsche-Arena', 'Grass bank'), (0, 0), -2.1)},
     'kursaal': {'kursaal': ((

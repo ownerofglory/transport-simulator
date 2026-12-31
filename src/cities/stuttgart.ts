@@ -211,6 +211,45 @@ const kursaal: MappedSceneryModel = {
     [48.8079976,9.2232871],[48.8081762,9.2232104],[48.8082322,9.2235207],[48.8085564,9.2233812],[48.8085501,9.2233469]]
 };
 
+// OSM ways 9720623, 135904973 and 1392633972, © OpenStreetMap contributors (ODbL).
+const liederhalle: MappedSceneryModel = {
+  key: 'liederhalle', lat: 48.7792300, lon: 9.1695000, file: '/data/scenery/liederhalle.json.gz', seenFromCuttings: true,
+  footprint: [[48.7791965,9.1687021],[48.7793933,9.1685593],[48.7794931,9.1688978],[48.7794017,9.1689699],[48.7795197,9.1689708],
+    [48.7795215,9.1692146],[48.7795650,9.1693493],[48.7794993,9.1694182],[48.7795336,9.1695477],[48.7794772,9.1696441],
+    [48.7793935,9.1698621],[48.7794264,9.1698966],[48.7795540,9.1696576],[48.7796414,9.1695756],[48.7796689,9.1696613],
+    [48.7795931,9.1697214],[48.7795472,9.1698152],[48.7795934,9.1698696],[48.7796042,9.1701607],[48.7796208,9.1702044],
+    [48.7795553,9.1702336],[48.7794950,9.1700230],[48.7794894,9.1699597],[48.7791997,9.1701980],[48.7792172,9.1702806],
+    [48.7791237,9.1703240],[48.7790745,9.1700821],[48.7791340,9.1700320],[48.7790792,9.1698734],[48.7790233,9.1699079],
+    [48.7790002,9.1698310],[48.7789841,9.1698458],[48.7788984,9.1695852],[48.7789171,9.1695723],[48.7788001,9.1692317],
+    [48.7787116,9.1692141],[48.7786772,9.1688861],[48.7788647,9.1687251],[48.7789937,9.1689115],[48.7791232,9.1686427]]
+};
+
+// OSM ways 25342665 and 135904974, the congress centre beside the Liederhalle, © OpenStreetMap contributors (ODbL).
+const hegelsaal: MappedSceneryModel = {
+  key: 'hegelsaal', lat: 48.7799037, lon: 9.1688866, file: '/data/scenery/liederhalle.json.gz', seenFromCuttings: true,
+  footprint: [[48.7800265,9.1683756],[48.7800472,9.1683922],[48.7800901,9.1683005],[48.7802412,9.1684078],[48.7802553,9.1686537],
+    [48.7802778,9.1686959],[48.7802476,9.1687406],[48.7803072,9.1688371],[48.7800482,9.1691778],[48.7800212,9.1692659],
+    [48.7800440,9.1692877],[48.7800332,9.1693209],[48.7800671,9.1693485],[48.7800031,9.1695269],[48.7799683,9.1695005],
+    [48.7799607,9.1696161],[48.7797671,9.1695678],[48.7797714,9.1694577],[48.7797183,9.1694431],[48.7797038,9.1693310],
+    [48.7795726,9.1688853],[48.7796243,9.1688493],[48.7796806,9.1686681],[48.7798411,9.1685477],[48.7798895,9.1684836],
+    [48.7799663,9.1685701]]
+};
+
+// OSM way 109928073, © OpenStreetMap contributors (ODbL).
+const lutherkirche: MappedSceneryModel = {
+  key: 'lutherkirche', lat: 48.8042600, lon: 9.2239600, file: '/data/scenery/lutherkirche.json.gz', seenFromCuttings: true,
+  footprint: [[48.8043498,9.2237118],[48.8043939,9.2237289],[48.8044476,9.2240852],[48.8040421,9.2242628],[48.8040076,9.2242345],
+    [48.8039993,9.2240862],[48.8040559,9.2240601],[48.8040272,9.2239171],[48.8040542,9.2239006],[48.8040454,9.2238567]]
+};
+
+// OSM way 241569843, © OpenStreetMap contributors (ODbL).
+const gaisburgerKirche: MappedSceneryModel = {
+  key: 'gaisburgerKirche', lat: 48.7860300, lon: 9.2180000, file: '/data/scenery/gaisburger-kirche.json.gz', seenFromCuttings: true,
+  footprint: [[48.7859783,9.2176706],[48.7861905,9.2179264],[48.7861850,9.2179386],[48.7862184,9.2179806],[48.7861704,9.2180710],
+    [48.7861889,9.2180846],[48.7861537,9.2182104],[48.7860759,9.2183417],[48.7860415,9.2183250],[48.7860197,9.2182551],
+    [48.7860376,9.2182295],[48.7858310,9.2179367],[48.7859392,9.2177096],[48.7859484,9.2177214]]
+};
+
 // Around OSM ways 5646686, 5646691, 8038824, 47205583 and 157028807, © OpenStreetMap contributors (ODbL).
 const airportTerminals: MappedSceneryModel = {
   key: 'airportTerminals', lat: 48.6896816, lon: 9.1934567, file: '/data/scenery/flughafen-terminals.json.gz', seenFromCuttings: true,
@@ -342,7 +381,7 @@ export const stuttgartCity: CityDefinition = {
     footprint: [[48.7903567,9.1834231],[48.7903755,9.1828172],
       [48.7899762,9.1827889],[48.7899574,9.1833948]]
   }, ...milaneoBlocks, ...siCentrum, mhpArena, mercedesMuseum, gaisburgGasometer, muensterPowerStation, ...porscheMuseum, schlossRosenstein, ...wilhelma,
-    schleyerhalle, kursaal, airportTerminals, a8Arch] satisfies MappedSceneryModel[])
+    schleyerhalle, kursaal, airportTerminals, liederhalle, hegelsaal, lutherkirche, gaisburgerKirche, a8Arch] satisfies MappedSceneryModel[])
     .filter(model => (route.line === 'U12' || model.key !== 'budapesterHotel') && (route.line === 'U6' || model.key !== 'a8Arch')) : [],
   sceneryBuildingModels: (route, lat, lon, height = 0) => {
     if (route.transportMode !== 'stadtbahn' && route.transportMode !== 's-bahn'
