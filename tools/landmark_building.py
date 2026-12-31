@@ -257,6 +257,28 @@ def masonry(w, stones, u0, u1, z0, z1, top=None, course=.62, seed=1, shares=(.42
             a, k = b, k + 1
 
 
+def lancet(w, m, u, half, z0, spring, o):
+    "pointed arch as one face, struck from the opposite springing points"
+    r = 2 * half
+    right = [(u - half + r * math.cos(a), spring + r * math.sin(a)) for a in (math.pi / 3 * k / 5 for k in range(6))]
+    face(w.g, m, w.p(u - half, z0, o), w.p(u + half, z0, o), *[w.p(a, b, o) for a, b in right], *[w.p(2 * u - a, b, o) for a, b in right[-2::-1]])
+
+
+def pointed(w, glass, stone, bar, u, half, z0, spring, lights=3, frame=.22):
+    "pointed window with stone frame, mullions and simple tracery"
+    lancet(w, stone, u, half + frame, z0 - frame, spring, .05)
+    lancet(w, glass, u, half, z0, spring, .08)
+    for k in range(1, lights):
+        a = u - half + 2 * half * k / lights
+        w.box(stone, a - .05, a + .05, z0, spring + half * .75, .08, .15)
+    for z in [z0 + (spring - z0) * k / 4 for k in (1, 2, 3)]:
+        w.box(bar, u - half, u + half, z - .02, z + .02, .08, .11)
+    w.box(stone, u - half, u + half, spring - .05, spring + .06, .08, .15)
+    c = [w.p(u + .42 * half * math.cos(a), spring + half * .85 + .42 * half * math.sin(a), .16) for a in (math.pi * k / 6 for k in range(12))]
+    for a, b in zip(c, c[1:] + c[:1]):
+        beam(w.g, stone, a, b, .08)
+
+
 def finish(file, origin, source, cameras, ground=(.30, .29, .27), sun=(48, -32), relief=None):
     "relief: x values, y values and rows of ground heights, for a preview on a sloping site"
     scene, collections = bpy.context.scene, {}

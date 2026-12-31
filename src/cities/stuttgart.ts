@@ -385,6 +385,39 @@ const svVersicherung: MappedSceneryModel = {
     [48.8101562,9.1910713],[48.8101700,9.1911625],[48.8101635,9.1911886],[48.8102819,9.1917702]]
 };
 
+// OSM way 105249887, © OpenStreetMap contributors (ODbL).
+const bergerKirche: MappedSceneryModel = {
+  key: 'bergerKirche', lat: 48.7966200, lon: 9.2106900, file: '/data/scenery/berger-kirche.json.gz', seenFromCuttings: true,
+  footprint: [[48.7965928,9.2110619],[48.7965248,9.2109975],[48.7964718,9.2108872],[48.7964422,9.2107510],[48.7964394,9.2106064],
+    [48.7964645,9.2104777],[48.7965145,9.2103804],[48.7965815,9.2103324],[48.7966553,9.2103426],[48.7967233,9.2104085],
+    [48.7967754,9.2105187],[48.7968050,9.2106549],[48.7968078,9.2107981],[48.7967827,9.2109281],[48.7967336,9.2110255],
+    [48.7966665,9.2110721]]
+};
+
+// OSM way 9837954, © OpenStreetMap contributors (ODbL).
+const stadtpalais: MappedSceneryModel = {
+  key: 'stadtpalais', lat: 48.7760800, lon: 9.1841000, file: '/data/scenery/stadtpalais.json.gz', seenFromCuttings: true,
+  footprint: [[48.7760367,9.1838553],[48.7760964,9.1837635],[48.7762699,9.1838878],[48.7762536,9.1840073],[48.7763409,9.1840682],
+    [48.7762648,9.1843195],[48.7761792,9.1842598],[48.7761152,9.1844711],[48.7758383,9.1842779],[48.7759020,9.1840678],
+    [48.7758176,9.1840090],[48.7758943,9.1837559]]
+};
+
+// OSM way 111828152, © OpenStreetMap contributors (ODbL).
+const mineralbadLeuze: MappedSceneryModel = {
+  key: 'mineralbadLeuze', lat: 48.7983805, lon: 9.2106000, file: '/data/scenery/mineralbad-leuze.json.gz', seenFromCuttings: true,
+  footprint: [[48.7986523,9.2101645],[48.7986812,9.2102524],[48.7987761,9.2102684],[48.7987733,9.2103103],[48.7988591,9.2104811],
+    [48.7990092,9.2103161],[48.7990328,9.2103691],[48.7990550,9.2103462],[48.7991085,9.2104604],[48.7989424,9.2106400],
+    [48.7990868,9.2109325],[48.7989735,9.2110732],[48.7988261,9.2107809],[48.7987615,9.2108557],[48.7987377,9.2108541],
+    [48.7987170,9.2108122],[48.7986486,9.2108937],[48.7986961,9.2109911],[48.7987083,9.2109745],[48.7988726,9.2112455],
+    [48.7985974,9.2116462],[48.7985091,9.2115064],[48.7984986,9.2117298],[48.7983238,9.2118330],[48.7981626,9.2115739],
+    [48.7981817,9.2113274],[48.7982896,9.2112082],[48.7983510,9.2112548],[48.7983862,9.2113083],[48.7984564,9.2113402],
+    [48.7985160,9.2112534],[48.7985161,9.2112154],[48.7985552,9.2111238],[48.7985498,9.2110914],[48.7985653,9.2110668],
+    [48.7985672,9.2110441],[48.7985579,9.2109400],[48.7985372,9.2108771],[48.7985064,9.2108246],[48.7984675,9.2107862],
+    [48.7984234,9.2107645],[48.7983773,9.2107610],[48.7983321,9.2107760],[48.7982636,9.2108416],[48.7980702,9.2104300],
+    [48.7983436,9.2101918],[48.7984283,9.2102126],[48.7984301,9.2101854],[48.7984823,9.2101974],[48.7985035,9.2101748],
+    [48.7984772,9.2100415],[48.7984975,9.2099029],[48.7986143,9.2098868]]
+};
+
 // Around OSM ways 5646686, 5646691, 8038824, 47205583 and 157028807, © OpenStreetMap contributors (ODbL).
 const airportTerminals: MappedSceneryModel = {
   key: 'airportTerminals', lat: 48.6896816, lon: 9.1934567, file: '/data/scenery/flughafen-terminals.json.gz', seenFromCuttings: true,
@@ -519,7 +552,8 @@ export const stuttgartCity: CityDefinition = {
     schleyerhalle, kursaal, airportTerminals, liederhalle, hegelsaal, lutherkirche, gaisburgerKirche,
     stGeorg, schwabenlandhalle, matthaeuskirche, mineralbadCannstatt, museumLoewentor, fontanaHotel,
     dreifaltigkeitRot, zueblinHaus, julia, romeo,
-    strassenbahnmuseum, lutherkircheFellbach, svVersicherung, a8Arch] satisfies MappedSceneryModel[])
+    strassenbahnmuseum, lutherkircheFellbach, svVersicherung,
+    bergerKirche, stadtpalais, mineralbadLeuze, a8Arch] satisfies MappedSceneryModel[])
     .filter(model => (route.line === 'U12' || model.key !== 'budapesterHotel') && (route.line === 'U6' || model.key !== 'a8Arch')) : [],
   sceneryBuildingModels: (route, lat, lon, height = 0) => {
     if (route.transportMode !== 'stadtbahn' && route.transportMode !== 's-bahn'

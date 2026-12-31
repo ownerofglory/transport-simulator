@@ -4,7 +4,7 @@ import sys
 from pathlib import Path
 
 sys.path.insert(0, str(Path(__file__).resolve().parent))
-from landmark_building import V, Wall, beam, face, finish, flat, masonry, mat, outward, settle, start, turned, turning, walls
+from landmark_building import V, Wall, beam, face, finish, flat, masonry, mat, outward, pointed, settle, start, turned, turning, walls
 
 start('Lutherkirche Fellbach')
 
@@ -31,23 +31,7 @@ DEEP = -3
 
 
 def gothic(w, u, half, z0, spring, lights=3, frame=.22):
-    "pointed window with stone frame, mullions and simple tracery"
-    def outline(h, z, s, o):
-        r = 2 * h
-        right = [(u + h - r + r * math.cos(a), s + r * math.sin(a)) for a in (math.pi / 3 * k / 5 for k in range(6))]
-        return [w.p(u - h, z, o), *[w.p(a, b, o) for a, b in right], *[w.p(2 * u - a, b, o) for a, b in right[-2::-1]]] and \
-            [w.p(u - h, z, o), w.p(u + h, z, o), *[w.p(a, b, o) for a, b in right], *[w.p(2 * u - a, b, o) for a, b in right[-2::-1]]]
-    face(w.g, TRACERY, *outline(half + frame, z0 - frame, spring, .05))
-    face(w.g, GLASS, *outline(half, z0, spring, .08))
-    for k in range(1, lights):
-        a = u - half + 2 * half * k / lights
-        w.box(TRACERY, a - .05, a + .05, z0, spring + half * .75, .08, .15)
-    for z in [z0 + (spring - z0) * k / 4 for k in (1, 2, 3)]:
-        w.box(EDGE, u - half, u + half, z - .02, z + .02, .08, .11)
-    w.box(TRACERY, u - half, u + half, spring - .05, spring + .06, .08, .15)
-    c = [w.p(u + .42 * half * math.cos(a), spring + half * .85 + .42 * half * math.sin(a), .16) for a in (math.pi * k / 6 for k in range(12))]
-    for a, b in zip(c, c[1:] + c[:1]):
-        beam(w.g, TRACERY, a, b, .08)
+    pointed(w, GLASS, TRACERY, EDGE, u, half, z0, spring, lights, frame)
 
 
 def quoins(w, u, s, z0, z1, m=QUOIN):

@@ -63,6 +63,16 @@ FILES = {
     'sv-versicherung': {
         'svVersicherung': (('East wing', 'Middle wing', 'West block', 'South block', 'Stair block', 'Entrance canopy', 'Garden terrace',), (20, 10), -3.05),
     },
+    # Lift: zero level of the model minus the ground at its origin.
+    'berger-kirche': {
+        'bergerKirche': (('Nave', 'Choir', 'Tower', 'Bell storey', 'Openwork spire', 'Churchyard',), (0, 0), 0.5),
+    },
+    'stadtpalais': {
+        'stadtpalais': (('Front block', 'Middle front', 'Portico', 'Rear block', 'Roofs',), (0, 0), 0.9),
+    },
+    'mineralbad-leuze': {
+        'mineralbadLeuze': (('Bath halls', 'Pools', 'Drums', 'Steel chimney', 'Entrance', 'Bridge buildings', 'Riverside', 'Hajek sculpture',), (0, -30), 1.3),
+    },
     # Zero levels of 286.0, 290.6 and 276.2 m, minus the ground at each origin.
     'st-georg': {
         'stGeorg': (('Nave', 'Aisle', 'Entrance block', 'Roofs', 'Sacristy and chapel', 'Tower', 'Church steps', 'Parish hall', "Priest's house",), (0, 0), -0.8),
