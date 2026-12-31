@@ -279,8 +279,8 @@ def pointed(w, glass, stone, bar, u, half, z0, spring, lights=3, frame=.22):
         beam(w.g, stone, a, b, .08)
 
 
-def finish(file, origin, source, cameras, ground=(.30, .29, .27), sun=(48, -32), relief=None):
-    "relief: x values, y values and rows of ground heights, for a preview on a sloping site"
+def finish(file, origin, source, cameras, ground=(.30, .29, .27), sun=(48, -32), relief=None, extras=None):
+    "relief: x values, y values and rows of ground heights, for a preview on a sloping site; extras adds objects to the collections"
     scene, collections = bpy.context.scene, {}
     for (group, material), (vs, fs, sm) in batches.items():
         collection = collections.get(group)
@@ -292,6 +292,8 @@ def finish(file, origin, source, cameras, ground=(.30, .29, .27), sun=(48, -32),
         mesh.materials.append(material)
         mesh.polygons.foreach_set('use_smooth', sm)
         collection.objects.link(bpy.data.objects.new(group + ' · ' + material.name, mesh))
+    if extras:
+        extras(collections)
     meshes = [o.data for o in scene.objects if o.type == 'MESH']
     print('TRIS', sum(len(p.vertices) - 2 for m in meshes for p in m.polygons), 'top', round(max(v.co.z for m in meshes for v in m.vertices), 1))
     scene['origin'], scene['source'] = origin, source

@@ -4,7 +4,7 @@ import { afterEach, expect, it, vi } from 'vitest';
 import * as THREE from 'three';
 import { stuttgartCity } from '../../cities/stuttgart';
 import { createStuttgartLandmarks } from '../../landmarks';
-import { OsmSceneStreamer, pointInsideFootprint } from '../../osm-scene';
+import { OsmSceneStreamer, pointInsideFootprint, ringInsideFootprint } from '../../osm-scene';
 import type { GtfsRouteFeed } from '../../route';
 import type { SceneryKit } from './sceneryKit';
 import { unpack } from './SurveyModels';
@@ -51,8 +51,9 @@ it('places the arenas, museums, gas holder, power station, palaces, Wilhelma, ai
       'stGeorg', 'schwabenlandhalle', 'matthaeuskirche', 'mineralbadCannstatt', 'museumLoewentor', 'fontanaHotel',
       'dreifaltigkeitRot', 'zueblinHaus', 'julia', 'romeo',
       'strassenbahnmuseum', 'lutherkircheFellbach', 'svVersicherung',
-      'bergerKirche', 'stadtpalais', 'mineralbadLeuze'].includes(m.key));
-  expect(models).toHaveLength(43);
+      'bergerKirche', 'stadtpalais', 'mineralbadLeuze',
+      'floraFauna', 'steigkirche', 'mineralbadBerg'].includes(m.key));
+  expect(models).toHaveLength(46);
   for (const model of models) {
     expect(model.seenFromCuttings).toBe(true);
     expect(pointInsideFootprint(model.lat, model.lon, model.footprint)).toBe(true);
@@ -175,4 +176,11 @@ it('keeps Milaneo in view from an open cutting and hides it in a tunnel', async 
   streamer.dispose();
   expect(scene.children).toHaveLength(0);
   warn.mockRestore();
+});
+
+it('recognises a pool that lies completely on the site of a mapped model', () => {
+  const site = [[48, 9], [48, 9.01], [48.01, 9.01], [48.01, 9]] as const;
+  expect(ringInsideFootprint([[9.002, 48.002], [9.008, 48.002], [9.005, 48.008]], site)).toBe(true);
+  expect(ringInsideFootprint([[9.002, 48.002], [9.018, 48.002], [9.005, 48.008]], site)).toBe(false);
+  expect(ringInsideFootprint([], site)).toBe(false);
 });

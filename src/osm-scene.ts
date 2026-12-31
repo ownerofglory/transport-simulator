@@ -12,7 +12,8 @@ import { PbfReader } from 'pbf';
 import * as THREE from 'three';
 import { mergeGeometries } from 'three/addons/utils/BufferGeometryUtils.js';
 import type { LandmarkZone } from './landmarks';
-import type { MappedSceneryModel } from './cities/types';
+import type { MappedSceneryModel, StreetHouseArea } from './cities/types';
+import { interiorPoint, loadStreetHouses, mountStreetHouses, type StreetHouses } from './world/scenery/StreetHouses';
 
 export type GeoPoint = { lat: number; lon: number };
 
@@ -55,6 +56,7 @@ export class OsmSceneStreamer {
   private disposed = false;
   private kit?: Promise<SceneryKit>;
   private readonly modelFiles = new Map<string, Promise<SceneryKit>>();
+  private readonly streetFiles = new Map<string, Promise<StreetHouses | undefined>>();
   private daylight = 1;
   private readonly roadTextures = new RoadTextures();
   private readonly glowingMaterials = new Set<THREE.MeshStandardMaterial>();
@@ -79,7 +81,8 @@ export class OsmSceneStreamer {
       heightSmoothing?: (lat: number, lon: number) => number;
       /** The selected line's own tracks, platforms or street, which raised kerbs and markings must not cover. */
       keepOut?: readonly Band[];
-    } = {}
+    } = {},
+    private readonly streetHouseAreas: readonly StreetHouseArea[] = []
   ) {
     if (stuttgartKit) this.kit = loadSceneryKit('/data/scenery/stuttgart-kit.json.gz').catch(() => ({}));
     this.group.name = 'OpenStreetMap streamed scenery';
@@ -145,6 +148,7 @@ export class OsmSceneStreamer {
     this.group.add(entry.group);
     this.cuttingGroup.add(entry.cuttingGroup);
     void this.addMappedModels(x, y, key, entry);
+    void this.addStreetHouses(x, y, key, entry);
     void this.loadTile(x, y, key, entry);
   }
 
@@ -159,6 +163,37 @@ export class OsmSceneStreamer {
       this.modelFiles.set(model.file, kit);
     }
     return kit;
+  }
+
+  /** Designed streets that reach into a tile. */
+  private async streetsNear(x: number, y: number): Promise<StreetHouses[]> {
+    const areas = this.streetHouseAreas.filter(({ south, west, north, east }) => {
+      const a = geoToTileFloat({ lat: north, lon: west }, VECTOR_TILE_ZOOM), b = geoToTileFloat({ lat: south, lon: east }, VECTOR_TILE_ZOOM);
+      // Tiles repeat buildings that lie up to 1/64 of a tile beyond their edge.
+      return b.x >= x - 1 / 64 && a.x <= x + 1 + 1 / 64 && b.y >= y - 1 / 64 && a.y <= y + 1 + 1 / 64;
+    });
+    return (await Promise.all(areas.map(({ file }) => {
+      if (!this.streetFiles.has(file)) this.streetFiles.set(file, loadStreetHouses(file).catch((error: unknown) => {
+        console.warn('Keeping the map buildings.', error);
+        return undefined;
+      }));
+      return this.streetFiles.get(file)!;
+    }))).filter(street => street !== undefined);
+  }
+
+  private async addStreetHouses(x: number, y: number, key: string, entry: TileEntry): Promise<void> {
+    for (const street of await this.streetsNear(x, y)) {
+      const houses = street.houses.filter(house => {
+        const tile = geoToTile(house, VECTOR_TILE_ZOOM);
+        return tile.x === x && tile.y === y;
+      });
+      const group = await mountStreetHouses(street, houses, this.projectGeo, this.surfaceHeight);
+      if (this.disposed || this.tiles.get(key) !== entry || entry.abort.signal.aborted) {
+        this.disposeObject(group);
+        return;
+      }
+      entry.cuttingGroup.add(group);
+    }
   }
 
   private async addMappedModels(x: number, y: number, key: string, entry: TileEntry): Promise<void> {
@@ -518,6 +553,8 @@ export class OsmSceneStreamer {
             ? geometry.coordinates as number[][][][]
             : [];
         for (const polygon of polygons) {
+          // A mapped model draws its own pools.
+          if (this.mappedModels.some(model => ringInsideFootprint(polygon[0], model.footprint))) continue;
           const water = await this.terrainPolygonGeometry(polygon, 0.16);
           if (water) geometries.push(water);
         }
@@ -528,6 +565,7 @@ export class OsmSceneStreamer {
     if (waterwayLayer) {
       for (let index = 0; index < waterwayLayer.length; index++) {
         const feature = waterwayLayer.feature(index);
+        if (feature.properties.brunnel === 'tunnel') continue; // buried streams run below the streets
         const kind = String(feature.properties.class ?? feature.properties.subclass ?? 'stream');
         const width = this.waterwayWidth(kind);
         const geoJson = feature.toGeoJSON(tileX, tileY, VECTOR_TILE_ZOOM);
@@ -652,6 +690,7 @@ export class OsmSceneStreamer {
       });
       return reachesTile && (await this.mappedKit(model))?.[model.key] ? [model] : [];
     }))).flat();
+    const designed = (await this.streetsNear(tileX, tileY)).flatMap(street => street.houses);
 
     for (let index = 0; index < layer.length; index++) {
       const feature = layer.feature(index);
@@ -673,6 +712,10 @@ export class OsmSceneStreamer {
         if (ringPoints.length && mapped.some(model => pointInsideFootprint(
           ringPoints.reduce((sum, p) => sum + p[1], 0) / ringPoints.length,
           ringPoints.reduce((sum, p) => sum + p[0], 0) / ringPoints.length, model.footprint))) continue;
+        if (ringPoints.length > 2 && designed.length) {
+          const [lon, lat] = interiorPoint(ringPoints);
+          if (designed.some(house => pointInsideFootprint(lat, lon, house.footprint))) continue;
+        }
         if (this.trackClearance && polygon[0]?.some(([lon, lat], index, ring) => {
           const next = ring[(index + 1) % ring.length];
           return this.trackClearance!(lat, lon) || this.trackClearance!((lat + next[1]) / 2, (lon + next[0]) / 2);
@@ -1354,6 +1397,7 @@ export class OsmSceneStreamer {
     object.traverse((child) => {
       if (!(child instanceof THREE.Mesh || child instanceof THREE.Line || child instanceof THREE.Points)) return;
       child.geometry.dispose();
+      if (child instanceof THREE.InstancedMesh) child.dispose();
       const materials = Array.isArray(child.material) ? child.material : [child.material];
       for (const material of materials) {
         if (material instanceof THREE.MeshStandardMaterial) this.glowingMaterials.delete(material);
@@ -1361,6 +1405,11 @@ export class OsmSceneStreamer {
       }
     });
   }
+}
+
+/** Whether a GeoJSON ring (longitude first) lies completely inside a footprint. */
+export function ringInsideFootprint(ring: readonly number[][], footprint: readonly (readonly [number, number])[]): boolean {
+  return ring.length > 0 && ring.every(([lon, lat]) => pointInsideFootprint(lat, lon, footprint));
 }
 
 export function pointInsideFootprint(lat: number, lon: number, footprint: readonly (readonly [number, number])[]): boolean {

@@ -418,6 +418,33 @@ const mineralbadLeuze: MappedSceneryModel = {
     [48.7984772,9.2100415],[48.7984975,9.2099029],[48.7986143,9.2098868]]
 };
 
+// OSM way 139554091, © OpenStreetMap contributors (ODbL).
+const floraFauna: MappedSceneryModel = {
+  key: 'floraFauna', lat: 48.7968500, lon: 9.2051100, file: '/data/scenery/flora-fauna.json.gz', seenFromCuttings: true,
+  footprint: [[48.7967506,9.2049687],[48.7967382,9.2049027],[48.7967506,9.2048366],[48.7967836,9.2047897],[48.7968275,9.2047726],
+    [48.7968716,9.2047898],[48.7969045,9.2048381],[48.7969169,9.2049027],[48.7969045,9.2049688],[48.7968851,9.2049965],
+    [48.7969637,9.2051503],[48.7969491,9.2053288],[48.7968666,9.2054254],[48.7967084,9.2051478],[48.7967194,9.2051067],
+    [48.7967814,9.2050139]]
+};
+
+// OSM way 165936226, © OpenStreetMap contributors (ODbL).
+const steigkirche: MappedSceneryModel = {
+  key: 'steigkirche', lat: 48.8137000, lon: 9.2042800, file: '/data/scenery/steigkirche.json.gz', seenFromCuttings: true,
+  footprint: [[48.8138326,9.2042792],[48.8138469,9.2042591],[48.8139072,9.2043579],[48.8138420,9.2044495],[48.8138941,9.2045359],
+    [48.8138411,9.2046099],[48.8137591,9.2046144],[48.8136661,9.2044616],[48.8136333,9.2045077],[48.8135888,9.2044347],
+    [48.8135772,9.2044507],[48.8135014,9.2043241],[48.8135318,9.2042819],[48.8135085,9.2042435],[48.8136438,9.2040534],
+    [48.8137408,9.2042125],[48.8137683,9.2041738]]
+};
+
+// OSM ways 100682671 and 1446033094, © OpenStreetMap contributors (ODbL).
+const mineralbadBerg: MappedSceneryModel = {
+  key: 'mineralbadBerg', lat: 48.7960995, lon: 9.2061900, file: '/data/scenery/mineralbad-berg.json.gz', seenFromCuttings: true,
+  footprint: [[48.7960997,9.2055701],[48.7961183,9.2055523],[48.7960742,9.2054245],[48.7962021,9.2053256],[48.7962404,9.2054385],
+    [48.7962679,9.2054202],[48.7964701,9.2060124],[48.7964422,9.2060312],[48.7965424,9.2063256],[48.7958945,9.2070174],
+    [48.7957730,9.2067750],[48.7959825,9.2065487],[48.7959198,9.2064172],[48.7957685,9.2060275],[48.7957989,9.2059201],
+    [48.7959334,9.2057800],[48.7958888,9.2057748],[48.7958356,9.2056595],[48.7960391,9.2054462]]
+};
+
 // Around OSM ways 5646686, 5646691, 8038824, 47205583 and 157028807, © OpenStreetMap contributors (ODbL).
 const airportTerminals: MappedSceneryModel = {
   key: 'airportTerminals', lat: 48.6896816, lon: 9.1934567, file: '/data/scenery/flughafen-terminals.json.gz', seenFromCuttings: true,
@@ -553,8 +580,14 @@ export const stuttgartCity: CityDefinition = {
     stGeorg, schwabenlandhalle, matthaeuskirche, mineralbadCannstatt, museumLoewentor, fontanaHotel,
     dreifaltigkeitRot, zueblinHaus, julia, romeo,
     strassenbahnmuseum, lutherkircheFellbach, svVersicherung,
-    bergerKirche, stadtpalais, mineralbadLeuze, a8Arch] satisfies MappedSceneryModel[])
+    bergerKirche, stadtpalais, mineralbadLeuze,
+    floraFauna, steigkirche, mineralbadBerg, a8Arch] satisfies MappedSceneryModel[])
     .filter(model => (route.line === 'U12' || model.key !== 'budapesterHotel') && (route.line === 'U6' || model.key !== 'a8Arch')) : [],
+  // Hohenheimer Straße and Neckarstraße; outlines © OpenStreetMap contributors (ODbL).
+  streetHouseAreas: route => route.transportMode === 'stadtbahn' || route.transportMode === 's-bahn' ? [
+    { file: '/data/scenery/olgaeck-bopser.json.gz', south: 48.7677, west: 9.183, north: 48.7745, east: 9.1886 },
+    { file: '/data/scenery/stoeckach-mineralbaeder.json.gz', south: 48.7884, west: 9.194, north: 48.7952, east: 9.2057 }
+  ] : [],
   sceneryBuildingModels: (route, lat, lon, height = 0) => {
     if (route.transportMode !== 'stadtbahn' && route.transportMode !== 's-bahn'
       && route.transportMode !== 'zacke' && route.transportMode !== 'bus' && route.transportMode !== 'oldtimer') return;

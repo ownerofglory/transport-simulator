@@ -73,6 +73,16 @@ FILES = {
     'mineralbad-leuze': {
         'mineralbadLeuze': (('Bath halls', 'Pools', 'Drums', 'Steel chimney', 'Entrance', 'Bridge buildings', 'Riverside', 'Hajek sculpture',), (0, -30), 1.3),
     },
+    # Lift: zero level of the model minus the ground at its origin.
+    'flora-fauna': {
+        'floraFauna': (('Pavilion', 'Roof', 'Space frame', 'Beer garden', 'Forecourt',), (0, 0), 0.2),
+    },
+    'steigkirche': {
+        'steigkirche': (('Church hall', 'Altar block', 'Parish rooms', 'Bell tower', 'Forecourt',), (0, 0), -0.6),
+    },
+    'mineralbad-berg': {
+        'mineralbadBerg': (('Wings', 'Vestibule', 'Roof', 'Pool court', 'Summer café', 'Forecourt',), (0, 30), -0.4),
+    },
     # Zero levels of 286.0, 290.6 and 276.2 m, minus the ground at each origin.
     'st-georg': {
         'stGeorg': (('Nave', 'Aisle', 'Entrance block', 'Roofs', 'Sacristy and chapel', 'Tower', 'Church steps', 'Parish hall', "Priest's house",), (0, 0), -0.8),

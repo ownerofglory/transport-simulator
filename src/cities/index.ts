@@ -141,6 +141,7 @@ function mergeCityEntry(entry: CityCatalogEntry): CityDefinition {
       detailSection: undefined,
       sceneryBuildingModels: undefined,
       mappedSceneryModels: undefined,
+      streetHouseAreas: undefined,
       landmarkFactory: undefined // avoid Stuttgart landmarks for unknown cities.
     };
   }
