@@ -147,7 +147,9 @@ for obj in source.objects:
     group = obj.users_collection[0].name[:2]
     if group in {'06', '07'}:
         continue
-    section = ('Surroundings' if group in {'08', '09'} else 'RunningWay' if obj.name.startswith(RUNNING_WAY)
+    # Explore shows a detailed model in place of the simple museum. Live keeps the simple one.
+    section = ('MappedBuildings' if obj.name.startswith(('Porsche Museum ', 'Museum panel joints'))
+               else 'Surroundings' if group in {'08', '09'} else 'RunningWay' if obj.name.startswith(RUNNING_WAY)
                else 'Overhead' if obj.name.startswith(OVERHEAD) else 'Station')
     tree = obj.name.startswith('Street tree')
     wire = obj.name.startswith(WIRES)

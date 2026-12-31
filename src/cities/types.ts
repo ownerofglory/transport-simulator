@@ -42,6 +42,9 @@ export type MappedSceneryModel = {
   seenFromCuttings?: boolean;
 };
 
+/** Street of designed houses, loaded with the map tiles that its bounds touch. */
+export type StreetHouseArea = { file: string; south: number; west: number; north: number; east: number };
+
 // Full in-code city definition used by the app controller after catalog selection.
 export type CityDefinition = CityCatalogEntry & {
   shortLabel: string;
@@ -85,6 +88,7 @@ export type CityDefinition = CityCatalogEntry & {
   detailSection?: (route: DemoRoute) => DetailSection | undefined;
   sceneryBuildingModels?: (route: DemoRoute, lat: number, lon: number, height?: number) => readonly string[] | undefined;
   mappedSceneryModels?: (route: DemoRoute) => readonly MappedSceneryModel[];
+  streetHouseAreas?: (route: DemoRoute) => readonly StreetHouseArea[];
   landmarkFactory?: CityLandmarkFactory;
 
   // Optional festivals, match days and surprises along the route, chosen in the conditions panel.

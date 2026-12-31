@@ -12,6 +12,8 @@ export function conformOpenStation(
   model: Group, name: OpenStation, ctx: WorldLayerContext, centerM: number, direction: OpenStationDirection
 ): void {
   model.getObjectByName('RunningWay')!.visible = false;
+  const mapped = model.getObjectByName('MappedBuildings');
+  if (mapped) mapped.visible = false;
   // The app draws no rails beyond the end of a route. At Böblingen only the S60 ends, the S1 runs on.
   const beyondRoute = model.getObjectByName('RunningWaySouth');
   if (beyondRoute) beyondRoute.visible = openStationEndsRoute(ctx.route, name);

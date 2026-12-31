@@ -129,7 +129,8 @@ export class EnvironmentSystem implements EngineSystem {
             return THREE.MathUtils.smoothstep(this.ctx.nearestSelectedGeoPoint(lat, lon, this.ctx.routeGeo).distanceM, innerM, innerM + 30);
           },
           keepOut: this.streetKeepOut(layerContext)
-        }
+        },
+        this.ctx.city?.streetHouseAreas?.(this.ctx.route)
       );
       this.osmScene.setDaylightFactor(this.daylight);
       if (this.ctx.city?.id === 'stuttgart') {
