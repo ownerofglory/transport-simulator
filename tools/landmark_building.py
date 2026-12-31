@@ -121,6 +121,74 @@ def plinth(group, material, poly, depth):
         w.face(material, 0, w.L, -depth, 0)
 
 
+def outward(group, material, centre, *pts):
+    "face turned away from the middle of a convex part"
+    pts = [V(p) for p in pts]
+    n = (pts[1] - pts[0]).cross(pts[2] - pts[1])
+    face(group, material, *(pts if n.dot(sum(pts, V((0, 0, 0))) / len(pts) - V(centre)) > 0 else pts[::-1]))
+
+
+def turning(group, material, x, y, profile, n=16, smooth=True):
+    "upright turned shape from (radius, z) steps, bottom to top: columns, domes, finials"
+    ring = [(math.cos(2 * math.pi * k / n), math.sin(2 * math.pi * k / n)) for k in range(n + 1)]
+    grid(group, material, [[(x + c * r, y + s * r, z) for c, s in ring] for r, z in profile], smooth)
+
+
+def hip(group, material, poly, z0, z1, inset=None, bar=None, bars=1.2):
+    "hipped roof over a rectangle, or a tent roof over a square; bar draws glazing bars; returns the ridge"
+    q = [V((*p, z0)) for p in turned(poly)]
+    if (q[1] - q[0]).length < (q[2] - q[1]).length:
+        q = q[1:] + q[:1]
+    long, wide = (q[1] - q[0]).length, (q[2] - q[1]).length
+    inset = min(wide / 2 if inset is None else inset, long / 2 - .01)
+    d, up = (q[1] - q[0]) / long, V((0, 0, z1 - z0))
+    r0, r1 = (q[0] + q[3]) / 2 + d * inset + up, (q[1] + q[2]) / 2 - d * inset + up
+    for f in ((q[0], q[1], r1, r0), (q[2], q[3], r0, r1), (q[1], q[2], r1), (q[3], q[0], r0)):
+        face(group, material, *f)
+        if bar:
+            a, b, c, e = f[0], f[1], f[2], f[-1]
+            n = max(2, round((b - a).length / bars))
+            for k in range(n + 1):
+                t = k / n
+                foot = a.lerp(b, t)
+                head = c.copy() if len(f) == 3 else e.lerp(c, min(max((t * long - inset) / max(long - 2 * inset, .02), 0), 1))
+                if len(f) == 4 and not inset <= t * long <= long - inset:  # short bars end on the hip
+                    s = t * long / inset if t * long < inset else (long - t * long) / inset
+                    head = foot.lerp(foot + (e - a) - d * (e - a).dot(d), s)
+                if (head - foot).length > .2:
+                    beam(group, bar, foot, head, .07)
+    return r0, r1
+
+
+def arch(wall, material, u, half, z0, spring, o, n=10, bulge=1.0):
+    "arched opening as one face; bulge above 1 gives a horseshoe arch"
+    r = half * bulge
+    dip = math.asin(min(1, math.sqrt(max(0, 1 - 1 / bulge ** 2))))
+    pts = [wall.p(u - half, z0, o), wall.p(u + half, z0, o)]
+    for k in range(n + 1):
+        a = -dip + (math.pi + 2 * dip) * k / n
+        pts.append(wall.p(u + r * math.cos(a), spring + r * math.sin(dip) + r * math.sin(a), o))
+    face(wall.g, material, *pts)
+
+
+def arcade(wall, material, centres, half, z0, spring, top, o, u0, u1, n=10, thick=0):
+    "wall from u0 to u1 with round-arched openings; thick adds the reveals behind it"
+    left = u0
+    for u in centres:
+        wall.face(material, left, u - half, z0, top, o)
+        ring = [(u - half * math.cos(math.pi * k / n), spring + half * math.sin(math.pi * k / n)) for k in range(n + 1)]
+        for (a, za), (b, zb) in zip(ring, ring[1:]):
+            face(wall.g, material, wall.p(a, za, o), wall.p(b, zb, o), wall.p(b, top, o), wall.p(a, top, o))
+            if thick:
+                face(wall.g, material, wall.p(a, za, o - thick), wall.p(b, zb, o - thick), wall.p(b, zb, o), wall.p(a, za, o))
+        if thick:
+            for x, s in ((u - half, 1), (u + half, -1)):
+                q = (wall.p(x, z0, o), wall.p(x, z0, o - thick), wall.p(x, spring, o - thick), wall.p(x, spring, o))
+                face(wall.g, material, *q[::s])
+        left = u + half
+    wall.face(material, left, u1, z0, top, o)
+
+
 def letters(group, material, text, size, place, spacing=1.0, vertical=False):
     "flat lettering; place(x, y) returns the 3D position of a point of the text, centred at 0, 0"
     curve = bpy.data.curves.new(text, 'FONT')
@@ -134,6 +202,27 @@ def letters(group, material, text, size, place, spacing=1.0, vertical=False):
         pts = [mesh.vertices[i].co for i in f.vertices]
         face(group, material, *[place(-p.y, p.x) if vertical else place(p.x, p.y) for p in pts])
     bpy.data.objects.remove(ob)
+
+
+def settle(xs, ys, rows, depth=.6):
+    """End foundations just below the ground; heights come in rows from the first y to the last.
+
+    The app's base ground hides nothing behind it, so a deeper foundation would show in full."""
+    def ground(x, y):
+        i = min(max((x - xs[0]) / (xs[1] - xs[0]), 0), len(xs) - 1.001)
+        j = min(max((y - ys[0]) / (ys[1] - ys[0]), 0), len(ys) - 1.001)
+        a, b, u, v = int(i), int(j), i % 1, j % 1
+        return ((rows[b][a] * (1 - u) + rows[b][a + 1] * u) * (1 - v) + (rows[b + 1][a] * (1 - u) + rows[b + 1][a + 1] * u) * v)
+    columns = {}
+    for vs, _, _ in batches.values():
+        for x, y, z in vs:
+            columns.setdefault((round(x, 2), round(y, 2)), []).append(z)
+    for vs, _, _ in batches.values():
+        for k, (x, y, z) in enumerate(vs):
+            level = ground(x, y)
+            if z < level - 2:  # stay below the next corner above, where the ground covers the plinth
+                above = min((h for h in columns[round(x, 2), round(y, 2)] if h > z + .3), default=level)
+                vs[k] = (x, y, max(z, min(level - depth, above - .3)))
 
 
 def pick(*keys):

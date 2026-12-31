@@ -41,18 +41,19 @@ it('places the three Milaneo blocks from their own file and keeps their neighbou
   }
 });
 
-it('places the arena, museums, gas holder, power station and SI-Centrum on their mapped outlines', () => {
+it('places the arena, museums, gas holder, power station, palace, Wilhelma and SI-Centrum on their mapped outlines', () => {
   const feed: GtfsRouteFeed = JSON.parse(readFileSync('public/data/routes-stadtbahn.json', 'utf8'));
   const models = stuttgartCity.mappedSceneryModels!(feed.routes.find(r => r.line === 'U3')!)
-    .filter(m => m.key.startsWith('si') || ['mhpArena', 'mercedesMuseum', 'gaisburgGasometer',
-      'muensterPowerStation', 'porscheMuseum'].includes(m.key));
-  expect(models).toHaveLength(12);
+    .filter(m => m.key.startsWith('si') || m.file?.endsWith('/wilhelma.json.gz') || ['mhpArena', 'mercedesMuseum', 'gaisburgGasometer',
+      'muensterPowerStation', 'porscheMuseum', 'schlossRosenstein'].includes(m.key));
+  expect(models).toHaveLength(20);
   for (const model of models) {
     expect(model.seenFromCuttings).toBe(true);
     expect(pointInsideFootprint(model.lat, model.lon, model.footprint)).toBe(true);
     const geometry = unpack(kit(model.file!.match(/scenery\/(.*)\.json/)![1])[model.key]);
     geometry.computeBoundingBox();
-    expect(geometry.boundingBox!.min.y).toBeLessThan(-3.9); // foundations reach the falling ground
+    // Foundations reach the falling ground. Newer models end just below it.
+    expect(geometry.boundingBox!.min.y).toBeLessThan(/rosenstein|wilhelma/.test(model.file!) ? -0.5 : -3.9);
     const positions = geometry.getAttribute('position'), lonScale = 111_320 * Math.cos(model.lat * Math.PI / 180);
     let outside = 0;
     for (let i = 0; i < positions.count; i++) {
@@ -75,11 +76,33 @@ it('shows the detailed buildings on the S-Bahn too, but not on buses', () => {
 it('swaps the simple tower for the 217 m model', async () => {
   vi.stubGlobal('fetch', vi.fn(async () => new Response(new Uint8Array(file('fernsehturm')))));
   const { skyline: group } = createStuttgartLandmarks(towerSite, () => new THREE.Vector3(), async () => 0);
-  await vi.waitFor(() => expect(group.getObjectByName('Fernsehturm model')).toBeDefined());
+  await vi.waitFor(() => expect(group.getObjectByName('Fernsehturm Stuttgart model')).toBeDefined());
   expect(group.getObjectByName('Fernsehturm Stuttgart')!.children).toHaveLength(1);
   const height = new THREE.Box3().setFromObject(group).max.y;
   expect(height).toBeGreaterThan(216);
   expect(height).toBeLessThan(219);
+});
+
+it('swaps the simple city-centre landmarks for models that match their map outlines', async () => {
+  vi.stubGlobal('fetch', vi.fn(async (url: string) => new Response(new Uint8Array(readFileSync('public' + url)))));
+  const { group, zones } = createStuttgartLandmarks([{ lat: 48.7775, lon: 9.18 }], () => new THREE.Vector3(), async () => 0);
+  for (const [name, top] of [['Neues Schloss', 33], ['Altes Schloss', 33], ['Stiftskirche', 63]] as const) {
+    await vi.waitFor(() => expect(group.getObjectByName(name + ' model')).toBeDefined());
+    const model = group.getObjectByName(name + ' model') as THREE.Mesh, zone = zones[['Neues Schloss', 'Altes Schloss', 'Stiftskirche'].indexOf(name)];
+    expect(model.parent!.children).toHaveLength(1);
+    expect(model.parent!.rotation.y).toBe(0);
+    const box = new THREE.Box3().setFromObject(model);
+    expect(box.max.y).toBeGreaterThan(top - 2);
+    expect(box.max.y).toBeLessThan(top + 2);
+    expect(box.min.y).toBeLessThan(-0.5); // foundations end just below the ground
+    expect(box.min.y).toBeGreaterThan(-6);
+    const positions = model.geometry.getAttribute('position'), lonScale = 111_320 * Math.cos(zone.lat * Math.PI / 180);
+    let outside = 0;
+    for (let i = 0; i < positions.count; i++) {
+      if (!pointInsideFootprint(zone.lat + positions.getZ(i) / 111_320, zone.lon - positions.getX(i) / lonScale, zone.footprint!)) outside++;
+    }
+    expect(outside / positions.count, name).toBeLessThan(0.05);
+  }
 });
 
 it('keeps the simple tower when the model is missing', async () => {

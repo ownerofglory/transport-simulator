@@ -1343,7 +1343,7 @@ export class OsmSceneStreamer {
 
   private buildingIsExcluded(lat: number, lon: number): boolean {
     const lonScale = Math.cos((lat * Math.PI) / 180) * 111_320;
-    return this.buildingExclusions.some((zone) => Math.hypot(
+    return this.buildingExclusions.some((zone) => zone.footprint ? pointInsideFootprint(lat, lon, zone.footprint) : Math.hypot(
       (lat - zone.lat) * 111_320,
       (lon - zone.lon) * lonScale
     ) <= zone.radiusM);

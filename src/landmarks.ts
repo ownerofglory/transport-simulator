@@ -3,19 +3,68 @@ import { loadSceneryKit } from './world/scenery/sceneryKit';
 import { unpack } from './world/scenery/SurveyModels';
 
 export type GeoPoint = { lat: number; lon: number };
-export type LandmarkZone = { lat: number; lon: number; radiusM: number };
+/** Hides the map's own buildings within the footprint, or within the radius where there is none. */
+export type LandmarkZone = { lat: number; lon: number; radiusM: number; footprint?: readonly (readonly [number, number])[] };
 
 type LandmarkKind = 'new-palace' | 'old-castle' | 'stiftskirche' | 'johanneskirche' | 'weissenhof' | 'tv-tower' | 'chapel';
-type LandmarkDefinition = LandmarkZone & { name: string; kind: LandmarkKind; yawDeg: number; heightM: number };
+type LandmarkDefinition = LandmarkZone & {
+  name: string;
+  kind: LandmarkKind;
+  yawDeg: number;
+  heightM: number;
+  /** Blender model in public/data/scenery that replaces the simple silhouette once it has loaded. */
+  model?: { file: string; key: string };
+};
+
+// Outlines of OSM ways 246115202 and 9727140 and relation 22988, © OpenStreetMap contributors (ODbL).
+const NEUES_SCHLOSS: LandmarkZone['footprint'] = [
+  [48.777618, 9.1802143], [48.7779716, 9.1804566], [48.7776377, 9.1815725], [48.7778887, 9.1817508],
+  [48.7779191, 9.1817337], [48.7779489, 9.1816353], [48.7780952, 9.1817374], [48.7780664, 9.1818325],
+  [48.7780766, 9.1818769], [48.7783231, 9.1820438], [48.7783509, 9.1819868], [48.7786611, 9.1809347],
+  [48.7790166, 9.1811741], [48.7789311, 9.1814626], [48.7787737, 9.1813499], [48.778687, 9.1816362],
+  [48.7786857, 9.181679], [48.7787007, 9.1816894], [48.778641, 9.1818864], [48.7786282, 9.1818775],
+  [48.7786066, 9.1819082], [48.7785202, 9.182193], [48.7786832, 9.1823026], [48.7785961, 9.1825918],
+  [48.7783192, 9.1823947], [48.7783309, 9.1823559], [48.7781876, 9.1822558], [48.7781739, 9.1823004],
+  [48.7779709, 9.1821562], [48.7779307, 9.1822969], [48.7777786, 9.182191], [48.7778218, 9.1820567],
+  [48.7776186, 9.1819193], [48.7776315, 9.181875], [48.7774876, 9.1817746], [48.7774737, 9.1818205],
+  [48.7771929, 9.1816284], [48.7772806, 9.1813389], [48.7774359, 9.181452], [48.777513, 9.1811978],
+  [48.7775017, 9.1811474], [48.7774601, 9.1811187], [48.7775397, 9.1808506], [48.7775815, 9.18088],
+  [48.7776169, 9.180861], [48.7776937, 9.1806078], [48.7775315, 9.180499]
+];
+const ALTES_SCHLOSS: LandmarkZone['footprint'] = [
+  [48.7769771, 9.1788751], [48.7775052, 9.1793832], [48.7772738, 9.1798493], [48.7772212, 9.1797954],
+  [48.7771534, 9.1799219], [48.7771605, 9.1799995], [48.777143, 9.1800589], [48.7770855, 9.1801072],
+  [48.7770334, 9.1800909], [48.7770204, 9.1801272], [48.7767997, 9.1799457], [48.7768438, 9.1798227],
+  [48.7767001, 9.1797047], [48.7766539, 9.1797534], [48.7765917, 9.1797518], [48.776548, 9.1797025],
+  [48.7765289, 9.1796107], [48.7765578, 9.1795115], [48.776606, 9.179473], [48.7766483, 9.1794764],
+  [48.7767007, 9.1793703], [48.7766658, 9.1793276], [48.7767286, 9.1791924], [48.7767131, 9.1791149],
+  [48.7767404, 9.1790534], [48.7767951, 9.1790519], [48.7768621, 9.1789101], [48.7768492, 9.1788421],
+  [48.7768666, 9.1787833], [48.7768973, 9.1787554], [48.7769372, 9.1787586], [48.7769729, 9.1788086]
+];
+const STIFTSKIRCHE: LandmarkZone['footprint'] = [
+  [48.7766016, 9.17751], [48.7769592, 9.1780986], [48.7769521, 9.1781091], [48.7769655, 9.1781539],
+  [48.7769822, 9.1781708], [48.7769581, 9.178231], [48.7769186, 9.1782411], [48.7769509, 9.1782597],
+  [48.7769358, 9.1783256], [48.7769137, 9.1783134], [48.7769048, 9.178326], [48.7769131, 9.1783587],
+  [48.7768693, 9.1783818], [48.77686, 9.1783503], [48.7768402, 9.1783764], [48.7767972, 9.1783474],
+  [48.7768014, 9.1783342], [48.7767213, 9.1782116], [48.7767035, 9.1782167], [48.7766722, 9.178164],
+  [48.7766389, 9.1782132], [48.7765658, 9.1780986], [48.7765858, 9.1780696], [48.7764316, 9.1778194],
+  [48.7764121, 9.1778187], [48.7764148, 9.1777433], [48.7764389, 9.1777462], [48.7764544, 9.1777237],
+  [48.776437, 9.1776607], [48.7765048, 9.1775971], [48.7764953, 9.1775807], [48.7765322, 9.1775315],
+  [48.7765617, 9.1775588]
+];
 
 // Curated Stuttgart landmarks used as simple recognizable silhouettes near relevant routes.
 const LANDMARKS: LandmarkDefinition[] = [
-  { name: 'Neues Schloss', kind: 'new-palace', lat: 48.7781573, lon: 9.1814868, radiusM: 55, yawDeg: 5, heightM: 23 },
-  { name: 'Altes Schloss', kind: 'old-castle', lat: 48.7770198, lon: 9.1797704, radiusM: 48, yawDeg: -18, heightM: 24 },
-  { name: 'Stiftskirche', kind: 'stiftskirche', lat: 48.776685, lon: 9.1779188, radiusM: 35, yawDeg: 72, heightM: 42 },
+  { name: 'Neues Schloss', kind: 'new-palace', lat: 48.7781573, lon: 9.1814868, radiusM: 55, yawDeg: 5, heightM: 23,
+    footprint: NEUES_SCHLOSS, model: { file: 'neues-schloss', key: 'neuesSchloss' } },
+  { name: 'Altes Schloss', kind: 'old-castle', lat: 48.7770198, lon: 9.1797704, radiusM: 48, yawDeg: -18, heightM: 24,
+    footprint: ALTES_SCHLOSS, model: { file: 'altes-schloss', key: 'altesSchloss' } },
+  { name: 'Stiftskirche', kind: 'stiftskirche', lat: 48.776685, lon: 9.1779188, radiusM: 35, yawDeg: 72, heightM: 42,
+    footprint: STIFTSKIRCHE, model: { file: 'stiftskirche', key: 'stiftskirche' } },
   { name: 'Johanneskirche am Feuersee', kind: 'johanneskirche', lat: 48.7733299, lon: 9.1645932, radiusM: 36, yawDeg: -14, heightM: 38 },
   { name: 'Weißenhofsiedlung', kind: 'weissenhof', lat: 48.8005532, lon: 9.1772977, radiusM: 72, yawDeg: 15, heightM: 15 },
-  { name: 'Fernsehturm Stuttgart', kind: 'tv-tower', lat: 48.7557623, lon: 9.1901682, radiusM: 28, yawDeg: 0, heightM: 217 },
+  { name: 'Fernsehturm Stuttgart', kind: 'tv-tower', lat: 48.7557623, lon: 9.1901682, radiusM: 28, yawDeg: 0, heightM: 217,
+    model: { file: 'fernsehturm', key: 'fernsehturm' } },
   { name: 'Grabkapelle auf dem Württemberg', kind: 'chapel', lat: 48.7820408, lon: 9.2687406, radiusM: 24, yawDeg: 0, heightM: 24 }
 ];
 
@@ -62,7 +111,7 @@ export function createStuttgartLandmarks(
 
     (landmark.kind === 'tv-tower' ? skyline : group).add(model);
 
-    if (landmark.kind === 'tv-tower') void loadTvTower(model);
+    if (landmark.model) void loadModel(model, landmark.model);
 
     // Height loads async so landmark creation does not block the world rebuild.
     void surfaceHeight(landmark.lat, landmark.lon)
@@ -71,7 +120,7 @@ export function createStuttgartLandmarks(
   }
 
   // Exclusion zones prevent streamed OSM buildings from overlapping curated landmarks.
-  return { group, skyline, zones: nearby.map(({ lat, lon, radiusM }) => ({ lat, lon, radiusM })) };
+  return { group, skyline, zones: nearby.map(({ lat, lon, radiusM, footprint }) => ({ lat, lon, radiusM, footprint })) };
 }
 
 /** Shared materials for all low-poly landmark silhouettes. */
@@ -182,7 +231,7 @@ function buildWeissenhof(m: LandmarkMaterials): THREE.Group {
   const group = new THREE.Group();
 
   const blocks: [number[], number[]][] = [
-    [[28, 11, 12], [0, 5.5, 0]],
+  [[28, 11, 12], [0, 5.5, 0]],
     [[16, 8, 13], [-24, 4, 8]],
     [[18, 9, 11], [23, 4.5, -7]],
     [[13, 7, 10], [4, 3.5, 18]]
@@ -203,20 +252,22 @@ function buildWeissenhof(m: LandmarkMaterials): THREE.Group {
   return group;
 }
 
-/** Puts the Blender model in place of the simple tower, which stays if the file is unavailable. */
-async function loadTvTower(placeholder: THREE.Group): Promise<void> {
+/** Puts the Blender model in place of the simple landmark, which stays if the file is unavailable. */
+async function loadModel(placeholder: THREE.Group, { file, key }: { file: string; key: string }): Promise<void> {
   try {
-    const { fernsehturm } = await loadSceneryKit('/data/scenery/fernsehturm.json.gz');
-    const tower = new THREE.Mesh(unpack(fernsehturm), new THREE.MeshStandardMaterial({ vertexColors: true, roughness: 0.84, side: THREE.DoubleSide }));
-    tower.name = 'Fernsehturm model';
-    tower.receiveShadow = true;
+    const kit = await loadSceneryKit(`/data/scenery/${file}.json.gz`);
+    const mesh = new THREE.Mesh(unpack(kit[key]), new THREE.MeshStandardMaterial({ vertexColors: true, roughness: 0.84, side: THREE.DoubleSide }));
+    mesh.name = placeholder.name + ' model';
+    mesh.castShadow = placeholder.children[0].castShadow;
+    mesh.receiveShadow = true;
     for (const part of [...placeholder.children]) {
       if (part instanceof THREE.Mesh) part.geometry.dispose(); // its materials are shared with other landmarks
       part.removeFromParent();
     }
-    placeholder.add(tower);
+    placeholder.rotation.y = 0; // the model already points the right way
+    placeholder.add(mesh);
   } catch (error) {
-    console.warn('Fernsehturm model unavailable. Keeping the simple tower.', error);
+    console.warn(`${placeholder.name} model unavailable. Keeping the simple landmark.`, error);
   }
 }
 

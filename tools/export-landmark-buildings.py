@@ -23,6 +23,20 @@ FILES = {
         ('Chimney', 'Boiler houses', 'Turquoise blocks', 'Low buildings', 'Black stacks', 'New plant'), (60, 150), -7.46)},
     'porsche-museum': {
         'porscheMuseum': (('Museum body', 'Cores', 'Entrance level'), (0, 0)), 'porscheSculpture': ('Sculpture', (-10, 65))},
+    # Absolute heights again: 248 m for the palace and 220 m for the Wilhelma, minus the ground at each origin.
+    'schloss-rosenstein': {'schlossRosenstein': (('Main building', 'Porticoes', 'Middle block', 'Roofs'), (74, -275), .66)},
+    'wilhelma': {
+        'wilhelmaTheatre': ('Theatre', (322, 262), -.60), 'wilhelmaEntrance': ('Entrance pavilion', (222.6, 128.3), -1.22),
+        'wilhelmaWall': ('Terracotta wall', (250, 160.85), -1.35), 'wilhelmaGreenhouses': ('Greenhouses', (134, 212), -2.64),
+        'moorishCountryHouse': ('Moorish country house', (6, 400), -10.08), 'damasceneHall': ('Damascene hall', (222, 315), -5.52),
+        'wilhelmaBelvedere': ('Belvedere', (-60.3, 429.4), -18.86),
+    },
+    # Origins are the landmark positions in src/landmarks.ts; the ground there is 249.22, 250.29 and 256.87 m.
+    'neues-schloss': {'neuesSchloss': (('Façades', 'Roofs', 'Figures', 'Centre', 'City pavilions'), (109.1, 73.2), -.62)},
+    'altes-schloss': {'altesSchloss': (
+        ('Dürnitz', 'Terrace', 'Wings', 'Courtyard', 'Round towers', 'Copper domes'), (-16.84, -53.45), .71)},
+    'stiftskirche': {'stiftskirche': (
+        ('Nave', 'Apostle porch', 'Choir', 'North chapel', 'West tower', 'South tower'), (-152.67, -90.73), -.07)},
     'si-centrum': {
         'siSlab': (('Office slab', 'Spa'), (-76, -71)), 'siCasino': ('Casino', (-150, -60)),
         'siTheatre': (('Hotel tower', 'Arcade', 'Apollo'), (53, -82)), 'siPalladium': ('Palladium', (37, 70)),
