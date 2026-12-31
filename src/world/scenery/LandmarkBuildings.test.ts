@@ -107,6 +107,33 @@ it('swaps the simple city-centre landmarks for models that match their map outli
   }
 });
 
+it('swaps the simple church, chapel and Weissenhof estate for their models and keeps the neighbours', async () => {
+  vi.stubGlobal('fetch', vi.fn(async (url: string) => new Response(new Uint8Array(readFileSync('public' + url)))));
+  const sites = [['Johanneskirche am Feuersee', 48.7733299, 9.1645932, 45, 40],
+    ['Grabkapelle auf dem Württemberg', 48.7820408, 9.2687406, 21.6, 36], ['Weißenhofsiedlung', 48.8005532, 9.1772977, 13.7, 160]] as const;
+  for (const [name, lat, lon, top, reach] of sites) {
+    const { group, zones } = createStuttgartLandmarks([{ lat, lon }], () => new THREE.Vector3(), async () => 0);
+    await vi.waitFor(() => expect(group.getObjectByName(name + ' model')).toBeDefined());
+    const model = group.getObjectByName(name + ' model') as THREE.Mesh;
+    expect(model.parent!.children).toHaveLength(1);
+    expect(model.parent!.rotation.y).toBe(0);
+    const box = new THREE.Box3().setFromObject(model);
+    expect(Math.abs(box.max.y - top), name).toBeLessThan(0.5);
+    expect(Math.max(-box.min.x, box.max.x, -box.min.z, box.max.z), name).toBeLessThan(reach);
+    if (name !== 'Weißenhofsiedlung') continue;
+    const outlines = zones.filter(z => z.lat === lat).map(z => z.footprint!);
+    expect(outlines).toHaveLength(11);
+    const hidden = (north: number, east: number) => outlines.some(o =>
+      pointInsideFootprint(lat + north / 111_320, lon + east / (111_320 * Math.cos(lat * Math.PI / 180)), o));
+    expect(hidden(-75, 30)).toBe(true); // Le Corbusier's double house
+    expect(hidden(-24, 20)).toBe(false); // the later house at Rathenaustraße 7
+    const positions = model.geometry.getAttribute('position');
+    let outside = 0; // balcony railings, steps and canopies reach up to 2 m beyond the mapped walls
+    for (let i = 0; i < positions.count; i++) if (!hidden(positions.getZ(i), -positions.getX(i))) outside++;
+    expect(outside / positions.count).toBeLessThan(0.15);
+  }
+});
+
 it('keeps the simple tower when the model is missing', async () => {
   vi.stubGlobal('fetch', vi.fn(async () => new Response(null, { status: 404 })));
   const warn = vi.spyOn(console, 'warn').mockImplementation(() => undefined);

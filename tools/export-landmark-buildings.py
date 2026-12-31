@@ -37,6 +37,11 @@ FILES = {
         ('Dürnitz', 'Terrace', 'Wings', 'Courtyard', 'Round towers', 'Copper domes'), (-16.84, -53.45), .71)},
     'stiftskirche': {'stiftskirche': (
         ('Nave', 'Apostle porch', 'Choir', 'North chapel', 'West tower', 'South tower'), (-152.67, -90.73), -.07)},
+    'johanneskirche': {'johanneskirche': (('Nave', 'Side blocks', 'Roofs', 'Choir', 'Entrance front', 'Tower'), (0, 0))},
+    # The model stands on 394.9 m, 0.7 m above the terrain data at its origin.
+    'grabkapelle': {'grabkapelle': (('Rotunda', 'Dome', 'Porticoes', 'Hilltop', 'Stairs'), (0, 0), .7)},
+    'weissenhof': {'weissenhof': (
+        ('Mies block', 'Oud terrace', 'Le Corbusier', 'Citrohan', 'Stam', 'Frank', 'Behrens', 'Scharoun', 'Bourgeois', 'Schneck'), (0, 0))},
     # The origin is the middle of the span, on the motorway. The app draws its own track, ramps and roads.
     'stadtbahnbruecke-a8': {'a8Arch': (('Deck', 'Arches', 'Hangers'), (163.63, 244.07))},
     'si-centrum': {

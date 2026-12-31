@@ -14,6 +14,8 @@ type LandmarkDefinition = LandmarkZone & {
   heightM: number;
   /** Blender model in public/data/scenery that replaces the simple silhouette once it has loaded. */
   model?: { file: string; key: string };
+  /** Outlines of the separate buildings in one model, in place of a single footprint. */
+  outlines?: readonly LandmarkZone['footprint'][];
 };
 
 // Outlines of OSM ways 246115202 and 9727140 and relation 22988, © OpenStreetMap contributors (ODbL).
@@ -52,6 +54,46 @@ const STIFTSKIRCHE: LandmarkZone['footprint'] = [
   [48.776437, 9.1776607], [48.7765048, 9.1775971], [48.7764953, 9.1775807], [48.7765322, 9.1775315],
   [48.7765617, 9.1775588]
 ];
+// The surviving 1927 houses, each 1 m larger than its OSM outline. The houses between them stay as mapped.
+const WEISSENHOF: LandmarkZone['footprint'][] = [
+  // Mies van der Rohe
+  [[48.800226, 9.176922], [48.800834, 9.177056], [48.800841, 9.177071], [48.800829, 9.177192], [48.800819, 9.177203],
+    [48.800212, 9.177072], [48.800205, 9.177057], [48.800216, 9.176934]],
+  // Oud
+  [[48.800043, 9.177253], [48.799957, 9.177238], [48.799950, 9.177226], [48.799984, 9.176863], [48.799992, 9.176851],
+    [48.800104, 9.176875], [48.800112, 9.176886], [48.800082, 9.177211]],
+  // Le Corbusier, double house
+  [[48.799820, 9.177571], [48.799830, 9.177560], [48.799865, 9.177572], [48.799862, 9.177641], [48.799936, 9.177657],
+    [48.799946, 9.177592], [48.799985, 9.177597], [48.799983, 9.177667], [48.800001, 9.177672], [48.800006, 9.177683],
+    [48.799998, 9.177763], [48.799989, 9.177769], [48.799762, 9.177717], [48.799766, 9.177629], [48.799775, 9.177622],
+    [48.799814, 9.177630]],
+  // Le Corbusier, Citrohan house
+  [[48.799740, 9.177328], [48.799846, 9.177352], [48.799838, 9.177464], [48.799724, 9.177443], [48.799730, 9.177339]],
+  // Stam
+  [[48.801207, 9.177356], [48.801392, 9.177512], [48.801393, 9.177527], [48.801350, 9.177643], [48.801339, 9.177645],
+    [48.801180, 9.177510], [48.801191, 9.177462], [48.801173, 9.177445], [48.801170, 9.177431], [48.801195, 9.177360]],
+  // Frank
+  [[48.801176, 9.177614], [48.801146, 9.177721], [48.801138, 9.177728], [48.800959, 9.177614], [48.800953, 9.177600],
+    [48.800983, 9.177489], [48.800992, 9.177481], [48.801172, 9.177596]],
+  // Behrens
+  [[48.801551, 9.177361], [48.801561, 9.177364], [48.801637, 9.177475], [48.801639, 9.177490], [48.801601, 9.177551],
+    [48.801612, 9.177569], [48.801610, 9.177584], [48.801508, 9.177733], [48.801493, 9.177768], [48.801443, 9.177824],
+    [48.801414, 9.177796], [48.801362, 9.177717], [48.801360, 9.177703], [48.801411, 9.177623], [48.801454, 9.177627],
+    [48.801530, 9.177511], [48.801510, 9.177484], [48.801493, 9.177492], [48.801437, 9.177408], [48.801437, 9.177390],
+    [48.801500, 9.177295]],
+  // Scharoun
+  [[48.801333, 9.177859], [48.801358, 9.177910], [48.801358, 9.177977], [48.801341, 9.178005], [48.801285, 9.177988],
+    [48.801232, 9.177912], [48.801232, 9.177872], [48.801248, 9.177830], [48.801280, 9.177797]],
+  // Bourgeois
+  [[48.799647, 9.175810], [48.799728, 9.175810], [48.799745, 9.175964], [48.799660, 9.175968], [48.799655, 9.175885],
+    [48.799640, 9.175873], [48.799638, 9.175823]],
+  // Schneck, Bruckmannweg
+  [[48.799841, 9.177092], [48.799826, 9.177212], [48.799729, 9.177188], [48.799746, 9.177033], [48.799795, 9.177039],
+    [48.799838, 9.177079]],
+  // Schneck, Friedrich-Ebert-Straße
+  [[48.799705, 9.176342], [48.799806, 9.176336], [48.799826, 9.176471], [48.799811, 9.176520], [48.799721, 9.176524],
+    [48.799697, 9.176358]]
+];
 
 // Curated Stuttgart landmarks used as simple recognizable silhouettes near relevant routes.
 const LANDMARKS: LandmarkDefinition[] = [
@@ -61,11 +103,14 @@ const LANDMARKS: LandmarkDefinition[] = [
     footprint: ALTES_SCHLOSS, model: { file: 'altes-schloss', key: 'altesSchloss' } },
   { name: 'Stiftskirche', kind: 'stiftskirche', lat: 48.776685, lon: 9.1779188, radiusM: 35, yawDeg: 72, heightM: 42,
     footprint: STIFTSKIRCHE, model: { file: 'stiftskirche', key: 'stiftskirche' } },
-  { name: 'Johanneskirche am Feuersee', kind: 'johanneskirche', lat: 48.7733299, lon: 9.1645932, radiusM: 36, yawDeg: -14, heightM: 38 },
-  { name: 'Weißenhofsiedlung', kind: 'weissenhof', lat: 48.8005532, lon: 9.1772977, radiusM: 72, yawDeg: 15, heightM: 15 },
+  { name: 'Johanneskirche am Feuersee', kind: 'johanneskirche', lat: 48.7733299, lon: 9.1645932, radiusM: 36, yawDeg: -14, heightM: 38,
+    model: { file: 'johanneskirche', key: 'johanneskirche' } },
+  { name: 'Weißenhofsiedlung', kind: 'weissenhof', lat: 48.8005532, lon: 9.1772977, radiusM: 72, yawDeg: 15, heightM: 15,
+    outlines: WEISSENHOF, model: { file: 'weissenhof', key: 'weissenhof' } },
   { name: 'Fernsehturm Stuttgart', kind: 'tv-tower', lat: 48.7557623, lon: 9.1901682, radiusM: 28, yawDeg: 0, heightM: 217,
     model: { file: 'fernsehturm', key: 'fernsehturm' } },
-  { name: 'Grabkapelle auf dem Württemberg', kind: 'chapel', lat: 48.7820408, lon: 9.2687406, radiusM: 24, yawDeg: 0, heightM: 24 }
+  { name: 'Grabkapelle auf dem Württemberg', kind: 'chapel', lat: 48.7820408, lon: 9.2687406, radiusM: 24, yawDeg: 0, heightM: 24,
+    model: { file: 'grabkapelle', key: 'grabkapelle' } }
 ];
 
 type LandmarkMaterials = {
@@ -120,7 +165,8 @@ export function createStuttgartLandmarks(
   }
 
   // Exclusion zones prevent streamed OSM buildings from overlapping curated landmarks.
-  return { group, skyline, zones: nearby.map(({ lat, lon, radiusM, footprint }) => ({ lat, lon, radiusM, footprint })) };
+  return { group, skyline, zones: nearby.flatMap(({ lat, lon, radiusM, footprint, outlines }) =>
+    (outlines ?? [footprint]).map(outline => ({ lat, lon, radiusM, footprint: outline }))) };
 }
 
 /** Shared materials for all low-poly landmark silhouettes. */
