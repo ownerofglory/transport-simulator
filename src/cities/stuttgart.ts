@@ -533,6 +533,8 @@ const wilhelma: MappedSceneryModel[] = [{
     [48.8069056,9.2041353],[48.806913,9.2041776],[48.8069056,9.2042199],[48.8068852,9.2042508]]
 }];
 
+const surveyedHouses = 'Houses from Vaihingen to Degerloch and Marienplatz: LoD2 edited. Source: LGL, www.lgl-bw.de, dl-de/by-2-0.';
+
 export const stuttgartCity: CityDefinition = {
   id: 'stuttgart',
   name: 'Stuttgart',
@@ -599,10 +601,17 @@ export const stuttgartCity: CityDefinition = {
     floraFauna, steigkirche, mineralbadBerg,
     merzAkademie, wagenhallen, auferstehungskircheRot, a8Arch] satisfies MappedSceneryModel[])
     .filter(model => (route.line === 'U12' || model.key !== 'budapesterHotel') && (route.line === 'U6' || model.key !== 'a8Arch')) : [],
-  // Hohenheimer Straße and Neckarstraße; outlines © OpenStreetMap contributors (ODbL).
+  // Hohenheimer Straße, Neckarstraße and the lines from Vaihingen to Degerloch and Marienplatz; outlines © OpenStreetMap contributors (ODbL).
   streetHouseAreas: route => route.transportMode === 'stadtbahn' || route.transportMode === 's-bahn' ? [
     { file: '/data/scenery/olgaeck-bopser.json.gz', south: 48.7677, west: 9.183, north: 48.7745, east: 9.1886 },
-    { file: '/data/scenery/stoeckach-mineralbaeder.json.gz', south: 48.7884, west: 9.194, north: 48.7952, east: 9.2057 }
+    { file: '/data/scenery/stoeckach-mineralbaeder.json.gz', south: 48.7884, west: 9.194, north: 48.7952, east: 9.2057 },
+    { file: '/data/scenery/vaihingen-moehringen.json.gz', south: 48.726, west: 9.1124, north: 48.7296, east: 9.1403, attribution: surveyedHouses },
+    { file: '/data/scenery/moehringen-sonnenberg.json.gz', south: 48.7279, west: 9.139, north: 48.7418, east: 9.1543, attribution: surveyedHouses },
+    { file: '/data/scenery/sonnenberg-albstrasse.json.gz', south: 48.741, west: 9.1536, north: 48.7478, east: 9.1668, attribution: surveyedHouses },
+    { file: '/data/scenery/vaihingen-kaltental.json.gz', south: 48.7278, west: 9.1115, north: 48.7381, east: 9.1291, attribution: surveyedHouses },
+    { file: '/data/scenery/kaltental-suedheimer-platz.json.gz', south: 48.7379, west: 9.1288, north: 48.7567, east: 9.1441, attribution: surveyedHouses },
+    { file: '/data/scenery/heslach.json.gz', south: 48.7566, west: 9.1443, north: 48.7632, east: 9.1607, attribution: surveyedHouses },
+    { file: '/data/scenery/heslach-marienplatz.json.gz', south: 48.7626, west: 9.1599, north: 48.7647, east: 9.1687, attribution: surveyedHouses }
   ] : [],
   sceneryBuildingModels: (route, lat, lon, height = 0) => {
     if (route.transportMode !== 'stadtbahn' && route.transportMode !== 's-bahn'

@@ -82,7 +82,8 @@ export class OsmSceneStreamer {
       /** The selected line's own tracks, platforms or street, which raised kerbs and markings must not cover. */
       keepOut?: readonly Band[];
     } = {},
-    private readonly streetHouseAreas: readonly StreetHouseArea[] = []
+    private readonly streetHouseAreas: readonly StreetHouseArea[] = [],
+    private readonly blocksTrains?: (ring: THREE.Vector3[]) => boolean
   ) {
     if (stuttgartKit) this.kit = loadSceneryKit('/data/scenery/stuttgart-kit.json.gz').catch(() => ({}));
     this.group.name = 'OpenStreetMap streamed scenery';
@@ -185,7 +186,8 @@ export class OsmSceneStreamer {
     for (const street of await this.streetsNear(x, y)) {
       const houses = street.houses.filter(house => {
         const tile = geoToTile(house, VECTOR_TILE_ZOOM);
-        return tile.x === x && tile.y === y;
+        // The route line lies a few metres off its mapped place in spots, so a house can end up on the tracks.
+        return tile.x === x && tile.y === y && !this.blocksTrains?.(house.footprint.map(([lat, lon]) => this.projectGeo(lat, lon)));
       });
       const group = await mountStreetHouses(street, houses, this.projectGeo, this.surfaceHeight);
       if (this.disposed || this.tiles.get(key) !== entry || entry.abort.signal.aborted) {

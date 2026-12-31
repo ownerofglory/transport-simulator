@@ -4,6 +4,7 @@ import { expect, it } from 'vitest';
 import * as THREE from 'three';
 import { stuttgartCity } from '../../cities/stuttgart';
 import { pointInsideFootprint } from '../../osm-scene';
+import { streetHouseCredit } from '../../cities/streetHouseCredit';
 import type { GtfsRouteFeed } from '../../route';
 import { interiorPoint, mountStreetHouses, readStreetHouses } from './StreetHouses';
 
@@ -13,14 +14,14 @@ const read = (file: string) => readStreetHouses(JSON.parse(gunzipSync(readFileSy
 const lonScale = 111_320 * Math.cos(48.78 * Math.PI / 180);
 const project = (lat: number, lon: number) => new THREE.Vector3((9.19 - lon) * lonScale, 0, (lat - 48.78) * 111_320);
 
-it('lists both streets for the trains but not for buses', () => {
-  expect(areas).toHaveLength(2);
+it('lists every street for the trains but not for buses', () => {
+  expect(areas).toHaveLength(9);
   expect(stuttgartCity.streetHouseAreas!(feed('bus').routes[0])).toEqual([]);
 });
 
 it.each(areas)('keeps every house of $file inside its bounds and on its outline', area => {
   const street = read(area.file);
-  expect(street.houses.length).toBeGreaterThan(90);
+  expect(street.houses.length).toBeGreaterThan(40);
   for (const house of street.houses) {
     for (const [lat, lon] of house.footprint) {
       expect(lat >= area.south && lat <= area.north && lon >= area.west && lon <= area.east, String(house.id)).toBe(true);
@@ -57,6 +58,24 @@ it('stands the houses at the height of their street front and shares one mesh pe
     lod.levels[1].object.traverse(child => { if (child instanceof THREE.Mesh) far += child.geometry.getAttribute('position').count / 3; });
   }
   expect(far).toBeLessThan(70_000);
+});
+
+it('credits the state survey only on lines that pass its houses', () => {
+  const credit = (line: string) => streetHouseCredit(stuttgartCity, feed('stadtbahn').routes.find(route => route.line === line)!);
+  expect(credit('U8')).toContain('LGL, www.lgl-bw.de, dl-de/by-2-0');
+  expect(credit('U13')).toBeUndefined();
+});
+
+it.each(areas)('keeps the distant view of $file light', async area => {
+  const street = read(area.file);
+  const group = await mountStreetHouses(street, street.houses, project, async () => 0);
+  let far = 0;
+  for (const lod of group.children) {
+    if (lod instanceof THREE.LOD) lod.levels[1].object.traverse(child => {
+      if (child instanceof THREE.Mesh) far += child.geometry.getAttribute('position').count / 3;
+    });
+  }
+  expect(far).toBeLessThan(90_000);
 });
 
 it('finds a point inside an L-shaped outline', () => {

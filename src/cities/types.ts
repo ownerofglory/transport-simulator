@@ -43,7 +43,7 @@ export type MappedSceneryModel = {
 };
 
 /** Street of designed houses, loaded with the map tiles that its bounds touch. */
-export type StreetHouseArea = { file: string; south: number; west: number; north: number; east: number };
+export type StreetHouseArea = { file: string; south: number; west: number; north: number; east: number; attribution?: string };
 
 // Full in-code city definition used by the app controller after catalog selection.
 export type CityDefinition = CityCatalogEntry & {
