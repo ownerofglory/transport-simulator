@@ -186,6 +186,40 @@ const porscheMuseum: MappedSceneryModel[] = [{
   footprint: [[48.8348839,9.1523136],[48.8349827,9.1521635],[48.8348839,9.1520134],[48.8347851,9.1521635]]
 }];
 
+// OSM way 1069653678 and the grass bank in front, © OpenStreetMap contributors (ODbL).
+const schleyerhalle: MappedSceneryModel = {
+  key: 'schleyerhalle', lat: 48.7938000, lon: 9.2275000, file: '/data/scenery/schleyerhalle.json.gz', seenFromCuttings: true,
+  footprint: [[48.7946626,9.2251237],[48.7945904,9.2257205],[48.7945433,9.2257705],[48.7945674,9.2257946],[48.7945148,9.2262129],
+    [48.7944589,9.2261419],[48.7944305,9.2261823],[48.7945752,9.2264418],[48.7946165,9.2264513],[48.7945652,9.2269037],
+    [48.7945263,9.2268945],[48.7945560,9.2269351],[48.7944491,9.2271327],[48.7944727,9.2271643],[48.7944568,9.2271924],
+    [48.7945258,9.2272764],[48.7945097,9.2274258],[48.7945259,9.2274435],[48.7944776,9.2279000],[48.7944282,9.2279849],
+    [48.7942353,9.2277439],[48.7942093,9.2277917],[48.7941257,9.2276867],[48.7940118,9.2278961],[48.7939310,9.2278252],
+    [48.7931852,9.2291935],[48.7926431,9.2285099],[48.7926670,9.2284657],[48.7926025,9.2283852],[48.7931023,9.2274614],
+    [48.7931669,9.2275419],[48.7933832,9.2271421],[48.7933169,9.2270361],[48.7934558,9.2267638],[48.7934867,9.2268004],
+    [48.7934925,9.2267444],[48.7938639,9.2260738],[48.7938458,9.2259899],[48.7939106,9.2259551],[48.7941535,9.2253883],
+    [48.7942252,9.2254591],[48.7944534,9.2249150]]
+};
+
+// OSM way 307501138, © OpenStreetMap contributors (ODbL).
+const kursaal: MappedSceneryModel = {
+  key: 'kursaal', lat: 48.8084942, lon: 9.2234454, file: '/data/scenery/kursaal.json.gz', seenFromCuttings: true,
+  footprint: [[48.8085721,9.2233378],[48.8085786,9.2232938],[48.8086123,9.2232520],[48.8086557,9.2232610],[48.8086767,9.2232928],
+    [48.8087018,9.2232821],[48.8087081,9.2233161],[48.8089307,9.2232191],[48.8089711,9.2234322],[48.8089541,9.2234390],
+    [48.8089639,9.2234908],[48.8088997,9.2235488],[48.8089034,9.2235695],[48.8087736,9.2236266],[48.8087618,9.2235636],
+    [48.8086841,9.2235960],[48.8085990,9.2236335],[48.8086107,9.2236964],[48.8081780,9.2238829],[48.8081618,9.2237969],
+    [48.8080631,9.2238392],[48.8080289,9.2236606],[48.8077989,9.2237602],[48.8077407,9.2234509],[48.8080066,9.2233349],
+    [48.8079976,9.2232871],[48.8081762,9.2232104],[48.8082322,9.2235207],[48.8085564,9.2233812],[48.8085501,9.2233469]]
+};
+
+// Around OSM ways 5646686, 5646691, 8038824, 47205583 and 157028807, © OpenStreetMap contributors (ODbL).
+const airportTerminals: MappedSceneryModel = {
+  key: 'airportTerminals', lat: 48.6896816, lon: 9.1934567, file: '/data/scenery/flughafen-terminals.json.gz', seenFromCuttings: true,
+  footprint: [[48.6891315,9.1912741],[48.6886045,9.1915015],[48.6895028,9.1962785],[48.6900298,9.1960510],[48.6901136,9.1962979],
+    [48.6904040,9.1978422],[48.6906718,9.1977267],[48.6907742,9.1977249],[48.6913444,9.1974789],[48.6911155,9.1962617],
+    [48.6905712,9.1964966],[48.6904408,9.1958029],[48.6910628,9.1955345],[48.6904131,9.1920794],[48.6900546,9.1922341],
+    [48.6898946,9.1913834],[48.6895447,9.1915344],[48.6894685,9.1911287]]
+};
+
 // Outline around OSM way 1011337846, © OpenStreetMap contributors (ODbL). Its rails are set in bridge-decks.json.
 const a8Arch: MappedSceneryModel = {
   key: 'a8Arch', lat: 48.7052725, lon: 9.1704373, file: '/data/scenery/stadtbahnbruecke-a8.json.gz',
@@ -307,7 +341,8 @@ export const stuttgartCity: CityDefinition = {
     yaw: -0.035,
     footprint: [[48.7903567,9.1834231],[48.7903755,9.1828172],
       [48.7899762,9.1827889],[48.7899574,9.1833948]]
-  }, ...milaneoBlocks, ...siCentrum, mhpArena, mercedesMuseum, gaisburgGasometer, muensterPowerStation, ...porscheMuseum, schlossRosenstein, ...wilhelma, a8Arch] satisfies MappedSceneryModel[])
+  }, ...milaneoBlocks, ...siCentrum, mhpArena, mercedesMuseum, gaisburgGasometer, muensterPowerStation, ...porscheMuseum, schlossRosenstein, ...wilhelma,
+    schleyerhalle, kursaal, airportTerminals, a8Arch] satisfies MappedSceneryModel[])
     .filter(model => (route.line === 'U12' || model.key !== 'budapesterHotel') && (route.line === 'U6' || model.key !== 'a8Arch')) : [],
   sceneryBuildingModels: (route, lat, lon, height = 0) => {
     if (route.transportMode !== 'stadtbahn' && route.transportMode !== 's-bahn'

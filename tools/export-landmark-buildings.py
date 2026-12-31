@@ -42,6 +42,11 @@ FILES = {
     'grabkapelle': {'grabkapelle': (('Rotunda', 'Dome', 'Porticoes', 'Hilltop', 'Stairs'), (0, 0), .7)},
     'weissenhof': {'weissenhof': (
         ('Mies block', 'Oud terrace', 'Le Corbusier', 'Citrohan', 'Stam', 'Frank', 'Behrens', 'Scharoun', 'Bourgeois', 'Schneck'), (0, 0))},
+    # Zero levels of 225.0, 226.2 and 402.8 m, minus the ground at each origin.
+    'schleyerhalle': {'schleyerhalle': (('Schleyer-Halle', 'Folded roof', 'Low wings', 'Porsche-Arena', 'Grass bank'), (0, 0), -2.1)},
+    'kursaal': {'kursaal': ((
+        'Grosser Kursaal', 'Round portico', 'Glazed link', 'Kleiner Kursaal', 'Entrance terrace', 'Restaurant wing', 'Roofs', 'Rider statue'), (0, 0), -0.8)},
+    'flughafen-terminals': {'airportTerminals': (('Terminal', 'Concourse', 'Apron lounge', 'Passenger bridges', 'Road front'), (70.3, -124.5), -4.28)},
     # The origin is the middle of the span, on the motorway. The app draws its own track, ramps and roads.
     'stadtbahnbruecke-a8': {'a8Arch': (('Deck', 'Arches', 'Hangers'), (163.63, 244.07))},
     'si-centrum': {

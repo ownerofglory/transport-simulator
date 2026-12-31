@@ -42,12 +42,12 @@ it('places the three Milaneo blocks from their own file and keeps their neighbou
   }
 });
 
-it('places the arena, museums, gas holder, power station, palace, Wilhelma and SI-Centrum on their mapped outlines', () => {
+it('places the arenas, museums, gas holder, power station, palaces, Wilhelma, airport and SI-Centrum on their mapped outlines', () => {
   const feed: GtfsRouteFeed = JSON.parse(readFileSync('public/data/routes-stadtbahn.json', 'utf8'));
   const models = stuttgartCity.mappedSceneryModels!(feed.routes.find(r => r.line === 'U3')!)
     .filter(m => m.key.startsWith('si') || m.file?.endsWith('/wilhelma.json.gz') || ['mhpArena', 'mercedesMuseum', 'gaisburgGasometer',
-      'muensterPowerStation', 'porscheMuseum', 'schlossRosenstein'].includes(m.key));
-  expect(models).toHaveLength(20);
+      'muensterPowerStation', 'porscheMuseum', 'schlossRosenstein', 'schleyerhalle', 'kursaal', 'airportTerminals'].includes(m.key));
+  expect(models).toHaveLength(23);
   for (const model of models) {
     expect(model.seenFromCuttings).toBe(true);
     expect(pointInsideFootprint(model.lat, model.lon, model.footprint)).toBe(true);
