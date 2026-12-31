@@ -645,9 +645,10 @@ export class OsmSceneStreamer {
     const instances = new Map<string, THREE.Matrix4[]>();
     // A large footprint can reach into tiles other than the one that holds its model.
     const mapped = (await Promise.all(this.mappedModels.map(async model => {
+      // Tiles repeat buildings that lie up to 1/64 of a tile beyond their edge.
       const reachesTile = !model.file || model.footprint.some(([lat, lon]) => {
-        const corner = geoToTile({ lat, lon }, VECTOR_TILE_ZOOM);
-        return corner.x === tileX && corner.y === tileY;
+        const corner = geoToTileFloat({ lat, lon }, VECTOR_TILE_ZOOM);
+        return Math.abs(corner.x - tileX - 0.5) <= 0.5 + 1 / 64 && Math.abs(corner.y - tileY - 0.5) <= 0.5 + 1 / 64;
       });
       return reachesTile && (await this.mappedKit(model))?.[model.key] ? [model] : [];
     }))).flat();
@@ -1372,11 +1373,16 @@ export function pointInsideFootprint(lat: number, lon: number, footprint: readon
 }
 
 function geoToTile(point: GeoPoint, zoom: number): { x: number; y: number } {
+  const { x, y } = geoToTileFloat(point, zoom);
+  return { x: Math.floor(x), y: Math.floor(y) };
+}
+
+function geoToTileFloat(point: GeoPoint, zoom: number): { x: number; y: number } {
   const latRad = (point.lat * Math.PI) / 180;
   const n = 2 ** zoom;
   return {
-    x: Math.floor(((point.lon + 180) / 360) * n),
-    y: Math.floor(((1 - Math.log(Math.tan(latRad) + 1 / Math.cos(latRad)) / Math.PI) / 2) * n)
+    x: ((point.lon + 180) / 360) * n,
+    y: ((1 - Math.log(Math.tan(latRad) + 1 / Math.cos(latRad)) / Math.PI) / 2) * n
   };
 }
 
