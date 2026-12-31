@@ -37,6 +37,8 @@ FILES = {
         ('Dürnitz', 'Terrace', 'Wings', 'Courtyard', 'Round towers', 'Copper domes'), (-16.84, -53.45), .71)},
     'stiftskirche': {'stiftskirche': (
         ('Nave', 'Apostle porch', 'Choir', 'North chapel', 'West tower', 'South tower'), (-152.67, -90.73), -.07)},
+    # The origin is the middle of the span, on the motorway. The app draws its own track, ramps and roads.
+    'stadtbahnbruecke-a8': {'a8Arch': (('Deck', 'Arches', 'Hangers'), (163.63, 244.07))},
     'si-centrum': {
         'siSlab': (('Office slab', 'Spa'), (-76, -71)), 'siCasino': ('Casino', (-150, -60)),
         'siTheatre': (('Hotel tower', 'Arcade', 'Apollo'), (53, -82)), 'siPalladium': ('Palladium', (37, 70)),
@@ -44,6 +46,36 @@ FILES = {
         'siColonnade': ('Colonnade', (60, 95), 0, (-.0154, -.0272)),
     },
 }
+# Ground around each older model, in metres above the ground at its origin: every 20 m from the south-west corner
+# (Terrarium tiles). Newer models settle their foundations in their own build script instead.
+GROUND = json.loads((ROOT / 'tools/landmark-ground.json').read_text())
+
+
+def settle(key, points):
+    """End foundations 1 m below the ground. The app's base ground hides nothing, so deeper ones would show in full."""
+    if key not in GROUND:
+        return points
+    east, north, rows = (GROUND[key][k] for k in ('east', 'north', 'rows'))
+
+    def ground(x, y):
+        i = min(max((x - east) / 20, 0), len(rows[0]) - 1.001)
+        j = min(max((y - north) / 20, 0), len(rows) - 1.001)
+        a, b, u, v = int(i), int(j), i % 1, j % 1
+        return ((rows[b][a] * (1 - u) + rows[b][a + 1] * u) * (1 - v)
+                + (rows[b + 1][a] * (1 - u) + rows[b + 1][a + 1] * u) * v)
+    columns = {}
+    for x, y, z, base in points:
+        columns.setdefault((round(x, 1), round(y, 1)), []).append(z)
+    settled = []
+    for x, y, z, base in points:
+        level = ground(x, y)
+        if base and z < level - 1:  # stay below the wall that stands on the foundation
+            above = min((h for h in columns[round(x, 1), round(y, 1)] if h > z + 1), default=level)
+            z = max(z, min(level - 1, above - .3))
+        settled.append((x, y, z))
+    return settled
+
+
 wanted = sys.argv[sys.argv.index('--') + 1:] if '--' in sys.argv else FILES
 
 for name in wanted:
@@ -52,24 +84,29 @@ for name in wanted:
     result = {}
     for key, (prefix, (east, north), *rest) in models.items():
         lift, (fall_east, fall_north) = (*rest, *(0, (0, 0))[len(rest):])
-        index, triangles = {}, []
+        parts, points = [], []
         for collection in bpy.context.scene.collection.children:
             if not collection.name.startswith(prefix):
                 continue
             for obj in collection.objects:
-                mesh = obj.data
-                shader = next(n for n in mesh.materials[0].node_tree.nodes if n.type == 'BSDF_PRINCIPLED')
-                color = shader.inputs['Base Color'].default_value[:3]
-                rgb = sum(round(v * 255) << (16 - 8 * i) for i, v in enumerate(color))
-                # App axes: x west, y up, z north, as in projectGeo.
-                points = [(round((east - v.co.x) * 1000),
-                           round((v.co.z + lift + (v.co.x - east) * fall_east + (v.co.y - north) * fall_north) * 1000),
-                           round((v.co.y - north) * 1000)) for v in mesh.vertices]
-                mesh.calc_loop_triangles()
-                for tri in mesh.loop_triangles:
-                    corners = [points[i] for i in tri.vertices]
-                    if len(set(corners)) == 3:
-                        triangles.extend([*(index.setdefault(p, len(index)) for p in corners), rgb])
+                parts.append((obj.data, len(points)))
+                for v in obj.data.vertices:
+                    x, y = v.co.x - east, v.co.y - north
+                    # Everything well below a block's floor is foundation; the power station follows its slope.
+                    base = v.co.z < -1.5 or key == 'muensterPowerStation'
+                    points.append((x, y, v.co.z + lift + x * fall_east + y * fall_north, base))
+        # App axes: x west, y up, z north, as in projectGeo.
+        points = [(round(-x * 1000), round(z * 1000), round(y * 1000)) for x, y, z, *_ in settle(key, points)]
+        index, triangles = {}, []
+        for mesh, first in parts:
+            shader = next(n for n in mesh.materials[0].node_tree.nodes if n.type == 'BSDF_PRINCIPLED')
+            color = shader.inputs['Base Color'].default_value[:3]
+            rgb = sum(round(v * 255) << (16 - 8 * i) for i, v in enumerate(color))
+            mesh.calc_loop_triangles()
+            for tri in mesh.loop_triangles:
+                corners = [points[first + i] for i in tri.vertices]
+                if len(set(corners)) == 3:
+                    triangles.extend([*(index.setdefault(p, len(index)) for p in corners), rgb])
         size = [round((max(p[a] for p in index) - min(p[a] for p in index)) / 1000, 3) for a in range(3)]
         result[key] = dict(size=size, triangles=triangles, mm=[c for p in index for c in p])
         print('MODEL', key, size, len(triangles) // 4)

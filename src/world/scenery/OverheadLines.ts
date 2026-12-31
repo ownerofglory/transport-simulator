@@ -4,6 +4,7 @@ import { enbwCityRouteSpan } from '../stations/styles/vvs/enbwCityLayout';
 import { openStationOverheadSpans } from '../stations/styles/db/openStations';
 import { surfaceStationOverheadSpans } from '../stations/styles/vvs/surfaceStations';
 import { zackeStationOverheadSpans } from '../stations/styles/vvs/zackeStations';
+import { bridgeDeckSpans } from './bridgeDecks';
 import { APPROACH_M, type DetailSection } from './detailSection';
 
 const SPAN_M = 27;
@@ -63,6 +64,7 @@ export function buildOverheadLines(ctx: WorldLayerContext, root: THREE.Group, se
   const singleTrack = ctx.guidewayKind === 'zacke';
   const lanes = singleTrack ? [0] : [ctx.activeLaneOffsetM, ctx.oppositeLaneOffsetM];
   const masts = new Set<number>();
+  const decks = bridgeDeckSpans(ctx.route);
   for (const [start, end] of spans) {
     for (const d of [start, end]) {
       if (masts.has(d)) continue;
@@ -73,6 +75,10 @@ export function buildOverheadLines(ctx: WorldLayerContext, root: THREE.Group, se
       if (singleTrack) {
         beam(point(d, offset, -0.5), point(d, offset, 7.45), 0.16);
         beam(point(d, offset, 6.85), point(d, 0, 6.6), 0.09);
+      } else if (decks.some(deck => d >= deck.startM && d <= deck.endM)) {
+        // A bridge has no ground beside it, so its masts stand between the tracks.
+        beam(point(d, 0, -0.3), point(d, 0, 7.45), 0.2);
+        beam(point(d, ctx.activeLaneOffsetM, 6.6), point(d, ctx.oppositeLaneOffsetM, 6.6), 0.09);
       } else {
         for (const side of [-1, 1]) {
           beam(point(d, side * offset, -0.5), point(d, side * offset, 7.45), 0.16);

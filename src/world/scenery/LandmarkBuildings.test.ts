@@ -27,7 +27,8 @@ it('places the three Milaneo blocks from their own file and keeps their neighbou
     expect(pointInsideFootprint(48.7907400, 9.1855, block.footprint)).toBe(false); // hotel
     const geometry = unpack(models[block.key]);
     geometry.computeBoundingBox();
-    expect(geometry.boundingBox!.min.y).toBeCloseTo(-6, 2);
+    expect(geometry.boundingBox!.min.y).toBeLessThan(-0.25); // foundations end 1 m below the falling ground
+    expect(geometry.boundingBox!.min.y).toBeGreaterThan(-5);
     expect(geometry.boundingBox!.max.y).toBeGreaterThan(25);
     // The app's x axis points west and its z axis north. A turned block would leave the mapped outline.
     const positions = geometry.getAttribute('position'), lonScale = 111_320 * Math.cos(block.lat * Math.PI / 180);
@@ -52,8 +53,9 @@ it('places the arena, museums, gas holder, power station, palace, Wilhelma and S
     expect(pointInsideFootprint(model.lat, model.lon, model.footprint)).toBe(true);
     const geometry = unpack(kit(model.file!.match(/scenery\/(.*)\.json/)![1])[model.key]);
     geometry.computeBoundingBox();
-    // Foundations reach the falling ground. Newer models end just below it.
-    expect(geometry.boundingBox!.min.y).toBeLessThan(/rosenstein|wilhelma/.test(model.file!) ? -0.5 : -3.9);
+    // Foundations end just below the ground: deeper ones would show, as the base ground hides nothing.
+    expect(geometry.boundingBox!.min.y, model.key).toBeLessThan(-0.25);
+    if (model.key.startsWith('si')) expect(geometry.boundingBox!.min.y, model.key).toBeGreaterThan(-7);
     const positions = geometry.getAttribute('position'), lonScale = 111_320 * Math.cos(model.lat * Math.PI / 180);
     let outside = 0;
     for (let i = 0; i < positions.count; i++) {

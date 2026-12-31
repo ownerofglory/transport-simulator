@@ -186,6 +186,15 @@ const porscheMuseum: MappedSceneryModel[] = [{
   footprint: [[48.8348839,9.1523136],[48.8349827,9.1521635],[48.8348839,9.1520134],[48.8347851,9.1521635]]
 }];
 
+// Outline around OSM way 1011337846, © OpenStreetMap contributors (ODbL). Its rails are set in bridge-decks.json.
+const a8Arch: MappedSceneryModel = {
+  key: 'a8Arch', lat: 48.7052725, lon: 9.1704373, file: '/data/scenery/stadtbahnbruecke-a8.json.gz',
+  footprint: [[48.7048098,9.1698417],[48.7049576,9.1700128],[48.7051426,9.1702010],[48.7053044,9.1703615],
+    [48.7054803,9.1705282],[48.7056578,9.1706797],[48.7058277,9.1708107],[48.7057741,9.1709710],
+    [48.7056026,9.1708387],[48.7054202,9.1706831],[48.7052406,9.1705129],[48.7050768,9.1703505],
+    [48.7048890,9.1701593],[48.7047370,9.1699836]]
+};
+
 // OSM way 13865439, © OpenStreetMap contributors (ODbL).
 const schlossRosenstein: MappedSceneryModel = {
   key: 'schlossRosenstein', lat: 48.8005296, lon: 9.2060093, file: '/data/scenery/schloss-rosenstein.json.gz', seenFromCuttings: true,
@@ -298,7 +307,8 @@ export const stuttgartCity: CityDefinition = {
     yaw: -0.035,
     footprint: [[48.7903567,9.1834231],[48.7903755,9.1828172],
       [48.7899762,9.1827889],[48.7899574,9.1833948]]
-  }, ...milaneoBlocks, ...siCentrum, mhpArena, mercedesMuseum, gaisburgGasometer, muensterPowerStation, ...porscheMuseum, schlossRosenstein, ...wilhelma] satisfies MappedSceneryModel[]).filter(model => route.line === 'U12' || model.key !== 'budapesterHotel') : [],
+  }, ...milaneoBlocks, ...siCentrum, mhpArena, mercedesMuseum, gaisburgGasometer, muensterPowerStation, ...porscheMuseum, schlossRosenstein, ...wilhelma, a8Arch] satisfies MappedSceneryModel[])
+    .filter(model => (route.line === 'U12' || model.key !== 'budapesterHotel') && (route.line === 'U6' || model.key !== 'a8Arch')) : [],
   sceneryBuildingModels: (route, lat, lon, height = 0) => {
     if (route.transportMode !== 'stadtbahn' && route.transportMode !== 's-bahn'
       && route.transportMode !== 'zacke' && route.transportMode !== 'bus' && route.transportMode !== 'oldtimer') return;
