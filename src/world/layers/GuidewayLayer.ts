@@ -2,6 +2,7 @@ import type { StationSpan } from '../stations/styles/vvs/cuttingStations';
 import { vvsStationHallExtents } from '../stations/styles/vvs/vvsStationHallExtents';
 import { buildOverheadLines } from '../scenery/OverheadLines';
 import { buildStreetSection } from '../scenery/StreetSection';
+import { layFlat, RoadTextures } from '../scenery/roadTextures';
 import { APPROACH_M, type DetailSection } from '../scenery/detailSection';
 import * as THREE from 'three';
 import type { GuidewayKind } from '../../domain/transport';
@@ -210,50 +211,57 @@ export class GuidewayLayer {
   }
 
   private buildBusRouteStreet(): void {
-    const asphaltMaterial = new THREE.MeshPhysicalMaterial({
-      color: 0x50575c,
-      roughness: 0.88,
-      clearcoat: 0.04,
-      clearcoatRoughness: 0.32,
+    // The same surfaces as the mapped streets that join this one.
+    const textures = new RoadTextures();
+    const asphaltMaterial = new THREE.MeshStandardMaterial({
+      color: 0x6c6d6b,
+      map: textures.asphalt,
+      roughness: 0.92,
       polygonOffset: true,
       polygonOffsetFactor: -2,
       polygonOffsetUnits: -2
     });
     const sidewalkMaterial = new THREE.MeshStandardMaterial({
-      color: 0x989995,
-      roughness: 0.98,
+      color: 0xb4b3ad,
+      map: textures.paving,
+      roughness: 0.96,
       polygonOffset: true,
       polygonOffsetFactor: -1
     });
-    const markingMaterial = new THREE.MeshStandardMaterial({
-      color: 0xeee5c6,
-      roughness: 0.75,
-      emissive: 0x342f20,
-      emissiveIntensity: 0.18
-    });
+    sidewalkMaterial.addEventListener('dispose', () => textures.dispose());
+    const kerbMaterial = new THREE.MeshStandardMaterial({ color: 0xb9b7b0, roughness: 0.9, polygonOffset: true, polygonOffsetFactor: -1 });
+    const markingMaterial = new THREE.MeshStandardMaterial({ color: 0xe4e4de, roughness: 0.75, polygonOffset: true, polygonOffsetFactor: -4, polygonOffsetUnits: -4 });
 
-    const street = new THREE.Mesh(this.ctx.makeRouteStrip(0, 9.2, 0, 1, 420, 0.2), asphaltMaterial);
+    // Short enough to follow a street corner on lines of any length.
+    const segments = Math.max(420, Math.ceil(this.ctx.route.routeLengthM / 5));
+    const street = new THREE.Mesh(layFlat(this.ctx.makeRouteStrip(0, 9.2, 0, 1, segments, 0.2)), asphaltMaterial);
     street.name = `GTFS bus street corridor ${this.ctx.route.line}`;
     street.receiveShadow = true;
     street.renderOrder = 2;
     this.root.add(street);
 
     for (const side of [-1, 1]) {
-      const sidewalk = new THREE.Mesh(this.ctx.makeRouteStrip(side * 5.45, 2.2, 0, 1, 360, 0.24), sidewalkMaterial);
+      const sidewalk = new THREE.Mesh(layFlat(this.ctx.makeRouteStrip(side * 5.56, 1.98, 0, 1, segments, 0.24)), sidewalkMaterial);
       sidewalk.name = `Bus corridor sidewalk ${side}`;
       sidewalk.receiveShadow = true;
       sidewalk.renderOrder = 1;
       this.root.add(sidewalk);
+
+      const kerb = new THREE.Mesh(this.ctx.makeRouteStrip(side * 4.495, 0.15, 0, 1, segments, 0.24), kerbMaterial);
+      kerb.name = `Bus corridor kerb ${side}`;
+      kerb.receiveShadow = true;
+      kerb.renderOrder = 1;
+      this.root.add(kerb);
     }
 
-    const dashSpacingM = 16;
-    const dashCount = THREE.MathUtils.clamp(Math.floor(this.ctx.route.routeLengthM / dashSpacingM), 24, 620);
-    const markings = new THREE.InstancedMesh(new THREE.BoxGeometry(0.13, 0.025, 4.2), markingMaterial, dashCount);
+    // 3 m dashes with 6 m gaps, as on German streets in town.
+    const dashCount = THREE.MathUtils.clamp(Math.floor(this.ctx.route.routeLengthM / 9), 24, 4000);
+    const markings = new THREE.InstancedMesh(new THREE.BoxGeometry(0.12, 0.012, 3), markingMaterial, dashCount);
     const matrix = new THREE.Matrix4();
     const rotation = new THREE.Quaternion();
     for (let index = 0; index < dashCount; index++) {
       const t = (index + 0.5) / dashCount;
-      const position = this.ctx.curve.getPointAt(t).add(new THREE.Vector3(0, 0.28, 0));
+      const position = this.ctx.curve.getPointAt(t).add(new THREE.Vector3(0, 0.21, 0));
       const tangent = this.ctx.curve.getTangentAt(t).normalize();
       rotation.setFromAxisAngle(new THREE.Vector3(0, 1, 0), Math.atan2(tangent.x, tangent.z));
       matrix.compose(position, rotation, new THREE.Vector3(1, 1, 1));

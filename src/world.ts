@@ -591,6 +591,7 @@ export class TransitWorld {
         (this.city?.id === 'stuttgart' && ['stadtbahn', 's-bahn', 'zacke'].includes(this.guidewayKind)),
       overheadContactHeightM: this.modeDefinition?.overheadContactHeightM,
       stationStyleId: this.modeDefinition?.stationStyleId,
+      stopKit: this.modeDefinition?.stopKit,
       activeLaneOffsetM: this.activeLaneOffsetM,
       oppositeLaneOffsetM: this.oppositeLaneOffsetM,
       railGaugeM: this.railGaugeM,

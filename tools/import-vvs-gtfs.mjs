@@ -78,10 +78,10 @@ function distanceM(a, b) {
   return Math.hypot(dx, dz);
 }
 
-function projectToLocal(points) {
+function projectToLocal(points, lonScale = earthMPerDegLon) {
   const origin = points[0];
   return points.map((p) => [
-    -(p.lon - origin.lon) * earthMPerDegLon,
+    -(p.lon - origin.lon) * lonScale,
     0,
     (p.lat - origin.lat) * earthMPerDegLat
   ]);
@@ -128,6 +128,21 @@ function decimate(points, maxPoints) {
   const step = (points.length - 1) / (maxPoints - 1);
   for (let i = 0; i < maxPoints; i++) result.push(points[Math.round(i * step)]);
   return result;
+}
+
+/** Every point of the source shape, with long straights divided so that the road can follow the ground. */
+function fullShape(points) {
+  const result = [points[0]];
+  for (const point of points.slice(1)) {
+    const last = result.at(-1);
+    const length = distanceM(last, point);
+    if (length < 1) continue;
+    const parts = Math.ceil(length / 100);
+    for (let i = 1; i <= parts; i++) {
+      result.push({ lat: last.lat + (point.lat - last.lat) * i / parts, lon: last.lon + (point.lon - last.lon) * i / parts });
+    }
+  }
+  return result.map((p) => ({ lat: Number(p.lat.toFixed(6)), lon: Number(p.lon.toFixed(6)) }));
 }
 
 console.log(`Reading ${zipPath}`);
@@ -242,11 +257,14 @@ for (const trip of selectedTrips) {
     .filter(Boolean)
     .filter((station, index, arr) => index === 0 || station.name !== arr[index - 1].name);
 
-  const sampledShape = decimate(
-    shape,
-    trip.transportMode === 'bus' ? 120 : trip.transportMode === 's-bahn' ? 260 : 220
-  );
-  const controlPoints = projectToLocal(sampledShape);
+  const isBus = trip.transportMode === 'bus';
+  const sampledShape = isBus ? fullShape(shape) : decimate(shape, trip.transportMode === 's-bahn' ? 260 : 220);
+  // The app projects its scenery from the first shape point. The rail lines keep the city's scale, which their
+  // station models are fitted to.
+  const controlPoints = isBus
+    ? projectToLocal(sampledShape, Math.cos((sampledShape[0].lat * Math.PI) / 180) * earthMPerDegLat)
+      .map((point) => point.map((value) => Math.round(value * 100) / 100))
+    : projectToLocal(sampledShape);
   const geoPoints = sampledShape.map((p) => [p.lat, p.lon]);
   const routeLengthM = cumulative[cumulative.length - 1];
   packages.push({
@@ -267,7 +285,8 @@ for (const trip of selectedTrips) {
     routeLengthM,
     stations: stationList,
     controlPoints,
-    geoPoints
+    geoPoints,
+    ...(isBus && { shapeDetail: 'full' })
   });
 }
 

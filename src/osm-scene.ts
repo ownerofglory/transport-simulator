@@ -4,6 +4,9 @@ import { loadSceneryKit, type SceneryKit } from './world/scenery/sceneryKit';
 import { steppedFootprintOrientation } from './world/scenery/SteppedFootprint';
 import { StreetBuildings } from './world/scenery/StreetBuildings';
 import { BuildingPoiIndex } from './world/scenery/BuildingPois';
+import { isOneWay, pavementWidth, roadMarkings, roadStrip, roadWidth, smoothedSurfaceHeight, subdivideLine, withoutStraightPoints } from './world/scenery/StreamedRoads';
+import { RoadEdges, RoadIndex, ROAD_TOP_M, type Band, type Cover, type LaidRoad } from './world/scenery/RoadEdges';
+import { layFlat, RoadTextures } from './world/scenery/roadTextures';
 import { VectorTile } from '@mapbox/vector-tile';
 import { PbfReader } from 'pbf';
 import * as THREE from 'three';
@@ -37,6 +40,8 @@ const VISIBLE_RADIUS = 1;
 const RETAIN_RADIUS = 2;
 const TILEJSON_URL = 'https://tiles.openfreemap.org/planet';
 const DEFAULT_BUILDING_HEIGHT_M = 11;
+// Shared by land cover and the streets on it, so that only their heights decide which one shows.
+const LAND_OFFSET = { polygonOffset: true, polygonOffsetFactor: -1 };
 
 export class OsmSceneStreamer {
   readonly group = new THREE.Group();
@@ -51,6 +56,7 @@ export class OsmSceneStreamer {
   private kit?: Promise<SceneryKit>;
   private readonly modelFiles = new Map<string, Promise<SceneryKit>>();
   private daylight = 1;
+  private readonly roadTextures = new RoadTextures();
   private readonly glowingMaterials = new Set<THREE.MeshStandardMaterial>();
 
   constructor(
@@ -65,7 +71,15 @@ export class OsmSceneStreamer {
     private readonly trackFootprintClearance?: (ring: THREE.Vector3[]) => boolean,
     private readonly nearestTrackPoint?: (lat: number, lon: number) => THREE.Vector3,
     private readonly mappedModels: readonly MappedSceneryModel[] = [],
-    private readonly runsAlongTrack?: (a: THREE.Vector3, b: THREE.Vector3) => boolean
+    private readonly runsAlongTrack?: (a: THREE.Vector3, b: THREE.Vector3) => boolean,
+    private readonly roadFit: {
+      /** Moves a road that runs beside the selected tracks clear of them. */
+      besideTrack?: (points: THREE.Vector3[], halfWidthM: number, oneWay: boolean) => THREE.Vector3[];
+      /** 0 where roads need the exact surface height to meet the selected line, 1 away from it. */
+      heightSmoothing?: (lat: number, lon: number) => number;
+      /** The selected line's own tracks, platforms or street, which raised kerbs and markings must not cover. */
+      keepOut?: readonly Band[];
+    } = {}
   ) {
     if (stuttgartKit) this.kit = loadSceneryKit('/data/scenery/stuttgart-kit.json.gz').catch(() => ({}));
     this.group.name = 'OpenStreetMap streamed scenery';
@@ -107,6 +121,7 @@ export class OsmSceneStreamer {
     }
     this.tiles.clear();
     this.glowingMaterials.clear();
+    this.roadTextures.dispose();
     this.group.removeFromParent();
     this.cuttingGroup.removeFromParent();
   }
@@ -254,10 +269,12 @@ export class OsmSceneStreamer {
       this.addMergedMesh(
         target,
         geometries,
-        new THREE.MeshStandardMaterial({ color: style.color, roughness: style.roughness ?? 0.96, polygonOffset: true, polygonOffsetFactor: -1 }),
+        new THREE.MeshStandardMaterial({ color: style.color, roughness: style.roughness ?? 0.96, depthWrite: false, ...LAND_OFFSET }),
         'Streamed OSM land cover',
         false,
-        true
+        true,
+        // Its large faces cut across dips and bumps. Like the base ground it is drawn first and hides nothing.
+        -98
       );
     }
   }
@@ -384,7 +401,7 @@ export class OsmSceneStreamer {
           collection.push(this.polylineStrip(points, width, 0.12, !lift));
         }
         if (brunnel === 'bridge') {
-          const width = railway ? 4.2 : Math.max(3, this.roadWidth(featureClass, subclass) + 1.5);
+          const width = railway ? 4.2 : Math.max(3, roadWidth(properties) + 1.5);
           bridges.push(this.polylineStrip(points, width, -0.18, false));
         }
       }
@@ -402,17 +419,20 @@ export class OsmSceneStreamer {
     const layer = tile.layers.transportation;
     if (!layer) return;
     const roadGeometries: THREE.BufferGeometry[] = [];
-    const sidewalkGeometries: THREE.BufferGeometry[] = [];
-    const markingVertices: number[] = [];
-    let lineCount = 0;
+    const laid: { road: LaidRoad; hidden: Cover[] }[] = [];
+    const west = tileLon(tileX), east = tileLon(tileX + 1), north = tileLat(tileY), south = tileLat(tileY + 1);
+    const outside = ([lon, lat]: number[]) => lon < west || lon > east || lat > north || lat < south;
+    const roadHeight = smoothedSurfaceHeight(this.surfaceHeight, this.roadFit.heightSmoothing);
 
-    for (let index = 0; index < layer.length && lineCount < 220; index++) {
+    // Every road is drawn: the data lists main roads last, so a limit would drop those first.
+    for (let index = 0; index < layer.length; index++) {
       const feature = layer.feature(index);
-      const roadClass = String(feature.properties.class ?? '');
-      const subclass = String(feature.properties.subclass ?? '');
-      const brunnel = String(feature.properties.brunnel ?? '');
-      if (brunnel === 'tunnel' || this.isRailway(roadClass, subclass) || this.isPedestrianFeature(roadClass, subclass)) continue;
-      const width = this.roadWidth(roadClass, subclass);
+      const properties = feature.properties as FeatureProperties;
+      const roadClass = String(properties.class ?? '');
+      const subclass = String(properties.subclass ?? '');
+      const bridge = properties.brunnel === 'bridge';
+      if (properties.brunnel === 'tunnel' || this.isRailway(roadClass, subclass) || this.isPedestrianFeature(roadClass, subclass)) continue;
+      const width = roadWidth(properties);
       if (width <= 0) continue;
       const geoJson = feature.toGeoJSON(tileX, tileY, VECTOR_TILE_ZOOM);
       const geometry = geoJson.geometry as GeoJsonGeometry;
@@ -423,49 +443,64 @@ export class OsmSceneStreamer {
           : [];
 
       for (const line of lines) {
-        if (line.length < 2 || lineCount++ >= 220) break;
-        const points = await Promise.all(line.map(async ([lon, lat]) => {
+        const coordinates = subdivideLine(line);
+        const mapped = await Promise.all(coordinates.map(async ([lon, lat]) => {
           const point = this.projectGeo(lat, lon);
-          point.y = await this.surfaceHeight(lat, lon) + (brunnel === 'bridge' ? 2.4 : 0);
+          point.y = await roadHeight(lat, lon) + (bridge ? 2.4 : 0);
           return point;
         }));
-        roadGeometries.push(this.polylineStrip(points, width, 0.11, brunnel !== 'bridge'));
-        if (width >= 5.5) sidewalkGeometries.push(this.polylineStrip(points, width + 3.2, 0.045, brunnel !== 'bridge'));
-        if (width >= 7) {
-          for (let pointIndex = 1; pointIndex < points.length; pointIndex++) {
-            const a = points[pointIndex - 1];
-            const b = points[pointIndex];
-            if (this.corridor?.sample(a.x, a.z) || this.corridor?.sample(b.x, b.z)) continue;
-            markingVertices.push(a.x, a.y + 0.17, a.z, b.x, b.y + 0.17, b.z);
-          }
+        if (mapped.length < 2) continue;
+        const pavementM = pavementWidth(properties);
+        let points = this.roadFit.besideTrack && !bridge ? this.roadFit.besideTrack(mapped, width / 2 + pavementM, isOneWay(properties)) : mapped;
+        const draped = !bridge && points.some(p => this.corridor?.sample(p.x, p.z));
+
+        // The surveyed street has its own surfaces, and a neighbouring tile repeats what lies beyond this one.
+        const hidden: Cover[] = [];
+        let from = 0;
+        for (let i = 1; i < points.length; i++) {
+          const a = points[i - 1], b = points[i], to = from + Math.hypot(b.x - a.x, b.z - a.z);
+          const surveyed = this.corridor?.survey && (this.corridor.sample((a.x + b.x) / 2, (a.z + b.z) / 2)?.distance ?? Infinity) < 137;
+          if (surveyed || outside(coordinates[i - 1]) && outside(coordinates[i])) hidden.push({ from, to, cut: false });
+          from = to;
         }
+        points = draped ? this.fitToCorridor(points) : withoutStraightPoints(points);
+        roadGeometries.push(draped ? this.polylineStrip(points, width, ROAD_TOP_M) : roadStrip(points, width, ROAD_TOP_M));
+        laid.push({ road: { points, widthM: width, pavementM, markings: roadMarkings(properties), fitted: draped }, hidden });
       }
     }
 
-    const sidewalks = sidewalkGeometries.length ? mergeGeometries(sidewalkGeometries, false) : null;
-    for (const geometry of sidewalkGeometries) geometry.dispose();
-    if (sidewalks) {
-      const mesh = new THREE.Mesh(sidewalks, new THREE.MeshStandardMaterial({ color: 0x9b9b96, roughness: 0.96 }));
+    const index = new RoadIndex(laid.map(entry => entry.road), this.roadFit.keepOut);
+    const edges = new RoadEdges(index, this.corridor && ((x, z) => this.corridor!.sample(x, z)?.height));
+    for (const { road, hidden } of laid) edges.add(road, hidden);
+    edges.addCorners(laid.map(entry => entry.road));
+    const { pavement, kerb, paint } = edges.geometries();
+    if (pavement) {
+      const mesh = new THREE.Mesh(layFlat(pavement), new THREE.MeshStandardMaterial({ color: 0xb4b3ad, map: this.roadTextures.paving, roughness: 0.96, ...LAND_OFFSET }));
       mesh.name = 'Streamed OSM sidewalks';
       mesh.receiveShadow = true;
       target.add(mesh);
     }
 
-    const roads = roadGeometries.length ? mergeGeometries(roadGeometries, false) : null;
+    const roads = roadGeometries.length ? layFlat(mergeGeometries(roadGeometries, false)) : null;
     for (const geometry of roadGeometries) geometry.dispose();
     if (roads) {
-      const mesh = new THREE.Mesh(roads, new THREE.MeshStandardMaterial({ color: 0x44494c, roughness: 0.92 }));
+      const mesh = new THREE.Mesh(roads, new THREE.MeshStandardMaterial({ color: 0x6c6d6b, map: this.roadTextures.asphalt, roughness: 0.92, ...LAND_OFFSET }));
       mesh.name = 'Streamed OSM roads';
       mesh.receiveShadow = true;
       target.add(mesh);
     }
 
-    if (markingVertices.length) {
-      const markings = new THREE.BufferGeometry();
-      markings.setAttribute('position', new THREE.Float32BufferAttribute(markingVertices, 3));
-      const lines = new THREE.LineSegments(markings, new THREE.LineBasicMaterial({ color: 0xe9e2c3, transparent: true, opacity: 0.78 }));
-      lines.name = 'Streamed road center markings';
-      target.add(lines);
+    if (kerb) {
+      const mesh = new THREE.Mesh(kerb, new THREE.MeshStandardMaterial({ color: 0xb9b7b0, roughness: 0.9, ...LAND_OFFSET }));
+      mesh.name = 'Streamed OSM kerbs';
+      mesh.receiveShadow = true;
+      target.add(mesh);
+    }
+    if (paint) {
+      const mesh = new THREE.Mesh(paint, new THREE.MeshStandardMaterial({ color: 0xe4e4de, roughness: 0.75, polygonOffset: true, polygonOffsetFactor: -2, polygonOffsetUnits: -2 }));
+      mesh.name = 'Streamed road markings';
+      mesh.receiveShadow = true;
+      target.add(mesh);
     }
   }
 
@@ -544,20 +579,16 @@ export class OsmSceneStreamer {
     return widths[kind] ?? 3.2;
   }
 
-  private roadWidth(roadClass: string, subclass: string): number {
-    const widths: Record<string, number> = {
-      motorway: 15,
-      trunk: 13,
-      primary: 11,
-      secondary: 9,
-      tertiary: 7.5,
-      minor: 6,
-      service: 4.2,
-      track: 3.4,
-      path: 2.1
-    };
-    if (roadClass === 'minor' && subclass === 'residential') return 5.5;
-    return widths[roadClass] ?? 0;
+  /** Adds enough points to follow the fitted ground. */
+  private fitToCorridor(points: THREE.Vector3[]): THREE.Vector3[] {
+    const sampled = [points[0]];
+    for (let i = 1; i < points.length; i++) {
+      const a = points[i - 1], b = points[i];
+      const steps = Math.ceil(a.distanceTo(b) / 4);
+      for (let j = 1; j < steps; j++) sampled.push(a.clone().lerp(b, j / steps));
+      sampled.push(b);
+    }
+    return sampled;
   }
 
   private polylineStrip(points: THREE.Vector3[], width: number, heightOffset: number, drape = true, transport = true): THREE.BufferGeometry {
@@ -565,16 +596,7 @@ export class OsmSceneStreamer {
     const indices: number[] = [];
     const corridor = this.corridor;
     const fit = drape && corridor && points.some(p => corridor.sample(p.x, p.z));
-    if (fit) {
-      const sampled = [points[0]];
-      for (let i = 1; i < points.length; i++) {
-        const a = points[i - 1], b = points[i];
-        const steps = Math.ceil(a.distanceTo(b) / 4);
-        for (let j = 1; j < steps; j++) sampled.push(a.clone().lerp(b, j / steps));
-        sampled.push(b);
-      }
-      points = sampled;
-    }
+    if (fit) points = this.fitToCorridor(points);
     for (let index = 0; index < points.length; index++) {
       const previous = points[Math.max(0, index - 1)];
       const next = points[Math.min(points.length - 1, index + 1)];
@@ -1188,7 +1210,8 @@ export class OsmSceneStreamer {
     material: THREE.Material,
     name: string,
     castShadow: boolean,
-    receiveShadow: boolean
+    receiveShadow: boolean,
+    renderOrder = 0
   ): void {
     if (!geometries.length) {
       material.dispose();
@@ -1202,6 +1225,7 @@ export class OsmSceneStreamer {
     }
     const mesh = new THREE.Mesh(merged, material);
     mesh.name = name;
+    mesh.renderOrder = renderOrder;
     mesh.castShadow = castShadow;
     mesh.receiveShadow = receiveShadow;
     target.add(mesh);
@@ -1354,6 +1378,14 @@ function geoToTile(point: GeoPoint, zoom: number): { x: number; y: number } {
     x: Math.floor(((point.lon + 180) / 360) * n),
     y: Math.floor(((1 - Math.log(Math.tan(latRad) + 1 / Math.cos(latRad)) / Math.PI) / 2) * n)
   };
+}
+
+function tileLon(x: number): number {
+  return x / 2 ** VECTOR_TILE_ZOOM * 360 - 180;
+}
+
+function tileLat(y: number): number {
+  return Math.atan(Math.sinh(Math.PI * (1 - 2 * y / 2 ** VECTOR_TILE_ZOOM))) * 180 / Math.PI;
 }
 
 function numberProperty(value: number | string | boolean | undefined, fallback: number): number {

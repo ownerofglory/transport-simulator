@@ -119,6 +119,7 @@ export async function enrichRouteFromTerrain(route: DemoRoute): Promise<boolean>
     round(absoluteTrack[index] - outputDatum),
     (point.lat - origin.lat) * EARTH_M_PER_DEG_LAT
   ]);
+  route.shapeDetail = source.shapeDetail;
   route.elevationDatumM = round(outputDatum);
   route.surfaceHeightsM = selectedSurface.map((height) => round(datum + height - outputDatum));
   route.tunnelMask = selectedTunnel;

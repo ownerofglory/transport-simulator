@@ -31,6 +31,7 @@ const stuttgartTransportModes: TransportModeDefinition[] = [
     vehicleKind: 'bus',
     guidewayKind: 'bus',
     interiorCameraProfile: 'bus',
+    stopKit: { modelUrl: '/data/stations/bus-stop-kit.glb.gz', stopsUrl: '/data/bus-stops.json' },
     lineAccentColor: '#ffd800'
   },
   {

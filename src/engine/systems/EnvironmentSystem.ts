@@ -1,4 +1,5 @@
 import { TrackFootprintIndex } from '../../world/scenery/TrackFootprintIndex';
+import type { Band } from '../../world/scenery/RoadEdges';
 import type { CorridorTerrain } from '../../world/scenery/CorridorTerrain';
 import * as THREE from 'three';
 import type { DemoRoute } from '../../route';
@@ -18,6 +19,15 @@ import type { EngineSystem } from '../core/EngineSystem';
 // Far enough to load the station before it comes into view, with a margin against loading it again and again.
 const HAUPTBAHNHOF_LOAD_M = 1800;
 const HAUPTBAHNHOF_UNLOAD_M = 2400;
+const KEEP_OUT_STEP_M = 8;
+// Outer edge of the pavements beside the street of a bus line.
+const BUS_STREET_HALF_M = 6.55;
+// From the middle of a track past the side of a train. Pavements may cover the edge of the ballast.
+const TRACK_SIDE_M = 1.8;
+// From the middle of the line past a side platform. Islands lie between tracks that are further apart.
+const SIDE_PLATFORM_M = 8.2;
+const MAX_SIDE_PLATFORM_LANE_M = 2.5;
+const PLATFORM_REACH_M = 45;
 
 export type EnvironmentContext = {
   scene: THREE.Scene;
@@ -84,7 +94,8 @@ export class EnvironmentSystem implements EngineSystem {
           || this.ctx.route.transportMode === 'zacke' || this.ctx.route.transportMode === 'bus'
           || this.ctx.route.transportMode === 'oldtimer');
       const trackFootprints = stuttgartScenery && this.ctx.route.transportMode !== 'bus'
-        ? new TrackFootprintIndex(layerContext.curve, this.ctx.route) : undefined;
+        ? new TrackFootprintIndex(layerContext.curve, this.ctx.route, t => Math.max(
+          ...[layerContext.activeLaneOffsetM, layerContext.oppositeLaneOffsetM].map(lane => Math.abs(layerContext.laneOffsetAtT(t, lane))))) : undefined;
       this.trackFootprints = trackFootprints;
       const terminusFootprints = trackFootprints ? terminusAxes(this.ctx.route, layerContext.stationStyleId).map(axis => {
         const curve = new THREE.CatmullRomCurve3(axis.map(({ lat, lon }) => this.ctx.projectGeo(lat, lon)));
@@ -110,7 +121,15 @@ export class EnvironmentSystem implements EngineSystem {
         trackFootprints && (ring => trackFootprints.overlaps(ring) || terminusFootprints.some(index => index.overlaps(ring))),
         (lat, lon) => layerContext.curve.getPointAt(this.ctx.nearestSelectedGeoPoint(lat, lon, this.ctx.routeGeo).t),
         this.ctx.city?.mappedSceneryModels?.(this.ctx.route),
-        trackFootprints && ((a, b) => trackFootprints.runsAlong(a, b))
+        trackFootprints && ((a, b) => trackFootprints.runsAlong(a, b)),
+        {
+          besideTrack: trackFootprints && ((points, halfWidthM, oneWay) => trackFootprints.roadBeside(points, halfWidthM, oneWay)),
+          heightSmoothing: (lat, lon) => {
+            const { innerM } = this.heightCorridor();
+            return THREE.MathUtils.smoothstep(this.ctx.nearestSelectedGeoPoint(lat, lon, this.ctx.routeGeo).distanceM, innerM, innerM + 30);
+          },
+          keepOut: this.streetKeepOut(layerContext)
+        }
       );
       this.osmScene.setDaylightFactor(this.daylight);
       if (this.ctx.city?.id === 'stuttgart') {
@@ -170,6 +189,31 @@ export class EnvironmentSystem implements EngineSystem {
     this.landmarkGroup.visible = !underground;
   }
 
+  /** Room for the selected line's tracks and platforms, or for the street that a bus line draws itself. */
+  private streetKeepOut(layer: WorldLayerContext): Band[] {
+    const { routeLengthM, stations, tunnelRanges } = this.ctx.route;
+    const bus = this.ctx.guidewayKind === 'bus';
+    const count = Math.ceil(routeLengthM / KEEP_OUT_STEP_M);
+    const bands: Band[] = [];
+    let a = layer.curve.getPointAt(0);
+    for (let i = 1; i <= count; i++) {
+      const t = (i - 0.5) / count, distanceM = t * routeLengthM, b = layer.curve.getPointAt(i / count);
+      if (!tunnelRanges?.some(range => distanceM >= range.startM && distanceM <= range.endM)) {
+        const lane = Math.max(...[layer.activeLaneOffsetM, layer.oppositeLaneOffsetM].map(offset => Math.abs(layer.laneOffsetAtT(t, offset))));
+        const sidePlatform = lane < MAX_SIDE_PLATFORM_LANE_M && stations.some(station => Math.abs(station.distanceM - distanceM) < PLATFORM_REACH_M);
+        bands.push({ a, b, halfM: bus ? BUS_STREET_HALF_M : sidePlatform ? SIDE_PLATFORM_M : lane + TRACK_SIDE_M });
+      }
+      a = b;
+    }
+    return bands;
+  }
+
+  /** Ground is level with the route up to `innerM` from it and plain terrain beyond `outerM`. */
+  private heightCorridor(): { innerM: number; outerM: number } {
+    const kind = this.ctx.guidewayKind;
+    return kind === 's-bahn' ? { innerM: 28, outerM: 110 } : kind === 'bus' ? { innerM: 20, outerM: 80 } : { innerM: 12, outerM: 52 };
+  }
+
   /**
    * Blends sampled terrain toward the route's own surface height near the
    * corridor so streamed buildings meet the track instead of floating/sinking.
@@ -180,8 +224,7 @@ export class EnvironmentSystem implements EngineSystem {
     const sampledHeight = await (this.terrain?.sample(lat, lon) ?? Promise.resolve(0));
     if (this.ctx.routeGeo.length < 2) return sampledHeight;
     const nearest = this.ctx.nearestSelectedGeoPoint(lat, lon, this.ctx.routeGeo);
-    const innerCorridorM = this.ctx.guidewayKind === 's-bahn' ? 28 : this.ctx.guidewayKind === 'bus' ? 20 : 12;
-    const outerCorridorM = this.ctx.guidewayKind === 's-bahn' ? 110 : this.ctx.guidewayKind === 'bus' ? 80 : 52;
+    const { innerM: innerCorridorM, outerM: outerCorridorM } = this.heightCorridor();
     if (nearest.distanceM >= outerCorridorM) return sampledHeight;
     let routeSurfaceHeight = this.ctx.surfaceHeightAt(nearest.t);
     // The drawn track is a curve through the shape points. Where they are far apart on a slope it leaves

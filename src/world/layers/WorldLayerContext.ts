@@ -1,4 +1,5 @@
 import type { CorridorSurvey } from '../scenery/CorridorSurvey';
+import type { StopKitSource } from '../stations/stopKit';
 import type { StreetSurface } from '../scenery/StreetSurface';
 import type * as THREE from 'three';
 import type { DemoRoute } from '../../route';
@@ -22,6 +23,7 @@ export type WorldLayerContext = {
   // Station style provider id for the active mode; undefined uses the legacy
   // per-guideway station builders.
   stationStyleId?: string;
+  stopKit?: StopKitSource;
   activeLaneOffsetM: number;
   oppositeLaneOffsetM: number;
   railGaugeM: number;

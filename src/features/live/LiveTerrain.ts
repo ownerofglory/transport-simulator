@@ -50,6 +50,8 @@ export class LiveTerrain {
     // same 0x52764b), which reads far greener under the sun than a flat Lambert.
     this.mesh = new THREE.Mesh(geometry, new THREE.MeshStandardMaterial({ color: 0x52764b, roughness: 1 }));
     this.mesh.name = 'Live terrain relief';
+    // Streamed land cover leaves no depth, so the relief has to be there before it.
+    this.mesh.renderOrder = -100;
     this.ready = this.init().catch((error) => {
       console.warn('Live 3D: terrain relief unavailable; falling back to flat ground.', error);
     });

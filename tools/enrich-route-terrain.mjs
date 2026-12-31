@@ -31,12 +31,15 @@ if (!vectorTemplate) throw new Error('OpenFreeMap metadata did not include a til
 for (const route of feed.routes) {
   const geoPoints = route.geoPoints.map(([lat, lon]) => ({ lat, lon }));
   const routeDistances = cumulativeDistances(geoPoints);
-  const surfaceAbsolute = await Promise.all(geoPoints.map(sampleTerrain));
-  const surfaceSmoothed = smoothProfile(surfaceAbsolute, 2);
+  const fullShape = route.shapeDetail === 'full';
+  const surfaceAbsolute = fullShape
+    ? await smoothTerrainAlong(geoPoints, routeDistances)
+    : await Promise.all(geoPoints.map(sampleTerrain));
+  const surfaceSmoothed = fullShape ? surfaceAbsolute : smoothProfile(surfaceAbsolute, 2);
   const suspendedGuideway = route.transportMode === 'schwebebahn';
   const transitFeaturesByTile = new Map();
 
-  if (!suspendedGuideway) {
+  if (!suspendedGuideway && !fullShape) {
     for (const point of geoPoints) {
       const tile = geoToTile(point, vectorZoom);
       // Load the 3x3 neighbourhood so features just outside a geoPoint's tile are found.
@@ -75,8 +78,11 @@ for (const route of feed.routes) {
 
   route.elevationDatumM = round(datum);
   route.surfaceHeightsM = surfaceSmoothed.map((height) => round(height - datum));
-  route.tunnelMask = tunnelMask;
-  route.bridgeMask = bridgeMask;
+  // Buses stay on the surface, and masks of nothing but `false` would add megabytes.
+  if (!fullShape) {
+    route.tunnelMask = tunnelMask;
+    route.bridgeMask = bridgeMask;
+  }
   route.controlPoints = route.controlPoints.map((point, index) => [point[0], round(trackAbsolute[index] - datum), point[2]]);
   route.tunnelRanges = maskRanges(tunnelMask, routeDistances).map(([startM, endM]) => ({
     startM: round(startM),
@@ -105,6 +111,26 @@ async function sampleTerrain(point) {
   const pixelY = Math.max(0, Math.min(png.height - 1, Math.floor((tilePosition.y - tileY) * png.height)));
   const offset = (pixelY * png.width + pixelX) * 4;
   return (png.data[offset] * 256 + png.data[offset + 1] + png.data[offset + 2] / 256) - 32768;
+}
+
+/** Ground height averaged over 100 m of road, because the points of a full shape are unevenly spaced. */
+async function smoothTerrainAlong(points, distances) {
+  const stepM = 10;
+  const reach = 5;
+  const count = Math.max(1, Math.ceil(distances.at(-1) / stepM));
+  const samples = [];
+  for (let i = 0, segment = 0; i <= count; i++) {
+    const distance = Math.min(i * stepM, distances.at(-1));
+    while (segment < points.length - 2 && distances[segment + 1] < distance) segment++;
+    const t = (distance - distances[segment]) / (distances[segment + 1] - distances[segment] || 1);
+    const a = points[segment], b = points[segment + 1];
+    samples.push({ lat: a.lat + (b.lat - a.lat) * t, lon: a.lon + (b.lon - a.lon) * t });
+  }
+  const smooth = smoothProfile(await Promise.all(samples.map(sampleTerrain)), reach);
+  return distances.map((distance) => {
+    const i = Math.min(Math.floor(distance / stepM), count - 1);
+    return smooth[i] + (smooth[i + 1] - smooth[i]) * Math.min(1, distance / stepM - i);
+  });
 }
 
 function loadTerrainTile(x, y) {

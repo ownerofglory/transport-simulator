@@ -29,3 +29,20 @@ it('tells paths along the tracks from paths across or away from them', () => {
   expect(along(20,3,60,20)).toBe(false);
   expect(along(20,9,60,9)).toBe(false);
 });
+
+it('moves a road beside the tracks clear of the ballast and leaves crossing roads alone', () => {
+  const curve = new THREE.LineCurve3(new THREE.Vector3(0, 0, 0), new THREE.Vector3(400, 0, 0));
+  const index = new TrackFootprintIndex(curve, { routeLengthM: 400 });
+  const road = (z: number) => Array.from({ length: 20 }, (_, i) => new THREE.Vector3(80 + i * 12, 0, z));
+  for (const point of index.roadBeside(road(6), 5)) expect(point.z).toBeCloseTo(9.2, 5);
+  for (const point of index.roadBeside(road(-6), 5)) expect(point.z).toBeCloseTo(-9.2, 5);
+  const apart = road(12), shared = road(1);
+  expect(index.roadBeside(apart, 5)).toBe(apart);
+  expect(index.roadBeside(shared, 5)).toBe(shared);
+  const crossing = [-20, -8, 4, 16].map(z => new THREE.Vector3(200, 0, z));
+  expect(index.roadBeside(crossing, 5)).toBe(crossing);
+  // Travelling along +x, the right-hand side is +z, whichever side of the drawn tracks the road is mapped on.
+  for (const point of index.roadBeside(road(-1), 5, true)) expect(point.z).toBeCloseTo(9.2, 5);
+  const spread = new TrackFootprintIndex(curve, { routeLengthM: 400 }, () => -5);
+  for (const point of spread.roadBeside(road(6), 5)) expect(point.z).toBeCloseTo(12.55, 5);
+});

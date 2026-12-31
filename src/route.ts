@@ -3,6 +3,8 @@ import type { SimulatorConfig } from './simulator/simulator-types';
 import type { TransportMode } from './domain/transport';
 import { routeTransportMode } from './domain/transport';
 
+export { createRouteCurve } from './route-curve';
+
 // Runtime route package used by both the renderer and Go/WASM simulator.
 export type DemoRoute = SimulatorConfig & {
   id: string;
@@ -18,6 +20,7 @@ export type DemoRoute = SimulatorConfig & {
   textColor?: string;
   controlPoints: [number, number, number][]; // local Three.js route control points in meters
   geoPoints?: [number, number][]; // source GTFS/geo points as [lat, lon]
+  shapeDetail?: 'full'; // every bend of the source shape is kept, so the curve must pass through it
   elevationDatumM?: number; // terrain baseline used to normalize DEM heights
   surfaceHeightsM?: number[]; // sampled height profile along the route
   tunnelMask?: boolean[]; // per-shape/segment tunnel classification
@@ -230,50 +233,6 @@ export async function loadRoutesForMode(
       ? { routes: matchingFallbackRoutes, attribution: fallbackAttribution }
       : { routes: [], attribution: manifest.attribution };
   }
-}
-
-// Detects when generated local X coordinates need mirroring to match lon direction.
-function inferredMirrorX(route: DemoRoute): boolean {
-  const firstControl = route.controlPoints[0];
-  const lastControl = route.controlPoints.at(-1);
-  const firstGeo = route.geoPoints?.[0];
-  const lastGeo = route.geoPoints?.at(-1);
-
-  if (!firstControl || !lastControl || !firstGeo || !lastGeo) return false;
-
-  const controlDx = lastControl[0] - firstControl[0];
-  const geoDx = lastGeo[1] - firstGeo[1];
-
-  // Ignore nearly vertical/noisy deltas that would make the sign check unstable.
-  if (Math.abs(controlDx) < 1e-6 || Math.abs(geoDx) < 1e-9) return false;
-
-  return Math.sign(controlDx) === Math.sign(geoDx);
-}
-
-// Builds the smoothed Three.js curve used by vehicles, tracks, stations, and route geometry.
-export function createRouteCurve(route: DemoRoute, options?: { mirrorX?: boolean }): THREE.CatmullRomCurve3 {
-  const mirrorX = (options?.mirrorX ?? inferredMirrorX(route)) ? -1 : 1;
-  let points = route.controlPoints.map(([x, y, z]) => new THREE.Vector3(x * mirrorX, y, z));
-
-  // Two light smoothing passes reduce jagged GTFS-derived XZ shapes without changing endpoints.
-  // Y is excluded: elevation is already correctly set by terrain enrichment and must match surfaceHeightsM.
-  for (let pass = 0; pass < 2; pass++) {
-    points = points.map((point, index, source) => {
-      if (index === 0 || index === source.length - 1) return point.clone();
-      const blendedX = source[index - 1].x * 0.2 + point.x * 0.6 + source[index + 1].x * 0.2;
-      const blendedZ = source[index - 1].z * 0.2 + point.z * 0.6 + source[index + 1].z * 0.2;
-      return new THREE.Vector3(blendedX, point.y, blendedZ);
-    });
-  }
-
-  // Centripetal curves reduce loops/overshoot on tight route bends.
-  const curve = new THREE.CatmullRomCurve3(points, false, 'centripetal');
-
-  // Minimum 1200 divisions keeps distance mapping smooth on short routes; 12 per point scales with long routes.
-  curve.arcLengthDivisions = Math.max(1200, points.length * 12);
-  curve.updateArcLengths();
-
-  return curve;
 }
 
 // Converts route distance in meters to normalized curve progress.
