@@ -42,6 +42,27 @@ FILES = {
     'grabkapelle': {'grabkapelle': (('Rotunda', 'Dome', 'Porticoes', 'Hilltop', 'Stairs'), (0, 0), .7)},
     'weissenhof': {'weissenhof': (
         ('Mies block', 'Oud terrace', 'Le Corbusier', 'Citrohan', 'Stam', 'Frank', 'Behrens', 'Scharoun', 'Bourgeois', 'Schneck'), (0, 0))},
+    # Zero levels of 286.0, 290.6 and 276.2 m, minus the ground at each origin.
+    'st-georg': {
+        'stGeorg': (('Nave', 'Aisle', 'Entrance block', 'Roofs', 'Sacristy and chapel', 'Tower', 'Church steps', 'Parish hall', "Priest's house",), (0, 0), -0.8),
+    },
+    'schwabenlandhalle': {
+        'schwabenlandhalle': (('Main floor', 'Sign', 'Street wing', 'Foyer roof', 'Great hall', 'Stage house', 'Roof lanterns',), (0, 0), -0.3),
+    },
+    'matthaeuskirche': {
+        'matthaeuskirche': (('Nave', 'Transept', 'Crossing tower', 'Choir', 'Vestries', 'Stair turrets', 'Tower', 'Spire',), (0, 0), -0.1),
+    },
+    # Zero levels of 222.6, 270.9 and 439.0 m, minus the ground at each origin.
+    'mineralbad-cannstatt': {
+        'mineralbadCannstatt': (('White wings', 'Glass hall', 'Round towers',), (0, 0), -1.5),
+    },
+    # Raised out of its hollow: the app's ground there follows the U12.
+    'museum-loewentor': {
+        'museumLoewentor': (('Ground floor', 'Copper band', 'Roof lights', 'Concrete blocks', 'Boulders',), (0, 0), 3.5),
+    },
+    'fontana-hotel': {
+        'fontanaHotel': (('High tower', 'Ground floors', 'Lower tower', 'Roof plant', 'Conference wing', 'Entrance canopy',), (0, 0), -0.9),
+    },
     # Zero levels of 265.0, 230.3 and 235.2 m, minus the ground at each origin.
     'liederhalle': {
         'liederhalle': (('Beethovensaal', 'Mozartsaal', 'Silchersaal', 'Foyers', 'Entrance canopy', 'Pavilion', 'Covered walk'), (0, 0), 1.3),
