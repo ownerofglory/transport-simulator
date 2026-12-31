@@ -52,8 +52,9 @@ it('places the arenas, museums, gas holder, power station, palaces, Wilhelma, ai
       'dreifaltigkeitRot', 'zueblinHaus', 'julia', 'romeo',
       'strassenbahnmuseum', 'lutherkircheFellbach', 'svVersicherung',
       'bergerKirche', 'stadtpalais', 'mineralbadLeuze',
-      'floraFauna', 'steigkirche', 'mineralbadBerg'].includes(m.key));
-  expect(models).toHaveLength(46);
+      'floraFauna', 'steigkirche', 'mineralbadBerg',
+      'merzAkademie', 'wagenhallen', 'auferstehungskircheRot'].includes(m.key));
+  expect(models).toHaveLength(49);
   for (const model of models) {
     expect(model.seenFromCuttings).toBe(true);
     expect(pointInsideFootprint(model.lat, model.lon, model.footprint)).toBe(true);

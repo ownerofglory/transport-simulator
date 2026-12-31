@@ -83,6 +83,16 @@ FILES = {
     'mineralbad-berg': {
         'mineralbadBerg': (('Wings', 'Vestibule', 'Roof', 'Pool court', 'Summer café', 'Forecourt',), (0, 30), -0.4),
     },
+    # Lift: zero level of the model above the ground at its origin.
+    'merz-akademie': {
+        'merzAkademie': (('Long range', 'East wing', 'West wing', 'Entrance wing', 'Annex', 'Conservatory', 'Chimneys',), (0, 0), 0.5),
+    },
+    'wagenhallen': {
+        'wagenhallen': (('North hall', 'Second hall', 'Third hall', 'South hall', 'Lean-to', 'Court building', 'New studios', 'Yard',), (0, 0), 0.6),
+    },
+    'auferstehungskirche-rot': {
+        'auferstehungskircheRot': (('Nave', 'Porch', 'Choir', 'Tower', 'Forecourt',), (0, 0), 0.2),
+    },
     # Zero levels of 286.0, 290.6 and 276.2 m, minus the ground at each origin.
     'st-georg': {
         'stGeorg': (('Nave', 'Aisle', 'Entrance block', 'Roofs', 'Sacristy and chapel', 'Tower', 'Church steps', 'Parish hall', "Priest's house",), (0, 0), -0.8),

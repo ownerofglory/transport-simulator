@@ -444,6 +444,21 @@ const mineralbadBerg: MappedSceneryModel = {
     [48.7957730,9.2067750],[48.7959825,9.2065487],[48.7959198,9.2064172],[48.7957685,9.2060275],[48.7957989,9.2059201],
     [48.7959334,9.2057800],[48.7958888,9.2057748],[48.7958356,9.2056595],[48.7960391,9.2054462]]
 };
+// Merz Akademie, OSM way 28290420, © OpenStreetMap contributors (ODbL).
+const merzAkademie: MappedSceneryModel = {
+  key: 'merzAkademie', file: '/data/scenery/merz-akademie.json.gz', lat: 48.7892972, lon: 9.2100669, seenFromCuttings: true,
+  footprint: [[48.7893478,9.2094519],[48.7890556,9.2104484],[48.7892541,9.2105826],[48.7895464,9.2095861]]
+};
+// Wagenhallen and the studios beside them, OSM ways 80178010 and 465874278, © OpenStreetMap contributors (ODbL).
+const wagenhallen: MappedSceneryModel = {
+  key: 'wagenhallen', file: '/data/scenery/wagenhallen.json.gz', lat: 48.7997560, lon: 9.1857230, seenFromCuttings: true,
+  footprint: [[48.7989354,9.1855308],[48.7991692,9.1858292],[48.7990420,9.1860588],[48.7999908,9.1872699],[48.8004359,9.1864661],[48.8003397,9.1863433],[48.8004668,9.1861136],[48.7994217,9.1847797],[48.7992541,9.1850824],[48.7992129,9.1850297]]
+};
+// Auferstehungskirche in Rot, OSM way 146782636, © OpenStreetMap contributors (ODbL).
+const auferstehungskircheRot: MappedSceneryModel = {
+  key: 'auferstehungskircheRot', file: '/data/scenery/auferstehungskirche-rot.json.gz', lat: 48.8349922, lon: 9.1963242, seenFromCuttings: true,
+  footprint: [[48.8350191,9.1958466],[48.8350461,9.1959216],[48.8350820,9.1962696],[48.8351233,9.1962669],[48.8351260,9.1964184],[48.8350847,9.1964252],[48.8350569,9.1964525],[48.8349383,9.1964539],[48.8349024,9.1963925],[48.8348970,9.1962969],[48.8348080,9.1960581],[48.8347946,9.1959694]]
+};
 
 // Around OSM ways 5646686, 5646691, 8038824, 47205583 and 157028807, © OpenStreetMap contributors (ODbL).
 const airportTerminals: MappedSceneryModel = {
@@ -581,7 +596,8 @@ export const stuttgartCity: CityDefinition = {
     dreifaltigkeitRot, zueblinHaus, julia, romeo,
     strassenbahnmuseum, lutherkircheFellbach, svVersicherung,
     bergerKirche, stadtpalais, mineralbadLeuze,
-    floraFauna, steigkirche, mineralbadBerg, a8Arch] satisfies MappedSceneryModel[])
+    floraFauna, steigkirche, mineralbadBerg,
+    merzAkademie, wagenhallen, auferstehungskircheRot, a8Arch] satisfies MappedSceneryModel[])
     .filter(model => (route.line === 'U12' || model.key !== 'budapesterHotel') && (route.line === 'U6' || model.key !== 'a8Arch')) : [],
   // Hohenheimer Straße and Neckarstraße; outlines © OpenStreetMap contributors (ODbL).
   streetHouseAreas: route => route.transportMode === 'stadtbahn' || route.transportMode === 's-bahn' ? [
