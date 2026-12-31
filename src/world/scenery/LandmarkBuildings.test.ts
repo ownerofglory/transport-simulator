@@ -48,8 +48,10 @@ it('places the arenas, museums, gas holder, power station, palaces, Wilhelma, ai
     .filter(m => m.key.startsWith('si') || m.file?.endsWith('/wilhelma.json.gz') || ['mhpArena', 'mercedesMuseum', 'gaisburgGasometer',
       'muensterPowerStation', 'porscheMuseum', 'schlossRosenstein', 'schleyerhalle', 'kursaal', 'airportTerminals',
       'liederhalle', 'hegelsaal', 'lutherkirche', 'gaisburgerKirche',
-      'stGeorg', 'schwabenlandhalle', 'matthaeuskirche', 'mineralbadCannstatt', 'museumLoewentor', 'fontanaHotel'].includes(m.key));
-  expect(models).toHaveLength(33);
+      'stGeorg', 'schwabenlandhalle', 'matthaeuskirche', 'mineralbadCannstatt', 'museumLoewentor', 'fontanaHotel',
+      'dreifaltigkeitRot', 'zueblinHaus', 'julia', 'romeo',
+      'strassenbahnmuseum', 'lutherkircheFellbach', 'svVersicherung'].includes(m.key));
+  expect(models).toHaveLength(40);
   for (const model of models) {
     expect(model.seenFromCuttings).toBe(true);
     expect(pointInsideFootprint(model.lat, model.lon, model.footprint)).toBe(true);

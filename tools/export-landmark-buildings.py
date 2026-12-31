@@ -42,6 +42,27 @@ FILES = {
     'grabkapelle': {'grabkapelle': (('Rotunda', 'Dome', 'Porticoes', 'Hilltop', 'Stairs'), (0, 0), .7)},
     'weissenhof': {'weissenhof': (
         ('Mies block', 'Oud terrace', 'Le Corbusier', 'Citrohan', 'Stam', 'Frank', 'Behrens', 'Scharoun', 'Bourgeois', 'Schneck'), (0, 0))},
+    # Set to the ground the app draws, which follows the lower track beside the last three.
+    'dreifaltigkeit-rot': {
+        'dreifaltigkeitRot': (('Nave', 'Aisle and entrance', 'Bell tower', 'Parish rooms',), (0, 8), 0.44),
+    },
+    'zueblin-haus': {
+        'zueblinHaus': (('East wing', 'West wing', 'Glass hall', 'Forecourt',), (10, 0), -1.75),
+    },
+    'romeo-und-julia': {
+        'julia': (('Julia low', 'Julia middle', 'Julia high', 'Julia stairs', 'Julia attics',), (8, -12), -1.2),
+        'romeo': (('Romeo tower', 'Romeo shops', 'Romeo annex', 'Romeo garages', 'Romeo attics',), (91, 20), -3.1),
+    },
+    # Lift: zero level of the model minus the ground at its origin.
+    'strassenbahnmuseum': {
+        'strassenbahnmuseum': (('Tram halls', 'Gate front', 'Staff building', 'Arcade', 'Sign',), (-30, 0), -0.2),
+    },
+    'lutherkirche-fellbach': {
+        'lutherkircheFellbach': (('Nave', 'Choir', 'Sacristy', 'Tower', 'Lantern',), (0, 0), 0.3),
+    },
+    'sv-versicherung': {
+        'svVersicherung': (('East wing', 'Middle wing', 'West block', 'South block', 'Stair block', 'Entrance canopy', 'Garden terrace',), (20, 10), -3.05),
+    },
     # Zero levels of 286.0, 290.6 and 276.2 m, minus the ground at each origin.
     'st-georg': {
         'stGeorg': (('Nave', 'Aisle', 'Entrance block', 'Roofs', 'Sacristy and chapel', 'Tower', 'Church steps', 'Parish hall', "Priest's house",), (0, 0), -0.8),

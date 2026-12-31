@@ -231,6 +231,32 @@ def pick(*keys):
     return v - math.floor(v)
 
 
+def masonry(w, stones, u0, u1, z0, z1, top=None, course=.62, seed=1, shares=(.42, .68, .88)):
+    "coursed masonry in four kinds of stone; top(u) cuts the wall off along a gable"
+    top = top or (lambda u: z1)
+    n = max(1, round((z1 - z0) / course))
+    h = (z1 - z0) / n
+    for i in range(n):
+        a, z, k = u0, z0 + i * h, 0
+        while a < u1 - .01:
+            b = a + 1.0 + 1.5 * pick(i, k, seed)
+            if u1 - b < .6:
+                b = u1
+            r = pick(i, k, seed, 7)
+            m = stones[sum(r >= share for share in shares)]
+            cuts = [a, *([(u0 + u1) / 2] if a < (u0 + u1) / 2 < b else []), b]
+            for p, q in zip(cuts[:], cuts[1:]):                    # where the gable crosses the course
+                for level in (z, z + h):
+                    if (top(p) - level) * (top(q) - level) < 0:
+                        cuts.append(p + (q - p) * (level - top(p)) / (top(q) - top(p)))
+            cuts = [u for u in sorted(cuts) if top(u) > z - 1e-6]
+            if len(cuts) > 1:
+                upper = [w.p(u, min(z + h, top(u))) for u in reversed(cuts) if top(u) > z + 1e-6]
+                if upper:
+                    face(w.g, m, w.p(cuts[0], z), w.p(cuts[-1], z), *upper)
+            a, k = b, k + 1
+
+
 def finish(file, origin, source, cameras, ground=(.30, .29, .27), sun=(48, -32), relief=None):
     "relief: x values, y values and rows of ground heights, for a preview on a sloping site"
     scene, collections = bpy.context.scene, {}

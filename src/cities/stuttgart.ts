@@ -319,6 +319,72 @@ const fontanaHotel: MappedSceneryModel = {
     [48.7265756,9.1109913]]
 };
 
+// OSM way 146717470, © OpenStreetMap contributors (ODbL).
+const dreifaltigkeitRot: MappedSceneryModel = {
+  key: 'dreifaltigkeitRot', lat: 48.8324619, lon: 9.1913600, file: '/data/scenery/dreifaltigkeit-rot.json.gz', seenFromCuttings: true,
+  footprint: [[48.8325500,9.1908942],[48.8325681,9.1915083],[48.8324688,9.1915151],[48.8324777,9.1918147],[48.8322985,9.1918270],
+    [48.8322972,9.1917840],[48.8322622,9.1917864],[48.8322549,9.1915425],[48.8322255,9.1915445],[48.8322207,9.1913821],
+    [48.8323402,9.1913738],[48.8323279,9.1909570],[48.8323836,9.1909532],[48.8323822,9.1909056]]
+};
+
+// OSM way 30686798, © OpenStreetMap contributors (ODbL).
+const zueblinHaus: MappedSceneryModel = {
+  key: 'zueblinHaus', lat: 48.7277800, lon: 9.1326862, file: '/data/scenery/zueblin-haus.json.gz', seenFromCuttings: true,
+  footprint: [[48.7274873,9.1325241],[48.7273525,9.1325053],[48.7273633,9.1322476],[48.7276756,9.1322813],[48.7276798,9.1321963],
+    [48.7276058,9.1321878],[48.7276159,9.1319851],[48.7280016,9.1320292],[48.7279916,9.1322287],[48.7278533,9.1322128],
+    [48.7278491,9.1322971],[48.7282384,9.1323417],[48.7282254,9.1326027],[48.7280795,9.1325860],[48.7280681,9.1328219],
+    [48.7282136,9.1328379],[48.7282007,9.1331095],[48.7273273,9.1330101],[48.7273391,9.1327410],[48.7274759,9.1327567]]
+};
+
+// OSM way 184318933, © OpenStreetMap contributors (ODbL).
+const julia: MappedSceneryModel = {
+  key: 'julia', lat: 48.8304722, lon: 9.1840992, file: '/data/scenery/romeo-und-julia.json.gz', seenFromCuttings: true,
+  footprint: [[48.8306054,9.1836429],[48.8306579,9.1835510],[48.8307092,9.1836646],[48.8307887,9.1836237],[48.8307842,9.1837131],
+    [48.8308090,9.1837802],[48.8307564,9.1838672],[48.8307444,9.1841674],[48.8307653,9.1842686],[48.8307423,9.1843713],
+    [48.8307230,9.1843657],[48.8307047,9.1844196],[48.8306504,9.1843352],[48.8305886,9.1844396],[48.8305614,9.1843111],
+    [48.8304760,9.1843528],[48.8304765,9.1842358],[48.8303962,9.1842094],[48.8304367,9.1840897],[48.8304213,9.1840324],
+    [48.8303965,9.1840284],[48.8303958,9.1839734],[48.8303451,9.1838806],[48.8304279,9.1838059],[48.8303961,9.1836935],
+    [48.8304941,9.1837049],[48.8305176,9.1835754]]
+};
+
+// OSM way 389028446, © OpenStreetMap contributors (ODbL).
+const romeo: MappedSceneryModel = {
+  key: 'romeo', lat: 48.8307597, lon: 9.1852318, file: '/data/scenery/romeo-und-julia.json.gz', seenFromCuttings: true,
+  footprint: [[48.8308714,9.1845051],[48.8310052,9.1845945],[48.8310487,9.1849067],[48.8310207,9.1850062],[48.8309742,9.1849736],
+    [48.8309217,9.1851392],[48.8310280,9.1853063],[48.8309563,9.1854180],[48.8308344,9.1853512],[48.8308064,9.1853838],
+    [48.8306617,9.1854717],[48.8305998,9.1852178],[48.8306657,9.1851217],[48.8306667,9.1850866],[48.8306782,9.1850829],
+    [48.8306812,9.1850557],[48.8307272,9.1850482],[48.8307440,9.1850010],[48.8308123,9.1850006],[48.8307869,9.1846919],
+    [48.8308758,9.1845364]]
+};
+
+// OSM way 408910664, © OpenStreetMap contributors (ODbL).
+const strassenbahnmuseum: MappedSceneryModel = {
+  key: 'strassenbahnmuseum', lat: 48.7993100, lon: 9.2184609, file: '/data/scenery/strassenbahnmuseum.json.gz', seenFromCuttings: true,
+  footprint: [[48.7989256,9.2174281],[48.7990656,9.2174314],[48.7991135,9.2175355],[48.7997761,9.2183981],[48.7996916,9.2192315],
+    [48.7991232,9.2193429],[48.7991281,9.2194039],[48.7990190,9.2194241],[48.7988609,9.2175157],[48.7989342,9.2175019]]
+};
+
+// OSM way 47449412, © OpenStreetMap contributors (ODbL).
+const lutherkircheFellbach: MappedSceneryModel = {
+  key: 'lutherkircheFellbach', lat: 48.8087400, lon: 9.2762800, file: '/data/scenery/lutherkirche-fellbach.json.gz', seenFromCuttings: true,
+  footprint: [[48.8088191,9.2763717],[48.8088405,9.2763720],[48.8088385,9.2765339],[48.8088003,9.2765334],[48.8087957,9.2765760],
+    [48.8087743,9.2765693],[48.8087806,9.2765958],[48.8087417,9.2766192],[48.8086822,9.2765959],[48.8086641,9.2765306],
+    [48.8086653,9.2764307],[48.8086442,9.2764318],[48.8086494,9.2760478],[48.8086903,9.2760453],[48.8086898,9.2759556],
+    [48.8087847,9.2759581],[48.8087847,9.2760474],[48.8088259,9.2760473]]
+};
+
+// OSM way 45817055, © OpenStreetMap contributors (ODbL).
+const svVersicherung: MappedSceneryModel = {
+  key: 'svVersicherung', lat: 48.8099998, lon: 9.1918828, file: '/data/scenery/sv-versicherung.json.gz', seenFromCuttings: true,
+  footprint: [[48.8102223,9.1917406],[48.8103025,9.1920781],[48.8104740,9.1921367],[48.8105430,9.1924096],[48.8104492,9.1923891],
+    [48.8104775,9.1925144],[48.8104149,9.1925176],[48.8104757,9.1928062],[48.8103452,9.1928660],[48.8103500,9.1929104],
+    [48.8101908,9.1929876],[48.8100531,9.1923515],[48.8098199,9.1927476],[48.8097756,9.1925399],[48.8100063,9.1920664],
+    [48.8099122,9.1916663],[48.8097797,9.1916346],[48.8096902,9.1918193],[48.8096139,9.1917782],[48.8094711,9.1911792],
+    [48.8093146,9.1911271],[48.8092892,9.1910205],[48.8095808,9.1905345],[48.8095282,9.1903073],[48.8095795,9.1902386],
+    [48.8099646,9.1903506],[48.8100096,9.1905437],[48.8098442,9.1908146],[48.8099564,9.1908506],[48.8100678,9.1906764],
+    [48.8101562,9.1910713],[48.8101700,9.1911625],[48.8101635,9.1911886],[48.8102819,9.1917702]]
+};
+
 // Around OSM ways 5646686, 5646691, 8038824, 47205583 and 157028807, © OpenStreetMap contributors (ODbL).
 const airportTerminals: MappedSceneryModel = {
   key: 'airportTerminals', lat: 48.6896816, lon: 9.1934567, file: '/data/scenery/flughafen-terminals.json.gz', seenFromCuttings: true,
@@ -451,7 +517,9 @@ export const stuttgartCity: CityDefinition = {
       [48.7899762,9.1827889],[48.7899574,9.1833948]]
   }, ...milaneoBlocks, ...siCentrum, mhpArena, mercedesMuseum, gaisburgGasometer, muensterPowerStation, ...porscheMuseum, schlossRosenstein, ...wilhelma,
     schleyerhalle, kursaal, airportTerminals, liederhalle, hegelsaal, lutherkirche, gaisburgerKirche,
-    stGeorg, schwabenlandhalle, matthaeuskirche, mineralbadCannstatt, museumLoewentor, fontanaHotel, a8Arch] satisfies MappedSceneryModel[])
+    stGeorg, schwabenlandhalle, matthaeuskirche, mineralbadCannstatt, museumLoewentor, fontanaHotel,
+    dreifaltigkeitRot, zueblinHaus, julia, romeo,
+    strassenbahnmuseum, lutherkircheFellbach, svVersicherung, a8Arch] satisfies MappedSceneryModel[])
     .filter(model => (route.line === 'U12' || model.key !== 'budapesterHotel') && (route.line === 'U6' || model.key !== 'a8Arch')) : [],
   sceneryBuildingModels: (route, lat, lon, height = 0) => {
     if (route.transportMode !== 'stadtbahn' && route.transportMode !== 's-bahn'
