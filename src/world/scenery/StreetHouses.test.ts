@@ -15,7 +15,7 @@ const lonScale = 111_320 * Math.cos(48.78 * Math.PI / 180);
 const project = (lat: number, lon: number) => new THREE.Vector3((9.19 - lon) * lonScale, 0, (lat - 48.78) * 111_320);
 
 it('lists every street for the trains but not for buses', () => {
-  expect(areas).toHaveLength(20);
+  expect(areas).toHaveLength(22);
   expect(stuttgartCity.streetHouseAreas!(feed('bus').routes[0])).toEqual([]);
 });
 

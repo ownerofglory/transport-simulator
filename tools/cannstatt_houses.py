@@ -1,4 +1,4 @@
-"""Looks of the houses beside the Stadtbahn in Bad Cannstatt, from Mercedesstraße to Uff-Kirchhof and to the Kursaal.
+"""Looks of the houses beside the Stadtbahn in Bad Cannstatt, from Mercedesstraße to Uff-Kirchhof, to the Kursaal and on to Obere Ziegelei.
 
 Walls, eaves and roofs are measured (LoD2 model of the state survey), roof colours come from aerial images and shops from OpenStreetMap.
 The houses listed by address follow photographs; the paint and ornament of the others are plausible guesses in the manner of their street.
@@ -8,7 +8,7 @@ import math
 import filder_houses
 from filder_houses import SURVEY, office
 from heslach_houses import ARCH, CAP, PED, ROWS, SEG, SHUT, WIN, plain, town
-from landmark_building import Wall, disc, face, pick
+from landmark_building import Wall, disc, face, pick, turning
 from street_houses import put, roofing, stone, street
 
 STONES = ('sand', 'light', 'sand', 'orange', 'ochre', 'brick', 'light', 'cream', 'sand', 'pink', 'yellow', 'grey')
@@ -39,7 +39,19 @@ W = {                                                                          #
     '46': terrace(cover='tiles', crossgable=(2.4, 3.5, 1), shop=True), '48': terrace(cover='slate', shop=True, crossgable=(2.4, 3.5, 1)),
     '50': dict(use='church', wall='orange', trim='sand', cover='slate', eaves='slate', pitch=4.6, plinth='sand'),
 }
+S = {                                                                          # Schmidener Straße by number
+    '86': town('grey', base='sand', trim='light', gable=(.5,), gablepart='Gable plain', win=(WIN, WIN)), '88': town('light', base='sand', win=(WIN, CAP, CAP, WIN), cover='slate'),
+    '90': town('sand', erker=(.5,), win=(WIN, SEG, WIN), cover='orange'), '92': town('grey', base='light', trim='light', win=(WIN, WIN), cover='brown', dormer='Dormer'),
+    '94': town('light', base='sand', gable=(.5,), gablepart='Gable plain', win=(WIN, CAP, WIN)), '96': town('brown', base='brown', trim='sand', win=(WIN, SEG, WIN), cover='slate'),
+    '98': town('blue', base='yellow', trim='orange', win=(WIN, SEG, WIN), side='cream', shop=True), '102': town('light', base='sand', trim='sand', win=(WIN, CAP, CAP, WIN), side='cream', shop=True),
+    '106': dict(use='old', town=True, wall='cream', base='light', trim='cream', win=WIN, storey=3.5, dormer='Dormer', cover='brown', shop=True),
+    '108': town('orange', base='light', trim='sand', win=(WIN, WIN), dormer='Dormer'), '110': plain('cream'), '112': plain(), '114': plain(), '116': plain('light', shop=True),
+    '164': plain('mint'), '166': plain(), '168': plain('blue'), '169': plain('cream', dormer='Dormer', dormers=4), '171': plain('cream', dormer='Dormer', dormers=5),
+    '173': plain('cream', dormer='Dormer', dormers=5), '175': plain('pink', shop=True), '182': plain('light'), '184': plain('brick', base='light', shop=True),
+    '174A': plain('cream'), '174B': plain('white'), '174C': plain('cream'), '174D': plain('white'),
+}
 OTHERS = {                                                                     # OSM ways
+    1263879947: office('white', band='dark', trim='concrete', storey=3.3, shop=True),                                                  # hotel
     958947740: terrace(cover='tiles', shop=True, crossgable=(2.4, 3.5, 1)), 222603834: terrace(cover='brown', crossgable=(2.4, 3.5, 1)), 222603835: terrace(cover='brown', crossgable=(2.4, 3.5, 1)),
     958947739: terrace(cover='brown', crossgable=(2.4, 3.5, 1)), 958947738: terrace(cover='brown', crossgable=(2.4, 3.5, 1)),
     111185694: office('white', band='concrete', shop=True), 107959979: office('concrete', band='dark', trim='white', shop=True), 958961074: office('concrete', band='dark', trim='white', shop=True),
@@ -55,7 +67,7 @@ def specs(h):
     if h['id'] == 14614902:                                                    # the hall of the mineral bath slopes down under glass
         h['parts'] = [dict(roofs=[r], walls=[] if i else p['walls'], cover='gravel' if max(q[2] for q in r) - min(q[2] for q in r) < .3 else 'glass' if max(q[1] for q in r) < 395 else 'metal')
                       for p in h['parts'] for i, r in enumerate(p['roofs'])]
-    for road, known in (('König-Karl-Straße ', K), ('Waiblinger Straße ', W)):
+    for road, known in (('König-Karl-Straße ', K), ('Waiblinger Straße ', W), ('Schmidener Straße ', S)):
         if address.startswith(road):
             listed = listed or known.get(address[len(road):])
     top = max(p[2] for r in faces for p in r)
@@ -64,10 +76,14 @@ def specs(h):
     tall = (top - (0 if level else 3.5)) / (h['levels'] or max(3, round(top / 3.7)))  # high storeys give the houses from before 1914 away
     if listed:
         spec = listed
+    elif address.startswith('Ortelsburger'):                                   # estate between the wars
+        spec = plain(('cream', 'light', 'yellow')[h['id'] % 3], win=SHUT)
     elif h['use'] in ('apartments', 'yes', 'house', 'kindergarten') and top > 11.5 and area < 450 and tall > (3.9 if level else 3.4):
         k, wall = pick(h['id'] % 7919), STONES[int(pick(h['id'] % 7919) * 12)]
         spec = town(wall, trim='light' if wall in ('light', 'cream', 'sand', 'grey') else 'sand', base='sand' if k * 40 % 1 < .6 else wall, win=ROWS[int(k * 50) % 5],
                     side='cream' if k * 70 % 1 < .5 else wall, erker=(.5,) if pick(h['id'] % 613, 6) < .16 else (), gable=(.5,) if not level and pick(h['id'] % 613, 7) < .1 else ())
+        if h['levels'] == 3 and address.startswith(('Schmidener', 'Teinacher', 'Sichel', 'Niedernauer', 'Flur')):   # no window caps under these low eaves
+            spec['win'] = (*spec['win'][:2], WIN)
         if not spec['erker'] and pick(h['id'] % 613, 8) < .5:
             spec['balconies'] = ((.5, 1, 'stone' if k * 90 % 1 < .5 else 'iron'),)
     else:
@@ -113,6 +129,44 @@ def lutherkirche(h, record):
         face(g, sand, *[w.p(u + dx * s * .08, z - dx * c * .08, .25) for (u, z), dx in ((a, 1), (b, 1), (b, -1), (a, -1))])
 
 
+def corner_tower(h, record):
+    "Round corner of Schmidener Straße 102 under its zinc dome; the survey leaves it out, heights estimated from a photograph."
+    if h['id'] != 140668753:
+        return
+    g, n, r, centre = record['g'], 12, 1.9, (326.9, 165.1)
+    wall, trim, zinc = stone('light'), stone('sand'), roofing('metal')
+    turning(g, wall, *centre, [(.4, 3.4), (r, 4.5), (r, 18.6)], n, False)
+    for z in (4.4, 7.8, 11.2, 14.6, 18.2):
+        turning(g, trim, *centre, [(r, z), (r + .16, z + .05), (r + .16, z + .3), (r, z + .35)], n, False)
+    turning(g, zinc, *centre, [(r + .35, 18.55), (r + .25, 19.1), (r + .1, 20.4), (r * .75, 21.9), (r * .35, 22.9), (.5, 23.1), (.5, 24.4), (.65, 24.5), (.2, 25.3), (.03, 26.6)], n)
+    for k in range(n):
+        t = (k + .5) * math.tau / n
+        if math.sin(t) < .1:
+            continue
+        x, y, c, d = centre[0] + math.cos(t) * r * .966, centre[1] + math.sin(t) * r * .966, -math.sin(t) * .48, math.cos(t) * .48
+        w = Wall(g, (x - c, y - d), (x + c, y + d))
+        for z in (5.3, 8.7, 12.1, 15.4) if k % 2 else ():
+            put('Window', w, w.L / 2, z, 'sand', .02, .62, .95)
+
+
+def pavilion(h, record):
+    "Glass front of the rounded shop beside Schmidener Straße 169."
+    if h['id'] != 144448670:
+        return
+    ring = record['ring']
+    for a, b in zip(ring, ring[1:] + ring[:1]):
+        w = Wall(record['g'], a, b)
+        if max(a[0], b[0]) < 90.4 and min(a[1], b[1]) < 66.5 and w.n.y < .35:
+            w.face(roofing('glass'), .04, w.L - .04, 1.1, 3.9, .05)
+            for u in (0, w.L):
+                w.box(stone('white'), u - .05, u + .05, 1.1, 3.9, 0, .1)
+
+
+def details(h, record):
+    for add in (lutherkirche, corner_tower, pavilion):
+        add(h, record)
+
+
 def spire(g, roof, tip, centre, profile, n):
     ring = lambda r, z: [(centre[0] + r * math.cos((i + .5) * math.tau / n), centre[1] + r * math.sin((i + .5) * math.tau / n), z) for i in range(n)]
     for (r, z), (s, t) in zip(profile, profile[1:]):
@@ -123,4 +177,4 @@ def spire(g, roof, tip, centre, profile, n):
 
 
 def build(name, title, cameras):
-    street(name, title, specs, lutherkirche, cameras, SURVEY)
+    street(name, title, specs, details, cameras, SURVEY)

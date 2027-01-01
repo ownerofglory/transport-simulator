@@ -622,7 +622,9 @@ export const stuttgartCity: CityDefinition = {
     { file: '/data/scenery/ost-hackstrasse.json.gz', south: 48.7882, west: 9.1955, north: 48.7899, east: 9.2053, attribution: surveyedHouses },
     { file: '/data/scenery/ost-ostendstrasse.json.gz', south: 48.7864, west: 9.2049, north: 48.7895, east: 9.2082, attribution: surveyedHouses },
     { file: '/data/scenery/ost-ostheim.json.gz', south: 48.7847, west: 9.2073, north: 48.7866, east: 9.2113, attribution: surveyedHouses },
-    { file: '/data/scenery/ost-gaisburg.json.gz', south: 48.7824, west: 9.2111, north: 48.7853, east: 9.2207, attribution: surveyedHouses }
+    { file: '/data/scenery/ost-gaisburg.json.gz', south: 48.7824, west: 9.2111, north: 48.7853, east: 9.2207, attribution: surveyedHouses },
+    { file: '/data/scenery/cannstatt-schmidener-strasse.json.gz', south: 48.8093, west: 9.221, north: 48.8124, east: 9.229, attribution: surveyedHouses },
+    { file: '/data/scenery/cannstatt-obere-ziegelei.json.gz', south: 48.8121, west: 9.2287, north: 48.8152, east: 9.2359, attribution: surveyedHouses }
   ] : [],
   sceneryBuildingModels: (route, lat, lon, height = 0) => {
     if (route.transportMode !== 'stadtbahn' && route.transportMode !== 's-bahn'
