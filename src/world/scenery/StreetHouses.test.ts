@@ -15,7 +15,7 @@ const lonScale = 111_320 * Math.cos(48.78 * Math.PI / 180);
 const project = (lat: number, lon: number) => new THREE.Vector3((9.19 - lon) * lonScale, 0, (lat - 48.78) * 111_320);
 
 it('lists every street for the trains but not for buses', () => {
-  expect(areas).toHaveLength(12);
+  expect(areas).toHaveLength(16);
   expect(stuttgartCity.streetHouseAreas!(feed('bus').routes[0])).toEqual([]);
 });
 
@@ -61,10 +61,12 @@ it('stands the houses at the height of their street front and shares one mesh pe
 });
 
 it('credits the state survey only on lines that pass its houses', () => {
-  const credit = (line: string) => streetHouseCredit(stuttgartCity, feed('stadtbahn').routes.find(route => route.line === line)!);
+  const find = (line: string) => feed('stadtbahn').routes.find(route => route.line === line)!;
+  const credit = (line: string) => streetHouseCredit(stuttgartCity, find(line));
   expect(credit('U8')).toContain('LGL, www.lgl-bw.de, dl-de/by-2-0');
   expect(credit('U13')).toContain('Bad Cannstatt');
-  expect(credit('U15')).toBeUndefined();
+  expect(credit('U4')).toContain('Stuttgart-West');
+  expect(streetHouseCredit(stuttgartCity, { ...find('U15'), geoPoints: [[48.9, 9.3], [48.91, 9.31]] })).toBeUndefined();
 });
 
 it.each(areas)('keeps the distant view of $file light', async area => {

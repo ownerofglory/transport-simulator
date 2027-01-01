@@ -533,7 +533,7 @@ const wilhelma: MappedSceneryModel[] = [{
     [48.8069056,9.2041353],[48.806913,9.2041776],[48.8069056,9.2042199],[48.8068852,9.2042508]]
 }];
 
-const surveyedHouses = 'Houses from Vaihingen to Degerloch and Marienplatz and in Bad Cannstatt: LoD2 edited. Source: LGL, www.lgl-bw.de, dl-de/by-2-0.';
+const surveyedHouses = 'Houses from Vaihingen to Degerloch and Marienplatz, in Bad Cannstatt and in Stuttgart-West: LoD2 edited. Source: LGL, www.lgl-bw.de, dl-de/by-2-0.';
 
 export const stuttgartCity: CityDefinition = {
   id: 'stuttgart',
@@ -614,7 +614,11 @@ export const stuttgartCity: CityDefinition = {
     { file: '/data/scenery/heslach-marienplatz.json.gz', south: 48.7626, west: 9.1599, north: 48.7647, east: 9.1687, attribution: surveyedHouses },
     { file: '/data/scenery/cannstatt-mercedesstrasse.json.gz', south: 48.8003, west: 9.2128, north: 48.8033, east: 9.2167, attribution: surveyedHouses },
     { file: '/data/scenery/cannstatt-waiblinger-strasse.json.gz', south: 48.8028, west: 9.2171, north: 48.8054, east: 9.2259, attribution: surveyedHouses },
-    { file: '/data/scenery/cannstatt-koenig-karl-strasse.json.gz', south: 48.8036, west: 9.2164, north: 48.8102, east: 9.2234, attribution: surveyedHouses }
+    { file: '/data/scenery/cannstatt-koenig-karl-strasse.json.gz', south: 48.8036, west: 9.2164, north: 48.8102, east: 9.2234, attribution: surveyedHouses },
+    { file: '/data/scenery/west-schlossstrasse.json.gz', south: 48.7742, west: 9.1551, north: 48.7783, east: 9.1694, attribution: surveyedHouses },
+    { file: '/data/scenery/west-bebelstrasse.json.gz', south: 48.7742, west: 9.1454, north: 48.7757, east: 9.1555, attribution: surveyedHouses },
+    { file: '/data/scenery/west-seidenstrasse.json.gz', south: 48.7771, west: 9.1614, north: 48.7847, east: 9.1691, attribution: surveyedHouses },
+    { file: '/data/scenery/west-hoelderlinplatz.json.gz', south: 48.7813, west: 9.1573, north: 48.785, east: 9.1617, attribution: surveyedHouses }
   ] : [],
   sceneryBuildingModels: (route, lat, lon, height = 0) => {
     if (route.transportMode !== 'stadtbahn' && route.transportMode !== 's-bahn'
