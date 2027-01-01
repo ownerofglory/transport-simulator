@@ -80,6 +80,30 @@ describe('Station model loading', () => {
     expect(fallbacksIn(layer).every(stop => stop.visible)).toBe(true);
   });
 
+  it('draws only the stops near the camera', async () => {
+    const layer = createLayer();
+    const drawn = () => layer.root.children.filter(child => child.visible);
+    const nearby = (eyeM: number) => zacke.stations.filter(station => Math.abs(station.distanceM - eyeM) < 1400).length;
+    layer.updateVisibility(new THREE.Vector3());
+    expect(drawn().length).toBeGreaterThanOrEqual(nearby(0));
+    expect(drawn().length).toBeLessThan(zacke.stations.length);
+    layer.updateVisibility(new THREE.Vector3(0, 0, 50_000));
+    expect(drawn()).toHaveLength(0);
+    layer.updateVisibility(new THREE.Vector3());
+    expect(drawn().length).toBeGreaterThanOrEqual(nearby(0));
+  });
+
+  it('does not bring back a fallback that its model replaces', async () => {
+    const layer = createLayer();
+    layer.updateLoading(0);
+    await settled();
+    const replaced = fallbacksIn(layer).filter(stop => !stop.visible);
+    expect(replaced.length).toBeGreaterThan(0);
+    layer.updateVisibility(new THREE.Vector3(0, 0, 50_000));
+    layer.updateVisibility(new THREE.Vector3());
+    expect(replaced.every(stop => !stop.visible)).toBe(true);
+  });
+
   it('keeps the fallback when a model fails', async () => {
     const warn = vi.spyOn(console, 'warn').mockImplementation(() => {});
     loadStation.mockRejectedValue(new Error('offline'));

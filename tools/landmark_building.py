@@ -160,6 +160,44 @@ def hip(group, material, poly, z0, z1, inset=None, bar=None, bars=1.2):
     return r0, r1
 
 
+def gabled(group, wall, roof, corners, z0, z1, over=.4, ends=.35, lip=.22, base=0, edge=None):
+    """walls and gable roof over a rectangle a, b, c, d; the gables stand on a-b and c-d.
+
+    over and ends let the roof project beyond eaves and gables; returns the walls a-b, b-c, c-d, d-a"""
+    a, b, c, d = (V(p) for p in corners)
+    ws = [Wall(group, p, q) for p, q in ((a, b), (b, c), (c, d), (d, a))]
+    for i, w in enumerate(ws):
+        w.face(wall, 0, w.L, base, z0)
+        if i % 2 == 0:
+            face(group, wall, w.p(0, z0), w.p(w.L, z0), w.p(w.L / 2, z1))
+    fall = (z1 - z0) / (ws[0].L / 2) * over
+    for w, r0, r1 in ((ws[1], (a + b) / 2, (c + d) / 2), (ws[3], (c + d) / 2, (a + b) / 2)):
+        r0, r1 = r0 - w.d * ends, r1 + w.d * ends
+        low = w.p(-ends, z0 - fall, over), w.p(w.L + ends, z0 - fall, over)
+        top = [*low, (r1.x, r1.y, z1), (r0.x, r0.y, z1)]
+        under = [(x, y, z - lip) for x, y, z in top]
+        face(group, roof, *top)
+        if over or ends:
+            face(group, edge or roof, *under[::-1])
+            for i in (0, 1, 3):
+                j = (i + 1) % 4
+                face(group, edge or roof, under[i], under[j], top[j], top[i])
+    return ws
+
+
+def disc(wall, material, u, z, r, o, n=12):
+    "round opening or plate on a wall"
+    face(wall.g, material, *[wall.p(u + r * math.cos(2 * math.pi * k / n), z + r * math.sin(2 * math.pi * k / n), o) for k in range(n)])
+
+
+def low_arch(wall, material, u, half, z0, spring, rise, o, n=6):
+    "opening under a segmental arch"
+    r = (half * half + rise * rise) / (2 * rise)
+    top = [(half * (1 - 2 * k / n)) for k in range(n + 1)]
+    face(wall.g, material, wall.p(u - half, z0, o), wall.p(u + half, z0, o),
+         *[wall.p(u + x, spring + rise - r + math.sqrt(r * r - x * x), o) for x in top])
+
+
 def arch(wall, material, u, half, z0, spring, o, n=10, bulge=1.0):
     "arched opening as one face; bulge above 1 gives a horseshoe arch"
     r = half * bulge
@@ -300,7 +338,7 @@ def finish(file, origin, source, cameras, ground=(.30, .29, .27), sun=(48, -32),
     stage = bpy.data.collections.new('Presentation only')
     scene.collection.children.link(stage)
     mesh = bpy.data.meshes.new('Ground')
-    mesh.from_pydata([(-900, -900, -.05), (900, -900, -.05), (900, 900, -.05), (-900, 900, -.05)], [], [(0, 1, 2, 3)])
+    mesh.from_pydata([(-1500, -1500, -.05), (1500, -1500, -.05), (1500, 1500, -.05), (-1500, 1500, -.05)], [], [(0, 1, 2, 3)])
     if relief:
         xs, ys, rows = relief
         n = len(xs)

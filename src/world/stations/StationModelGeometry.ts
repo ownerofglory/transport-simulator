@@ -3,6 +3,18 @@ import { loadGltfModel } from '../../engine/assets/gltfModel';
 import type { WorldLayerContext } from '../layers/WorldLayerContext';
 import { disposeStation } from './StationFactory';
 
+// The share of the color that glass keeps in the station models that are already plainly transparent.
+const GLASS_OPACITY = 0.3;
+
+/** One refracting pane in view makes the renderer draw the whole scene a second time. */
+function usePlainGlass(material: THREE.Material): void {
+  if (!(material instanceof THREE.MeshPhysicalMaterial) || material.transmission === 0) return;
+  material.transmission = 0;
+  material.transparent = true;
+  material.opacity = GLASS_OPACITY;
+  material.depthWrite = false;
+}
+
 export async function loadStationModel(url: string, name: string): Promise<THREE.Group> {
   const model = await loadGltfModel(url, { keepBytes: false });
   model.name = name;
@@ -11,6 +23,7 @@ export async function loadStationModel(url: string, name: string): Promise<THREE
     object.receiveShadow = true;
     const materials = Array.isArray(object.material) ? object.material : [object.material];
     for (const material of materials) {
+      usePlainGlass(material);
       // The offline scene's area lights are represented by a low baked fill in
       // the browser. Preserve the stronger emission on luminaires and displays.
       if (material instanceof THREE.MeshStandardMaterial && material.emissive.getHex() === 0) {

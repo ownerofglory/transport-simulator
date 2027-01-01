@@ -120,7 +120,6 @@ export class TransitWorld {
       )];
     }, []);
     this.renderer.setSize(window.innerWidth, window.innerHeight);
-    this.renderer.setPixelRatio(Math.min(window.devicePixelRatio, 2));
     this.renderer.shadowMap.enabled = true;
     this.renderer.shadowMap.type = THREE.PCFShadowMap;
     this.renderer.outputColorSpace = THREE.SRGBColorSpace;
@@ -411,6 +410,7 @@ export class TransitWorld {
         routeTangentAtDistance: (d) => this.routeTangentAtDistance(d)
       });
     }
+    this.stationLayer.updateVisibility(this.camera.position);
     this.weatherEffects.update(this.camera.position, deltaSeconds, underground);
   }
 

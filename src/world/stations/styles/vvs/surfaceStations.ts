@@ -27,6 +27,8 @@ type Layout = {
   cutting?: StationSpan;
   /** Scene areas [x0, x1, y0, y1] of plain houses that Explore replaces with mapped scenery models. */
   mappedBuildings?: number[][];
+  /** Scene outlines [x, y] of houses to hide, because a designed street stands there or the bend tears them open. */
+  designedHouses?: number[][][];
   /** Tunnel share of the light in the open part, where a roof covers most of it. */
   daylightShade?: number;
   /** Some lines end here and draw no rails behind the stop. */

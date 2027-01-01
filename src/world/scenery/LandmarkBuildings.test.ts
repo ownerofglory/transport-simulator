@@ -52,8 +52,9 @@ it('places the arenas, museums, gas holder, power station, palaces, Wilhelma, ai
       'dreifaltigkeitRot', 'zueblinHaus', 'julia', 'romeo',
       'strassenbahnmuseum', 'lutherkircheFellbach', 'svVersicherung',
       'bergerKirche', 'stadtpalais', 'mineralbadLeuze',
-      'floraFauna', 'steigkirche', 'mineralbadBerg'].includes(m.key));
-  expect(models).toHaveLength(46);
+      'floraFauna', 'steigkirche', 'mineralbadBerg',
+      'merzAkademie', 'wagenhallen', 'auferstehungskircheRot'].includes(m.key));
+  expect(models).toHaveLength(49);
   for (const model of models) {
     expect(model.seenFromCuttings).toBe(true);
     expect(pointInsideFootprint(model.lat, model.lon, model.footprint)).toBe(true);
@@ -99,8 +100,9 @@ it('swaps the simple city-centre landmarks for models that match their map outli
   for (const [name, top] of [['Neues Schloss', 33], ['Altes Schloss', 33], ['Stiftskirche', 63]] as const) {
     await vi.waitFor(() => expect(group.getObjectByName(name + ' model')).toBeDefined());
     const model = group.getObjectByName(name + ' model') as THREE.Mesh, zone = zones[['Neues Schloss', 'Altes Schloss', 'Stiftskirche'].indexOf(name)];
-    expect(model.parent!.children).toHaveLength(1);
-    expect(model.parent!.rotation.y).toBe(0);
+    expect(group.getObjectByName(name)!.children).toHaveLength(1);
+    expect(group.getObjectByName(name)!.rotation.y).toBe(0);
+    group.updateMatrixWorld(true);
     const box = new THREE.Box3().setFromObject(model);
     expect(box.max.y).toBeGreaterThan(top - 2);
     expect(box.max.y).toBeLessThan(top + 2);
@@ -123,8 +125,9 @@ it('swaps the simple church, chapel and Weissenhof estate for their models and k
     const { group, zones } = createStuttgartLandmarks([{ lat, lon }], () => new THREE.Vector3(), async () => 0);
     await vi.waitFor(() => expect(group.getObjectByName(name + ' model')).toBeDefined());
     const model = group.getObjectByName(name + ' model') as THREE.Mesh;
-    expect(model.parent!.children).toHaveLength(1);
-    expect(model.parent!.rotation.y).toBe(0);
+    expect(group.getObjectByName(name)!.children).toHaveLength(1);
+    expect(group.getObjectByName(name)!.rotation.y).toBe(0);
+    group.updateMatrixWorld(true);
     const box = new THREE.Box3().setFromObject(model);
     expect(Math.abs(box.max.y - top), name).toBeLessThan(0.5);
     expect(Math.max(-box.min.x, box.max.x, -box.min.z, box.max.z), name).toBeLessThan(reach);

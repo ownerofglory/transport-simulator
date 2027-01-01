@@ -1,22 +1,54 @@
 import * as THREE from 'three';
+import { withFarVersion } from './FarDetail';
+
+const CELL_M = 200;
+/** Strips narrower than this, such as sills and bars, are left out from afar, except for long ones like cornices. */
+const FAR_MIN_M = 0.6;
+const FAR_LONG_M = 6;
+
+class Batch {
+  private readonly positions: number[] = [];
+  private readonly colors: number[] = [];
+
+  vertex(x: number, y: number, z: number, color: THREE.Color) {
+    this.positions.push(x, y, z);
+    this.colors.push(color.r, color.g, color.b);
+  }
+
+  geometry() {
+    const geometry = new THREE.BufferGeometry();
+    geometry.setAttribute('position', new THREE.Float32BufferAttribute(this.positions, 3));
+    geometry.setAttribute('color', new THREE.Float32BufferAttribute(this.colors, 3));
+    geometry.computeVertexNormals();
+    return geometry;
+  }
+}
+type Cell = { near: Batch; far: Batch };
 const plaster = [0xe8d6b8, 0xe9e0ca, 0xd5a58b, 0xc3c7b9, 0xf0dfbb, 0xd6c4ac];
 const tiles = [0x904d39, 0x624945, 0x505054, 0x995742];
 
-// One coloured triangle batch per streamed tile, including the window reveals,
-// stone courses and roof planes. Coordinates are in the projected XZ plane.
+// Coloured triangle batches for each part of a streamed tile, including the window
+// reveals, stone courses and roof planes. Coordinates are in the projected XZ plane.
 export class StreetBuildings {
-  private positions: number[] = [];
-  private colors: number[] = [];
+  private readonly cells = new Map<string, Cell>();
+  /** Where the building in progress goes. */
+  private cell!: Cell;
+
+  private begin({ x, z }: THREE.Vector3) {
+    const key = Math.floor(x / CELL_M) + '/' + Math.floor(z / CELL_M);
+    if (!this.cells.has(key)) this.cells.set(key, { near: new Batch(), far: new Batch() });
+    this.cell = this.cells.get(key)!;
+  }
 
   addOffice(ring: THREE.Vector3[], base: number, height: number, bottom: number) {
     if (ring.length < 4) return;
+    this.begin(ring[0]);
     if (ring.reduce((sum, p, i) => sum + p.x * ring[(i + 1) % ring.length].z - p.z * ring[(i + 1) % ring.length].x, 0) < 0) ring = [...ring].reverse();
     const top = base + height;
     const outline = ring.slice(0, -1).map(p => new THREE.Vector2(p.x, p.z));
     const color = new THREE.Color(0x899ca1);
     for (const face of THREE.ShapeUtils.triangulateShape(outline, [])) for (const index of face) {
-      this.positions.push(ring[index].x, top, ring[index].z);
-      this.colors.push(color.r, color.g, color.b);
+      this.vertex(ring[index].x, top, ring[index].z, color);
     }
     for (let i = 1; i < ring.length; i++) {
       const a = ring[i - 1], b = ring[i], width = a.distanceTo(b);
@@ -45,6 +77,7 @@ export class StreetBuildings {
       if (d < distance) { distance = d; edge = i; }
     }
     if (edge < 0) return;
+    this.begin(ring[0]);
     const a = ring[edge - 1], b = ring[edge], width = a.distanceTo(b);
     const dx = (b.x - a.x) / width, dz = (b.z - a.z) / width;
     const left = Math.max(0.35, (width - 7) / 2), right = Math.min(width - 0.35, left + 7);
@@ -58,6 +91,7 @@ export class StreetBuildings {
   }
 
   add(ring: THREE.Vector3[], base: number, height: number, seed: number, bottom = base - 0.4, suburban = false) {
+    this.begin(ring[0]);
     // Positive XZ winding puts the right-hand edge normal outside.
     if (ring.reduce((sum, p, i) => sum + p.x * ring[(i+1) % ring.length].z - p.z * ring[(i+1) % ring.length].x, 0) < 0) ring.reverse();
     const wall = plaster[seed % plaster.length];
@@ -72,8 +106,7 @@ export class StreetBuildings {
       for (const face of THREE.ShapeUtils.triangulateShape(outline, [])) {
         const color = new THREE.Color(roof);
         for (const index of face) {
-          this.positions.push(ring[index].x, top, ring[index].z);
-          this.colors.push(color.r, color.g, color.b);
+          this.vertex(ring[index].x, top, ring[index].z, color);
         }
       }
     }
@@ -127,6 +160,7 @@ export class StreetBuildings {
   // The mapped perimeter and height remain the shell for every elevation.
   addFreiberg(ring: THREE.Vector3[], base: number, height: number, seed: number, bottom = base - 0.4) {
     if (ring.length < 4 || height < 20) return;
+    this.begin(ring[0]);
     if (ring.reduce((sum, p, i) => sum + p.x * ring[(i + 1) % ring.length].z - p.z * ring[(i + 1) % ring.length].x, 0) < 0) ring = [...ring].reverse();
     const top = base + height;
     const floors = Math.max(1, Math.round(height / 3.05));
@@ -135,8 +169,7 @@ export class StreetBuildings {
     const outline = ring.slice(0, -1).map(p => new THREE.Vector2(p.x, p.z));
     const roof = new THREE.Color(0x858b88);
     for (const face of THREE.ShapeUtils.triangulateShape(outline, [])) for (const index of face) {
-      this.positions.push(ring[index].x, top, ring[index].z);
-      this.colors.push(roof.r, roof.g, roof.b);
+      this.vertex(ring[index].x, top, ring[index].z, roof);
     }
     for (let i = 1; i < ring.length; i++) {
       const a = ring[i - 1], b = ring[i], width = a.distanceTo(b);
@@ -181,22 +214,29 @@ export class StreetBuildings {
   }
 
   mount(target: THREE.Group, name = 'Street façades and roofs') {
-    if (!this.positions.length) return;
-    const geometry = new THREE.BufferGeometry();
-    geometry.setAttribute('position', new THREE.Float32BufferAttribute(this.positions, 3));
-    geometry.setAttribute('color', new THREE.Float32BufferAttribute(this.colors, 3));
-    geometry.computeVertexNormals();
-    const mesh = new THREE.Mesh(geometry, new THREE.MeshStandardMaterial({ vertexColors: true, side: THREE.DoubleSide }));
-    mesh.name = name;
-    mesh.castShadow = mesh.receiveShadow = true;
-    target.add(mesh);
+    if (!this.cells.size) return;
+    const material = new THREE.MeshStandardMaterial({ vertexColors: true, side: THREE.DoubleSide });
+    for (const { near, far } of this.cells.values()) {
+      const close = new THREE.Mesh(near.geometry(), material);
+      close.name = name;
+      close.castShadow = close.receiveShadow = true;
+      target.add(withFarVersion(close, far.geometry()));
+    }
+  }
+
+  private vertex(x: number, y: number, z: number, color: THREE.Color) {
+    this.cell.near.vertex(x, y, z, color);
+    this.cell.far.vertex(x, y, z, color);
   }
 
   private quad(vertices: number[], hex: number) {
     const color = new THREE.Color(hex);
+    const side = (a: number, b: number) => Math.hypot(vertices[a] - vertices[b], vertices[a + 1] - vertices[b + 1], vertices[a + 2] - vertices[b + 2]);
+    const width = Math.max(side(0, 3), side(6, 9)), height = Math.max(side(3, 6), side(9, 0));
+    const seenFromAfar = Math.min(width, height) >= FAR_MIN_M || Math.max(width, height) >= FAR_LONG_M;
     for (const i of [0, 3, 6, 0, 6, 9]) {
-      this.positions.push(vertices[i], vertices[i+1], vertices[i+2]);
-      this.colors.push(color.r, color.g, color.b);
+      this.cell.near.vertex(vertices[i], vertices[i + 1], vertices[i + 2], color);
+      if (seenFromAfar) this.cell.far.vertex(vertices[i], vertices[i + 1], vertices[i + 2], color);
     }
   }
 }

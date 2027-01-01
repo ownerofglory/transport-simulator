@@ -220,6 +220,16 @@ def normal_of(face):
     return x / length, y / length, z / length
 
 
+def on_outline(x, y, ring):
+    "inside a house or on its walls, where the windows and cornices are"
+    inside, near = False, False
+    for (ax, ay), (bx, by) in zip(ring, ring[1:] + ring[:1]):
+        inside ^= (ay > y) != (by > y) and x < (bx - ax) * (y - ay) / (by - ay) + ax
+        t = min(1, max(0, ((x - ax) * (bx - ax) + (y - ay) * (by - ay)) / (math.dist((ax, ay), (bx, by)) ** 2 or 1)))
+        near |= math.hypot(ax + t * (bx - ax) - x, ay + t * (by - ay) - y) < .6
+    return inside or near
+
+
 def export(asset, start, end, ramp, surroundings):
     batches = {}
 
@@ -243,6 +253,7 @@ def export(asset, start, end, ramp, surroundings):
     depsgraph = bpy.context.evaluated_depsgraph_get()
     pits, torn = [], 0
     mapped, mapped_trees = layout.get('mappedBuildings', []), layout.get('mappedTrees', [])
+    designed = layout.get('designedHouses', [])
     for obj in source.objects:
         if obj.type not in {'MESH', 'FONT'}:
             continue
@@ -281,6 +292,7 @@ def export(asset, start, end, ramp, surroundings):
                 if any(math.dist(p, q) > 1.6 * math.dist(v, w) + 1.5 for p, q, v, w in
                        zip(corners, corners[1:] + corners[:1], original, original[1:] + original[:1])):
                     torn += 1
+                    if '--torn' in sys.argv: print('TORN', obj.name, [round(sum(p[a] for p in original) / len(original)) for a in (0, 1)])
                     continue
             if not CUTTING and abs(corners[0][0]) > 9 and (obj.name.startswith('Bench') or group == '03' and not layout.get('pits')):
                 continue  # Park benches and garden walls stand on ground that only the scene has.
@@ -297,6 +309,10 @@ def export(asset, start, end, ramp, surroundings):
             if is_street and mapped and obj.name.startswith(('Building façades', 'Façade ', 'Flat roofs', 'Ribbon window bands', 'Window panes')):
                 x, y = (sum(points[i][axis] for i in face.vertices) / len(corners) for axis in (0, 1))
                 if any(x0 < x < x1 and y0 < y < y1 for x0, x1, y0, y1 in mapped):
+                    part_of = 'MappedBuildings'
+            if designed and group == '09' and not tree:
+                x, y = (sum(points[i][axis] for i in face.vertices) / len(corners) for axis in (0, 1))
+                if any(on_outline(x, y, ring) for ring in designed):
                     part_of = 'MappedBuildings'
             if tree and mapped_trees:  # whole trees, so that no crown is cut in half
                 x, y = (sum(p[axis] for p in points) / len(points) for axis in (0, 1))

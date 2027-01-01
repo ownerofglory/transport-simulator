@@ -9,6 +9,7 @@ import re
 
 import bpy
 from mathutils import Matrix, Vector as V
+from mathutils.geometry import tessellate_polygon
 
 from landmark_building import ROOT, Wall, batches, face, finish, flat, mat, pick, start, turning
 
@@ -17,8 +18,11 @@ STONE = {
     'cream': (.64, .59, .48), 'white': (.72, .715, .69), 'red': (.33, .125, .085), 'brick': (.42, .165, .085), 'orange': (.52, .27, .13),
     'pink': (.60, .43, .37), 'plinth': (.27, .155, .125), 'concrete': (.45, .445, .43), 'dark': (.17, .16, .155), 'mint': (.52, .57, .52),
     'lilac': (.51, .49, .52), 'blue': (.60, .645, .72), 'yellow': (.68, .57, .36), 'tile': (.27, .31, .27), 'green': (.10, .17, .13),
+    'purple': (.17, .035, .125), 'rubble': (.37, .285, .175),
 }
-ROOFS = {'tiles': (.30, .105, .06), 'brown': (.17, .10, .075), 'slate': (.105, .11, .12), 'copper': (.13, .22, .19), 'gravel': (.33, .325, .31)}
+ROOFS = {'tiles': (.30, .105, .06), 'brown': (.17, .10, .075), 'slate': (.105, .11, .12), 'copper': (.13, .22, .19), 'gravel': (.33, .325, .31),
+         'orange': (.40, .155, .075), 'green': (.15, .185, .075), 'metal': (.36, .39, .41), 'white': (.62, .62, .60),
+         'glass': (.075, .105, .125)}
 colours, PARTS, placed = {}, {}, []
 
 
@@ -68,7 +72,7 @@ class Part:
         self.poly(m, (x0, y, z0), (x1, y, z0), (x1, y, z1), (x0, y, z1))
 
 
-T, GL, SASH, IRON, DOOR, ROLL = 'trim', 'glass', 'sash', 'iron', 'door', 'roller'      # slot names
+T, GL, SASH, IRON, DOOR, ROLL, SHUT = 'trim', 'glass', 'sash', 'iron', 'door', 'roller', 'shutter'      # slot names
 
 
 def opening(p, w, h, frame=.16, sill=True):
@@ -122,6 +126,15 @@ def make_parts():
     p.front(SASH, -.7, .7, 0, .08, .04)
     p.front(ROLL, -.7, .7, 1.1, 1.4, .05)
     p.box(T, -.8, .8, 0, .12, -.08, 0)
+    p = new('Window shutters')                                                 # suburban houses: a sash window between folded shutters
+    p.front(GL, -.55, .55, 0, 1.4, .015)
+    for x in (-.51, 0, .51):
+        p.front(SASH, x - .04, x + .04, 0, 1.4, .035)
+    for z in (.04, .95, 1.36):
+        p.front(SASH, -.55, .55, z - .04, z + .04, .04)
+    for x in (-.86, .86):
+        p.box(SHUT, x - .27, x + .27, 0, .05, -.03, 1.43)
+    p.box(T, -.62, .62, 0, .12, -.08, 0)
     p = new('Window box')                                                      # deep steel frame of the police offices
     for a, b, c, d in ((-.75, -.62, 0, 1.5), (.62, .75, 0, 1.5), (-.75, .75, 0, .12), (-.75, .75, 1.38, 1.5)):
         p.box(IRON, a, b, 0, .32, c, d)
@@ -209,6 +222,11 @@ def make_parts():
     p = new('Cellar window')
     p.front(DOOR, -.42, .42, 0, .38, .04)
     # Seen from afar: a flat frame with a pane.
+    p = new('Far Shutters')
+    p.front(GL, -.55, .55, 0, 1.4, .06)
+    p.front(SASH, -.05, .05, 0, 1.4, .08)
+    for x in (-.86, .86):
+        p.front(SHUT, x - .27, x + .27, 0, 1.4, .06)
     for name, (w, h, base) in dict(Window=(W, H, 0), Plain=(1.4, 1.1, 0), Glass=(1.44, 1.6, 0), Shop=(2.4, 2.4, .35)).items():
         p = new('Far ' + name)
         if name == 'Window':
@@ -218,7 +236,7 @@ def make_parts():
 
 
 FAR = {'Window': 'Far Window', 'Window cap': 'Far Window', 'Window pediment': 'Far Window', 'Window segment': 'Far Window', 'Window arch': 'Far Window',
-       'Window plain': 'Far Plain', 'Window box': 'Far Plain', 'Glass bay': 'Far Glass', 'Shopfront': 'Far Shop'}   # other parts keep their shape or vanish
+       'Window plain': 'Far Plain', 'Window shutters': 'Far Shutters', 'Window box': 'Far Plain', 'Glass bay': 'Far Glass', 'Shopfront': 'Far Shop'}   # other parts keep their shape or vanish
 GONE = ('Balcony iron', 'Cellar window')
 
 
@@ -519,11 +537,294 @@ def turret(g, ring, angle, spec, floors, plinth, ground, storey, top, wall, cour
     turning(g, m, c.x, c.y, [(q * r, hi + z * r / 1.75) for q, z in shape], 8, False)
 
 
+# ---- houses with surveyed roofs ------------------------------------------------------------------------------------------------------------------------------------
+PLINTH = .45
+
+
+def plane(poly):
+    "normal and offset of a surveyed roof surface, normal upwards"
+    n = V((0, 0, 0))
+    for a, b in zip(poly, poly[1:] + poly[:1]):
+        n += V(((a[1] - b[1]) * (a[2] + b[2]), (a[2] - b[2]) * (a[0] + b[0]), (a[0] - b[0]) * (a[1] + b[1])))
+    n = n.normalized() if n.length > 1e-6 else V((0, 0, 1))
+    n = -n if n.z < 0 else n
+    c = sum((V(p) for p in poly), V((0, 0, 0))) / len(poly)
+    return n, n.dot(c)
+
+
+def ccw(poly):
+    return poly if sum(a[0] * b[1] - b[0] * a[1] for a, b in zip(poly, poly[1:] + poly[:1])) > 0 else poly[::-1]
+
+
+def surveyed(h, everyone, track, spec):
+    """House whose walls and roofs come from the state survey's measured model; windows go wherever they fit on a free wall.
+
+    use: home, old, office, works, parking or church; wall, base, trim, side: stones; win: window of the upper floors; ground: window of the ground floor;
+    shop; storey; pitch; balcony; band: spandrels of offices; cover: roof colour; eaves: colour under the eaves; dormers; door; blank;
+    town: house in a row, whose shops, erker, gable and side (stone of the other walls) look at the tracks; courses: a cornice at every floor;
+    win may name one window per floor; balconies: (position, floor, type) on the front"""
+    get, g = spec.get, h['address']
+    ring = [V(p) for p in h['ring']]
+    use, trim = get('use', 'home'), get('trim', get('wall', 'cream'))
+    wall, base = stone(get('wall', 'cream')), stone(get('base', get('wall', 'cream')))
+    foot = stone(get('plinth', 'concrete'))
+    for a, b in zip(ring, ring[1:] + ring[:1]):
+        w = Wall(g, a, b)
+        face(g, foot, w.p(0, -20), w.p(w.L, -20), w.p(w.L, PLINTH), w.p(0, PLINTH))
+    flat(g, foot, [tuple(p) for p in ring], PLINTH)
+    roofs = [(k, ccw(r), *plane(r)) for k, part in enumerate(h['parts']) for r in part['roofs']]
+    top = max(p[2] for _, r, _, _ in roofs for p in r)
+    others = [o for o in everyone if o is not h and min(math.dist(p, ring[0]) for p in o['ring']) < 120]
+    reach = {id(o): max((p[2] for part in o.get('parts', ()) for r in part['roofs'] for p in r), default=99) for o in others}
+
+    def height(x, y):
+        "highest roof of this house above a point"
+        return max(((d - n.x * x - n.y * y) / n.z for _, r, n, d in roofs if n.z > .15 and within((x, y), r)), default=-1)
+
+    def taken(x, y, z):
+        return height(x, y) > z or any(within((x, y), o['ring']) and reach[id(o)] > z - 1 for o in others)
+
+    eaves, longest = roofing(get('eaves', 'brown')), []
+    for k, r, n, d in roofs:
+        cover = roofing(get('cover') or h['parts'][k]['cover'])
+        level = n.z > .985
+        xy, m = [V(p[:2]) for p in r], len(r)
+        free = []
+        for a, b in zip(xy, xy[1:] + xy[:1]):
+            e = b - a
+            q = (a + b) / 2 + V((e.y, -e.x)).normalized() * .3 if e.length > .05 else a
+            z = (d - n.x * (a.x + b.x) / 2 - n.y * (a.y + b.y) / 2) / n.z if n.z > .15 else 0
+            slope = math.sqrt(1 - n.z * n.z) / max(n.z, .15)                     # across a ridge the other side has already dropped
+            free.append(e.length > .05 and n.z > .15 and not taken(q.x, q.y, z - .35 - .3 * slope * 1.6))
+        if level or n.z <= .15:
+            face(g, cover, *r) if m < 5 else flat(g, cover, [tuple(p) for p in xy], sum(p[2] for p in r) / m)
+            if level:
+                for (a, b), out in zip(zip(xy, xy[1:] + xy[:1]), free):
+                    if out and (b - a).length > .4:
+                        w = Wall(g, a, b)
+                        z = sum(p[2] for p in r) / m
+                        w.box(stone(get('rim', trim)), 0, w.L, z - .25, z + .4, -.28, .05)
+                        w.face(stone(get('rim', trim)), w.L, 0, z, z + .4, -.28)
+            continue
+        o = inset(xy, [-.45 if f else 0 for f in free]) if min((b - a).length for a, b in zip(xy, xy[1:] + xy[:1])) > .05 else None
+        o = o if o and max((p - q).length for p, q in zip(o, xy)) < 1.4 else xy
+        lift = lambda p, up: (p.x, p.y, (d - n.x * p.x - n.y * p.y) / n.z + up)
+        flat_faces(g, cover, [lift(p, .08) for p in o])
+        flat_faces(g, eaves, [lift(p, -.12) for p in o], True)
+        for i in range(m):
+            j = (i + 1) % m
+            if free[i]:
+                face(g, eaves, lift(o[i], -.12), lift(o[j], -.12), lift(o[j], .08), lift(o[i], .08))
+        for i in range(m):                                                     # a level edge with the roof rising behind it carries the dormers
+            j, e = (i + 1) % m, xy[(i + 1) % m] - xy[i]
+            if free[i] and e.length > 5 and abs(r[i][2] - r[j][2]) < .2:
+                longest.append((e.length, Wall(g, xy[i], xy[j]), r[i][2], math.sqrt(1 - n.z * n.z) / n.z, max(p[2] for p in r) - r[i][2], xy))
+    storey = get('storey') or {'home': 2.8, 'old': 3.3, 'office': 3.45, 'works': 4.4, 'parking': 2.75, 'church': 9}[use]
+    walls = []
+    for k, part in enumerate(h['parts']):
+        for q in part['walls']:
+            n = V((0, 0, 0))
+            for a, b in zip(q, q[1:] + q[:1]):
+                n += V(a).cross(V(b))
+            if n.length < .4 or abs(n.normalized().z) > .2:
+                continue
+            n = V(n.normalized()[:2]).normalized()
+            d = V((-n.y, n.x))
+            us = [V(p[:2]).dot(d) for p in q]
+            a = min(q, key=lambda p: V(p[:2]).dot(d))
+            w = Wall(g, V(a[:2]), V(a[:2]) + d * max(max(us) - min(us), .01))
+            shape = [(u - min(us), max(p[2], PLINTH)) for u, p in zip(us, q)]
+            if max(z for _, z in shape) - PLINTH < .1 or w.L < .08:
+                continue
+            pts = [w.p(u, z) for u, z in shape]
+            flat_faces(g, wall if not get('side') or faces_track(ring, n, track) else stone(get('side')), pts)
+            walls.append((w, shape, k))
+    centre = sum(ring, V((0, 0))) / len(ring)
+    if not get('blank'):
+        openings(h, spec, walls, taken, use, storey, trim, base, track)
+    if use in ('home', 'old') and longest:
+        ordered = sorted(longest, key=lambda e: -e[0])
+        if get('crossgable'):                                                  # gable over the entrance on the side away from the platforms
+            half, high, *panes = get('crossgable')
+            side = max(ordered[:2], key=lambda e: (nearest(V(e[1].p(e[0] / 2, 0)[:2]), track) - centre_of(ring)).dot(e[1].n))
+            cross_gable(g, side, half, high, wall, h['parts'][0]['cover'] if not get('cover') else get('cover'), eaves, trim, *panes)
+        for L, w, z, slope, rise, xy in ordered[:2]:
+            if slope < .35 or rise < 2.2:
+                continue
+            steep = slope > .75 and rise > 3.2
+            part = get('dormer') or ('Dormer' if steep and pick(h['id'] % 991, 3) < .6 else 'Skylight')
+            count = get('dormers', max(1, round(L / (4.6 if part == 'Dormer' else 5.5))))
+            r = min(1.5, rise / slope * .35)
+            for c in range(count):
+                u = L * (c + .5) / count
+                if not all(within(w.p(u + s, 0, -r - back)[:2], xy) for s in (-1, 1) for back in (0, 1.5)):
+                    continue                                                   # would stick out over a hip
+                if get('crossgable') and w is side[1] and abs(u - L / 2) < half + 1:
+                    continue
+                if part == 'Skylight':
+                    put(part, w, L * (c + .5) / count, z + slope * r + .1, trim, -r, 1, slope / .558)
+                else:
+                    put(part, w, L * (c + .5) / count, z + slope * r - .1, trim, -r)
+        peak = max((p for _, r, n, _ in roofs if n.z < .985 for p in r), key=lambda p: p[2])
+        q = V(peak[:2]).lerp(centre, .45)
+        z = height(q.x, q.y)
+        if z > 3:
+            placed.append((g, 'Chimney', (q.x, q.y, z - .8), pick(h['id'] % 97) * 3, .8, 1, 'brick'))
+    return dict(ring=ring, top=top, centre=centre, g=g, front=list(range(len(ring))))
+
+
+def faces_track(ring, n, track):
+    way = nearest(centre_of(ring), track) - centre_of(ring)
+    return way.length > .1 and n.dot(way.normalized()) > .5
+
+
+def centre_of(ring):
+    return sum(ring, V((0, 0))) / len(ring)
+
+
+def cross_gable(g, side, half, high, wall, cover, eaves, trim, panes=2):
+    "gable flush with the wall below; its roof runs back into the main roof"
+    L, w, z, slope, _, _ = side
+    u, deep = L / 2, high / slope
+    face(g, wall, w.p(u - half, z - .3, .06), w.p(u + half, z - .3, .06), w.p(u + half, z, .06), w.p(u, z + high, .06), w.p(u - half, z, .06))
+    for s in (-1, 1):
+        k = .5 / half
+        a, b, c = w.p(u + s * (half + .5), z - high * k + .1, .6), w.p(u, z + high + .1, .6), w.p(u, z + high + .1, -deep)
+        q = w.p(u + s * (half + .5), z - high * k + .1, .4)
+        for m, pts in ((roofing(cover), (a, b, c, q)), (eaves, [(x, y, h - .16) for x, y, h in (a, b, c, q)][::-1])):
+            face(g, m, *(pts if s < 0 else pts[::-1]))
+        rim = [a, b, (b[0], b[1], b[2] - .2), (a[0], a[1], a[2] - .2)]
+        face(g, eaves, *(rim if s > 0 else rim[::-1]))
+    for x in (-.75, .75) if panes == 2 else (0,):
+        put('Window', w, u + x, z + .55, trim, .06, .8, .85)
+
+
+def flat_faces(g, m, pts, back=False):
+    "a plane polygon in space, triangulated where it is not convex"
+    if len(pts) == 3:
+        face(g, m, *(pts[::-1] if back else pts))
+        return
+    n = V((0, 0, 0))
+    for a, b in zip(pts, pts[1:] + pts[:1]):
+        n += V(a).cross(V(b))
+    for t in tessellate_polygon([[V(p) for p in pts]]):
+        q = [pts[i] for i in t]
+        turn = (V(q[1]) - V(q[0])).cross(V(q[2]) - V(q[0]))
+        if turn.length > 1e-5:
+            face(g, m, *(q if (turn.dot(n) > 0) != back else q[::-1]))
+
+
+def openings(h, spec, walls, taken, use, storey, trim, base, track):
+    "windows, doors and balconies on every wall that has nothing in front of it"
+    get, seed = spec.get, h['id'] % 991
+    pitch = get('pitch') or {'home': 2.9, 'old': 2.7, 'office': 3.1, 'works': 4.6, 'parking': 99, 'church': 3.4}[use]
+    outer = [(w, s, k) for w, s, k in walls if w.L > 2.4 and not taken(*w.p(w.L / 2, 0, .5)[:2], PLINTH + 1)]
+    entry = max(outer, key=lambda e: min(e[0].L, 12) * (.6 + pick(seed, e[0].a.x)), default=(None,))[0]
+    for i, (w, shape, k) in enumerate(walls):
+        if w.L < (.7 if use == 'office' else 1.0):
+            continue
+        narrow = w.L < 1.8                                                     # one piece of a curved wall
+        if narrow and use not in ('office', 'works') and i % 2:
+            continue
+        top = max(z for _, z in shape)
+        crest = [u for u, z in shape if top - z < .3]
+        eave = top if max(crest) - min(crest) > .4 * w.L else min((z for _, z in shape if z > PLINTH + 1), default=top)
+        gable = top - eave > 1.2
+        full = lambda u, z, a, b: all(within(p, shape) for p in ((u - a, z), (u + a, z), (u + a, z + b), (u - a, z + b)))
+        clear = lambda u, z: not taken(*w.p(u, 0, .5)[:2], z)
+        low = min(z for _, z in shape)
+        if use == 'parking':
+            for f in range(int((top - PLINTH) / storey)):
+                z = PLINTH + f * storey + 1.05
+                if z > low and full(w.L / 2, z, w.L / 2 - .5, storey - 1.4) and clear(w.L / 2, z):
+                    w.face(stone('dark'), .4, w.L - .4, z, z + storey - 1.35, .03)
+            continue
+        if use == 'church':
+            n = max(1, int((w.L - 1) / pitch))
+            for c in range(n if w.L > 3 else 0):
+                u = w.L * (c + .5) / n
+                size = min(2.4, (min(z for _, z in shape if z > PLINTH + .1) - 3) / 2) if any(z > PLINTH + .1 for _, z in shape) else 0
+                if size > .5 and full(u, PLINTH + 1.6, .7, 2.2 * size) and clear(u, PLINTH + 2):
+                    put('Window arch', w, u, PLINTH + 1.6, trim, 0, .85, size)
+            continue
+        floors = max(1, round((eave - PLINTH - .1) / storey)) if use != 'home' or not h['levels'] else max(1, round((eave - PLINTH) / 2.8))
+        step = (eave - PLINTH) / floors
+        step = step if 2.3 < step < storey * 1.35 else storey
+        glass = use in ('office', 'works')
+        if get('base') and w.L > .3 and low < PLINTH + .1 and full(w.L / 2, PLINTH + .02, w.L / 2 - .02, step - .1):
+            w.face(base, 0, w.L, PLINTH, PLINTH + step, .015)
+            w.box(stone(trim), 0, w.L, PLINTH + step - .08, PLINTH + step + .12, 0, .1)
+        n = max(1, round((w.L - (.2 if glass else .7)) / pitch))
+        front = not get('town') or faces_track([V(p) for p in h['ring']], w.n, track)
+        eaves_low = min((z for _, z in shape if z > PLINTH + 1), default=top)     # lowest point of the eaves
+        whole = low < PLINTH + .1 and top - eaves_low < 1.6 and full(w.L / 2, PLINTH + .02, w.L / 2 - .02, eaves_low - PLINTH - .1) and clear(w.L / 2, PLINTH + step + 1)
+        if get('courses') and whole:
+            for f in range(2 if get('base') else 1, floors):
+                w.box(stone(trim), 0, w.L, PLINTH + f * step - .1, PLINTH + f * step + .08, 0, .09)
+            if top - eaves_low < .3:
+                w.box(stone(trim), 0, w.L, eave - .3, eave - .02, 0, .22)
+        bays = [e * w.L for e in get('erker', ())] if get('town') and front and whole and w.L > 7 and floors > 2 else []
+        for e in bays:
+            erker(w, e, spec, floors, lambda f: PLINTH + f * step, eaves_low - .1, stone(trim), trim)
+        if get('town') and front and whole and w.L > 7 and not gable:
+            for e in get('gable', ()):
+                put(get('gablepart', 'Gable'), w, e * w.L, eaves_low + .1, trim, .12)
+        if front and whole and w.L > 7:
+            for e, f, part in get('balconies', ()):
+                if f < floors and clear(e * w.L, PLINTH + f * step + .5):
+                    put('Balcony ' + part, w, e * w.L, PLINTH + f * step + .06, trim)
+        for f in range(floors + (2 if gable and not glass else 0)):
+            z = PLINTH + f * step
+            if z + 1 < low:
+                continue
+            shop = f == 0 and get('shop') and w.L > 5 and front
+            if get('band') and glass and full(w.L / 2, z + .1, w.L / 2 - .05, .7) and clear(w.L / 2, z + .4):
+                w.face(stone(get('band')), .02, w.L - .02, z + .05, z + .85, .02)
+            spots = [w.L * (c + .5) / n for c in range(n)]
+            if f >= floors:
+                m = (max(crest) + min(crest)) / 2
+                spots = [m - 1.1, m + 1.1] if f == floors else [m]
+            for c, u in enumerate(spots):
+                if not clear(u, z + 1.5) or f and any(abs(u - e) < 1.9 + .3 * w.L / n for e in bays):
+                    continue
+                if shop:
+                    if full(u, z + .1, min(1.25, w.L / n / 2), 2.4):
+                        put('Shopfront', w, u, z - .15, trim, 0, w.L / n / 2.6, min(1, (step - .1) / 3.1))
+                    continue
+                if w is entry and f == 0 and c == n // 2 and not get('nodoor') and full(u, z + .1, .7, 2.2):
+                    put('Portal' if use == 'old' and get('portal') else 'Door', w, u, z - .2, trim)
+                    continue
+                if glass:
+                    tall = min(step - 1.25, 1.9) if use == 'office' else min(step - 2.2, 1.5)
+                    if tall > .5 and full(u, z + .9, w.L / n * .42, tall) and (use == 'office' or pick(seed, c, f, w.a.x) < .75):
+                        put('Glass bay', w, u, z + (.95 if use == 'office' else 1.9), trim, 0, w.L / n / (1.5 if use == 'office' else 1.9), tall / 1.6)
+                    continue
+                kind = get('ground') if f == 0 and get('ground') else get('win') or 'Window plain'
+                kind = kind if isinstance(kind, str) else kind[min(f, len(kind) - 1)]
+                wide = {'Window plain': .8, 'Window shutters': 1.15}.get(kind, .72)
+                tall = 1.45 if wide > .75 else 2.1
+                sz = min(1, (step - .95) / tall)
+                sx = min(1, w.L / n / 2 / wide * .94)
+                if kind == 'Window plain':
+                    sx *= (.72, 1, 1.12)[int(pick(seed, c, 5) * 3)] if use == 'home' else 1
+                    sx = min(sx, w.L / n / 1.7)
+                sill = z + min(.9, step - tall * sz - .12)
+                if full(u, sill, wide * sx + (.0 if narrow else .12), tall * sz + .1):
+                    put(kind, w, u, sill, trim, 0, sx, sz)
+        if use == 'home' and get('balcony', h['levels'] >= 3) and w.L > 8 and w.n.y < -.55 and not gable:
+            for f in range(1, floors):
+                for pos in ((.25, .75) if w.L > 15 else (.5,)):
+                    u, z = pos * w.L, PLINTH + f * step
+                    if z > low and full(u, z + .1, 1.6, 1.2) and clear(u, z + .5) and not taken(*w.p(u, 0, 2.0)[:2], z - 1):
+                        put('Balcony solid', w, u, z + .08, get('parapet', trim))
+
+
 # ---- whole street ------------------------------------------------------------------------------------------------------------------------------------------------------
 def link_parts(collections):
     "one mesh per part; every copy is a linked object whose first material slot carries its own stone"
     fixed = {GL: mat('Window glass', (.055, .075, .09), .12, .3), SASH: mat('White sashes', (.70, .70, .67), .6), IRON: mat('Dark metal', (.075, .08, .085), .5, .4),
-             DOOR: mat('Oak doors', (.12, .06, .032), .7), ROLL: mat('Zinc and shutters', (.33, .335, .335), .7)}
+             DOOR: mat('Oak doors', (.12, .06, .032), .7), ROLL: mat('Zinc and shutters', (.33, .335, .335), .7),
+             SHUT: mat('Painted shutters', (.17, .075, .05), .8)}
     meshes = {}
     for name, p in PARTS.items():
         mesh = bpy.data.meshes.new('Part · ' + name)
@@ -549,7 +850,7 @@ def link_parts(collections):
         collections[g].objects.link(ob)
 
 
-def street(name, title, specs, special=None, cameras=()):
+def street(name, title, specs, special=None, cameras=(), source=''):
     data = json.loads((ROOT / 'tools/street-houses.json').read_text())[name]
     start(title)
     for s in (colours, PARTS):
@@ -565,7 +866,7 @@ def street(name, title, specs, special=None, cameras=()):
         spec = specs(h)
         if spec is None:
             continue
-        records[h['address']] = house(h, everyone, data['track'], spec)
+        records[h['address']] = surveyed(h, everyone, data['track'], spec) if 'parts' in h else house(h, everyone, data['track'], spec)
         records[h['address']]['id'] = h['id']
         if special:
             special(h, records[h['address']])
@@ -576,7 +877,7 @@ def street(name, title, specs, special=None, cameras=()):
             collections[g]['osm'] = r['id']
             collections[g]['outline'] = [c for p in r['ring'] for c in p]
             collections[g]['front'] = r['front']
-    finish(name, tuple(data['origin']), 'Outlines © OpenStreetMap contributors, ODbL', cameras, ground=(.19, .19, .185), extras=extras)
+    finish(name, tuple(data['origin']), 'Outlines © OpenStreetMap contributors, ODbL' + source, cameras, ground=(.19, .19, .185), extras=extras)
     print('HOUSES', len(records), 'COPIES', len(placed))
 
 

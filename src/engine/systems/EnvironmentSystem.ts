@@ -130,7 +130,8 @@ export class EnvironmentSystem implements EngineSystem {
           },
           keepOut: this.streetKeepOut(layerContext)
         },
-        this.ctx.city?.streetHouseAreas?.(this.ctx.route)
+        this.ctx.city?.streetHouseAreas?.(this.ctx.route),
+        trackFootprints && (ring => trackFootprints.blocksTrains(ring))
       );
       this.osmScene.setDaylightFactor(this.daylight);
       if (this.ctx.city?.id === 'stuttgart') {

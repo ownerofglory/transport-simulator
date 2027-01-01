@@ -8,6 +8,8 @@ const PATH_CLEARANCE = 6;
 // From the middle of a track to the edge of its ballast.
 const BALLAST_HALF_WIDTH = 2.55;
 const LANE_OFFSET = 1.65;
+// Half of a 2.65 m wide train and a little air.
+const TRAIN_HALF_WIDTH = 1.5;
 type Segment = { a: THREE.Vector3; b: THREE.Vector3; laneOffset: number };
 const key = (x: number, z: number) => x + '/' + z;
 
@@ -126,7 +128,12 @@ export class TrackFootprintIndex {
     return result;
   }
 
-  overlaps(ring: THREE.Vector3[]) {
+  /** Whether a train on either track would run into the outline. */
+  blocksTrains(ring: THREE.Vector3[]): boolean {
+    return this.overlaps(ring, segment => segment.laneOffset + TRAIN_HALF_WIDTH);
+  }
+
+  overlaps(ring: THREE.Vector3[], clearance: (segment: Segment) => number = () => CLEARANCE) {
     if (ring.length < 3) return false;
     const bounds = new THREE.Box3().setFromPoints(ring);
     const candidates = new Set<Segment>();
@@ -135,11 +142,12 @@ export class TrackFootprintIndex {
         for (const segment of this.cells.get(key(x, z)) ?? []) candidates.add(segment);
       }
     }
-    for (const { a, b } of candidates) {
+    for (const segment of candidates) {
+      const { a, b } = segment, clearM = clearance(segment);
       if (inside(a, ring) || inside(b, ring)) return true;
       for (let i = 0; i < ring.length; i++) {
         const c = ring[i], d = ring[(i + 1) % ring.length];
-        if (crosses(a,b,c,d) || Math.min(distanceSq(a,c,d), distanceSq(b,c,d), distanceSq(c,a,b), distanceSq(d,a,b)) < CLEARANCE ** 2) return true;
+        if (crosses(a,b,c,d) || Math.min(distanceSq(a,c,d), distanceSq(b,c,d), distanceSq(c,a,b), distanceSq(d,a,b)) < clearM ** 2) return true;
       }
     }
     return false;

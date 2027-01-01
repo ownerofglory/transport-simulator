@@ -1,6 +1,7 @@
 import { useCorridorSurvey } from './useCorridorSurvey';
 import { lazy, Suspense, useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import { routeMode, type DemoRoute } from '../route';
+import { streetHouseCredit } from '../cities/streetHouseCredit';
 import { transportModeLabel } from '../domain/transport';
 import { ExploreHud, type ExplorePanel } from '../features/explore/ExploreHud';
 import { boardingIndex, oppositeRoute, startsUnderground } from '../features/explore/rideNavigation';
@@ -203,11 +204,12 @@ export function AppShell() {
   }, [dispatch]);
   const restart = useCallback(() => { if (session) runtime?.resetSimulation(session); }, [runtime, session]);
 
+  const housesCredit = route && streetHouseCredit(catalog.currentCity, route);
   const notice = route && catalog.currentCity
-    ? `${catalog.currentCity.shortLabel} · ${transportModeLabel(routeMode(route), catalog.currentCity.transportModes)} · ${route.agency ?? catalog.currentCity.noticeNetworkName} · ${route.description} ${catalog.currentCity.freeRideNotice} Source: ${route.source ?? 'demo route'}. ${catalog.attribution} Vector 3D scenery: OpenFreeMap, © OpenMapTiles, © OpenStreetMap contributors. Relief: Mapzen Terrain Tiles on AWS Open Data. Current weather: Open-Meteo. ${survey ? asset?.attribution : ''}`
+    ? `${catalog.currentCity.shortLabel} · ${transportModeLabel(routeMode(route), catalog.currentCity.transportModes)} · ${route.agency ?? catalog.currentCity.noticeNetworkName} · ${route.description} ${catalog.currentCity.freeRideNotice} Source: ${route.source ?? 'demo route'}. ${catalog.attribution} Vector 3D scenery: OpenFreeMap, © OpenMapTiles, © OpenStreetMap contributors. Relief: Mapzen Terrain Tiles on AWS Open Data. Current weather: Open-Meteo. ${[survey && asset?.attribution, housesCredit].filter(Boolean).join(' ')}`
     : '';
   const credits = {
-    summary: `© OpenStreetMap, OpenMapTiles, OpenFreeMap, ${catalog.currentCity?.noticeNetworkName ?? ''}${survey ? ', LGL' : ''}`,
+    summary: `© OpenStreetMap, OpenMapTiles, OpenFreeMap, ${catalog.currentCity?.noticeNetworkName ?? ''}${survey || housesCredit ? ', LGL' : ''}`,
     full: notice
   };
   const diagramShown = mapShown || realtimeLegs.length > 0;

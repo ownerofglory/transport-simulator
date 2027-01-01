@@ -1,6 +1,7 @@
 import * as THREE from 'three';
 import { loadSceneryKit } from './world/scenery/sceneryKit';
 import { unpack } from './world/scenery/SurveyModels';
+import { landmarkWithFarVersion } from './world/scenery/FarDetail';
 
 export type GeoPoint = { lat: number; lon: number };
 /** Hides the map's own buildings within the footprint, or within the radius where there is none. */
@@ -311,7 +312,8 @@ async function loadModel(placeholder: THREE.Group, { file, key }: { file: string
       part.removeFromParent();
     }
     placeholder.rotation.y = 0; // the model already points the right way
-    placeholder.add(mesh);
+    // The tower's thin mast is seen from across the city and would be lost in a simpler version.
+    placeholder.add(key === 'fernsehturm' ? mesh : landmarkWithFarVersion(mesh));
   } catch (error) {
     console.warn(`${placeholder.name} model unavailable. Keeping the simple landmark.`, error);
   }

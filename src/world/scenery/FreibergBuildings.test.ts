@@ -11,7 +11,7 @@ it('keeps an irregular mapped footprint and height with detailed high-rise eleva
     const target = new THREE.Group();
     batch.mount(target);
     expect(target.children).toHaveLength(1);
-    const mesh = target.children[0] as THREE.Mesh;
+    const mesh = target.children[0].children[0] as THREE.Mesh;
     const geometry = mesh.geometry;
     const bounds = new THREE.Box3().setFromObject(target);
     expect(bounds.min.y).toBeCloseTo(99);
