@@ -9,7 +9,7 @@ import filder_houses
 from cannstatt_houses import spire
 from filder_houses import SURVEY, office
 from heslach_houses import ARCH, CAP, PED, ROWS, SEG, SHUT, WIN, plain, town
-from landmark_building import Wall, disc, face, pick, turning
+from landmark_building import Wall, disc, face, flat, pick, turning
 from street_houses import put, roofing, stone, street
 
 STONES = ('sand', 'sand', 'light', 'ochre', 'sand', 'brick', 'light', 'cream', 'brown', 'orange', 'yellow', 'grey')
@@ -75,6 +75,10 @@ OTHERS = {                                                                     #
     109330201: dict(use='old', wall='cream', base='cream', trim='sand', blank=True, rim='cream'),                                   # cloister walk of St. Fidelis; height estimated
     109330188: office('concrete', band='dark', trim='dark', shop=True), 35400952: office('concrete', band='dark', trim='concrete'),
     288759369: office('sand', band='brown', trim='concrete', storey=3.3, shop=True),                                                   # hotel
+    3832333: office('ochre', band='ochre', trim='concrete', storey=3.5),                                                              # Diakonie-Klinikum, wings around the garden
+    288717356: office('white', band='white', trim='concrete', storey=3.5, shop=True),                                                # its south wing; the OSM way is the garden's
+    243863287: dict(use='old', wall='sand', base='sand', trim='light', win=(WIN, WIN, CAP, CAP, WIN), courses=True, storey=4.1, pitch=3.3, plinth='sand',
+                    cover='orange', dormer='Dormer', nodoor=True),                                                                       # Wilhelm-Hospital; the OSM way is the outline of all wings
     488031327: plain('cream', shop=True), 488031328: plain('white', shop=True),
 }
 
@@ -101,7 +105,7 @@ def specs(h):
 
 
 def details(h, record):
-    {288770567: russian_church, 109330216: st_fidelis, 109330201: cloister, 30054868: corner_dome}.get(h['id'], lambda g: None)(record['g'])
+    {288770567: russian_church, 109330216: st_fidelis, 109330201: cloister, 3832333: hospital_garden, 288717356: hospital_entrance, 243863287: wilhelm_hospital, 30054868: corner_dome}.get(h['id'], lambda g: None)(record['g'])
 
 
 def onion(g, x, y, z, r, shaft=0):
@@ -192,6 +196,61 @@ def cloister(g):
         for m, r, o in ((sand, 1.75, .05), (dark, 1.3, .1)):
             disc(w, m, u, 2.2, r, o, 18)
             w.face(m, u - r, u + r, .4, 2.2, o + .02)
+
+
+def hospital(a, b):
+    "point of the Diakonie-Klinikum, a metres along the north wing and b metres behind it"
+    return -202.4 + a * .8895 - b * .457, 79.3 + a * .457 + b * .8895
+
+
+def hospital_garden(g):
+    "Lawn between the wings with its glazed walk, and the glass stair tower."
+    lawn = [hospital(*p) for p in ((71, -57.5), (133, -57.5), (133, -15.8), (71, -15.8))]
+    flat(g, roofing('green'), lawn, .6)
+    walk = Wall(g, hospital(133, -57.5), hospital(71, -57.5))
+    for k in range(20):
+        walk.box(stone('white'), walk.L * k / 20, walk.L * k / 20 + .15, .5, 4.4, .1, .25)
+    tower = Wall(g, hospital(71.1, -19.6), hospital(62.4, -19.6))
+    tower.face(roofing('glass'), .2, tower.L - .2, .6, 26.5, .12)
+
+
+def hospital_entrance(g):
+    "Blank ochre end wall above the glazed ground floor, and the glass canopy of the main entrance."
+    end = Wall(g, hospital(74.6, -69.7), hospital(74.6, -87.5))
+    end.box(stone('ochre'), .1, end.L, 7.2, 23.9, 0, .45)
+    street_side = Wall(g, hospital(74.6, -87.5), hospital(147.4, -87.5))
+    street_side.box(stone('ochre'), 0, 9, 7.2, 23.9, 0, .25)
+    for k in range(4):
+        street_side.box(stone('dark'), 1, 8, 8.3 + k * 3.9, 10.3 + k * 3.9, .2, .3)
+    a, b = hospital(74, -73), hospital(74, -84)
+    canopy = Wall(g, a, b)
+    canopy.box(roofing('glass'), 0, canopy.L, 4.5, 4.62, .2, 11)
+    for u in (1.5, canopy.L - 1.5):
+        for o in (2, 9):
+            canopy.box(stone('concrete'), u - .1, u + .1, 0, 4.5, o, o + .2)
+
+
+def wilhelm_hospital(g):
+    "Columned porch in the middle, gables on the corner bays and the dormers between them."
+    light, sand = stone('light'), stone('sand')
+    front = Wall(g, hospital(11.6, -85.6), hospital(29.1, -85.6))
+    m = front.L / 2
+    front.box(sand, m - 4.6, m + 4.6, -1, 3.6, 0, 4)
+    front.box(light, m - 4.8, m + 4.8, 8.2, 8.9, 0, 4.2)
+    front.face(stone('dark'), m - 1.3, m + 1.3, 3.7, 7.2, .12)
+    for u in (-4.2, -2.6, 2.6, 4.2):
+        x, y, _ = front.p(m + u, 0, 3.6)
+        turning(g, light, x, y, [(.42, 3.6), (.34, 4), (.3, 7.6), (.45, 8.2)], 10)
+    for k in range(13):
+        front.box(light, m - 4.6 + k * .75, m - 4.4 + k * .75, 8.9, 9.7, 3.9, 4.1)
+    front.box(light, m - 4.8, m + 4.8, 9.7, 9.9, 3.8, 4.2)
+    front.box(light, -.2, front.L + .2, 20.5, 21, 0, .35)
+    roof = Wall(g, hospital(-16.9, -85.1), hospital(58.2, -85.1))
+    for u in (12, 15.5, 19, 22.5, 26, 49.5, 53, 56.5, 60, 63.5):
+        put('Dormer', roof, u, 21.8, 'sand', -1.5)
+    for a, b, c, d in ((-13.9, -87.5, -9.6, -87.6), (50.9, -88.5, 55.3, -88.5)):
+        bay = Wall(g, hospital(a, b), hospital(c, d))
+        put('Gable', bay, bay.L / 2, 21, 'sand', .05)
 
 
 def corner_dome(g):
