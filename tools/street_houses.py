@@ -18,9 +18,11 @@ STONE = {
     'cream': (.64, .59, .48), 'white': (.72, .715, .69), 'red': (.33, .125, .085), 'brick': (.42, .165, .085), 'orange': (.52, .27, .13),
     'pink': (.60, .43, .37), 'plinth': (.27, .155, .125), 'concrete': (.45, .445, .43), 'dark': (.17, .16, .155), 'mint': (.52, .57, .52),
     'lilac': (.51, .49, .52), 'blue': (.60, .645, .72), 'yellow': (.68, .57, .36), 'tile': (.27, .31, .27), 'green': (.10, .17, .13),
+    'purple': (.17, .035, .125), 'rubble': (.37, .285, .175),
 }
 ROOFS = {'tiles': (.30, .105, .06), 'brown': (.17, .10, .075), 'slate': (.105, .11, .12), 'copper': (.13, .22, .19), 'gravel': (.33, .325, .31),
-         'orange': (.40, .155, .075), 'green': (.15, .185, .075), 'metal': (.36, .39, .41), 'white': (.62, .62, .60)}
+         'orange': (.40, .155, .075), 'green': (.15, .185, .075), 'metal': (.36, .39, .41), 'white': (.62, .62, .60),
+         'glass': (.075, .105, .125)}
 colours, PARTS, placed = {}, {}, []
 
 
@@ -560,7 +562,7 @@ def surveyed(h, everyone, track, spec):
     use: home, old, office, works, parking or church; wall, base, trim, side: stones; win: window of the upper floors; ground: window of the ground floor;
     shop; storey; pitch; balcony; band: spandrels of offices; cover: roof colour; eaves: colour under the eaves; dormers; door; blank;
     town: house in a row, whose shops, erker, gable and side (stone of the other walls) look at the tracks; courses: a cornice at every floor;
-    win may name one window per floor"""
+    win may name one window per floor; balconies: (position, floor, type) on the front"""
     get, g = spec.get, h['address']
     ring = [V(p) for p in h['ring']]
     use, trim = get('use', 'home'), get('trim', get('wall', 'cream'))
@@ -643,9 +645,9 @@ def surveyed(h, everyone, track, spec):
     if use in ('home', 'old') and longest:
         ordered = sorted(longest, key=lambda e: -e[0])
         if get('crossgable'):                                                  # gable over the entrance on the side away from the platforms
-            half, high = get('crossgable')
+            half, high, *panes = get('crossgable')
             side = max(ordered[:2], key=lambda e: (nearest(V(e[1].p(e[0] / 2, 0)[:2]), track) - centre_of(ring)).dot(e[1].n))
-            cross_gable(g, side, half, high, wall, h['parts'][0]['cover'] if not get('cover') else get('cover'), eaves, trim)
+            cross_gable(g, side, half, high, wall, h['parts'][0]['cover'] if not get('cover') else get('cover'), eaves, trim, *panes)
         for L, w, z, slope, rise, xy in ordered[:2]:
             if slope < .35 or rise < 2.2:
                 continue
@@ -680,7 +682,7 @@ def centre_of(ring):
     return sum(ring, V((0, 0))) / len(ring)
 
 
-def cross_gable(g, side, half, high, wall, cover, eaves, trim):
+def cross_gable(g, side, half, high, wall, cover, eaves, trim, panes=2):
     "gable flush with the wall below; its roof runs back into the main roof"
     L, w, z, slope, _, _ = side
     u, deep = L / 2, high / slope
@@ -693,7 +695,7 @@ def cross_gable(g, side, half, high, wall, cover, eaves, trim):
             face(g, m, *(pts if s < 0 else pts[::-1]))
         rim = [a, b, (b[0], b[1], b[2] - .2), (a[0], a[1], a[2] - .2)]
         face(g, eaves, *(rim if s > 0 else rim[::-1]))
-    for x in (-.75, .75):
+    for x in (-.75, .75) if panes == 2 else (0,):
         put('Window', w, u + x, z + .55, trim, .06, .8, .85)
 
 
@@ -767,6 +769,10 @@ def openings(h, spec, walls, taken, use, storey, trim, base, track):
         if get('town') and front and whole and w.L > 7 and not gable:
             for e in get('gable', ()):
                 put(get('gablepart', 'Gable'), w, e * w.L, eaves_low + .1, trim, .12)
+        if front and whole and w.L > 7:
+            for e, f, part in get('balconies', ()):
+                if f < floors and clear(e * w.L, PLINTH + f * step + .5):
+                    put('Balcony ' + part, w, e * w.L, PLINTH + f * step + .06, trim)
         for f in range(floors + (2 if gable and not glass else 0)):
             z = PLINTH + f * step
             if z + 1 < low:

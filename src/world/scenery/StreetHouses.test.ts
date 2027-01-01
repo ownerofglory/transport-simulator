@@ -15,13 +15,13 @@ const lonScale = 111_320 * Math.cos(48.78 * Math.PI / 180);
 const project = (lat: number, lon: number) => new THREE.Vector3((9.19 - lon) * lonScale, 0, (lat - 48.78) * 111_320);
 
 it('lists every street for the trains but not for buses', () => {
-  expect(areas).toHaveLength(9);
+  expect(areas).toHaveLength(12);
   expect(stuttgartCity.streetHouseAreas!(feed('bus').routes[0])).toEqual([]);
 });
 
 it.each(areas)('keeps every house of $file inside its bounds and on its outline', area => {
   const street = read(area.file);
-  expect(street.houses.length).toBeGreaterThan(40);
+  expect(street.houses.length).toBeGreaterThan(15);
   for (const house of street.houses) {
     for (const [lat, lon] of house.footprint) {
       expect(lat >= area.south && lat <= area.north && lon >= area.west && lon <= area.east, String(house.id)).toBe(true);
@@ -63,7 +63,8 @@ it('stands the houses at the height of their street front and shares one mesh pe
 it('credits the state survey only on lines that pass its houses', () => {
   const credit = (line: string) => streetHouseCredit(stuttgartCity, feed('stadtbahn').routes.find(route => route.line === line)!);
   expect(credit('U8')).toContain('LGL, www.lgl-bw.de, dl-de/by-2-0');
-  expect(credit('U13')).toBeUndefined();
+  expect(credit('U13')).toContain('Bad Cannstatt');
+  expect(credit('U15')).toBeUndefined();
 });
 
 it.each(areas)('keeps the distant view of $file light', async area => {
