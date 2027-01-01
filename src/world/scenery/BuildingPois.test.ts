@@ -22,7 +22,7 @@ it('builds a footprint-shaped office and a storefront without extending below th
   office.addShopfront(ring, 2, new THREE.Vector3(6, 0, -10));
   const group = new THREE.Group();
   office.mount(group);
-  const mesh = group.children[0] as THREE.Mesh;
+  const mesh = group.children[0].children[0] as THREE.Mesh;
   mesh.geometry.computeBoundingBox();
   expect(mesh.geometry.boundingBox!.min.y).toBeCloseTo(1);
   expect(mesh.geometry.boundingBox!.max.y).toBeCloseTo(20);

@@ -3,6 +3,7 @@ import { unpack } from './world/scenery/SurveyModels';
 import { loadSceneryKit, type SceneryKit } from './world/scenery/sceneryKit';
 import { steppedFootprintOrientation } from './world/scenery/SteppedFootprint';
 import { StreetBuildings } from './world/scenery/StreetBuildings';
+import { HouseCopies, houseGeometry, landmarkWithFarVersion, type HouseGeometry } from './world/scenery/FarDetail';
 import { BuildingPoiIndex } from './world/scenery/BuildingPois';
 import { isOneWay, pavementWidth, roadMarkings, roadStrip, roadWidth, smoothedSurfaceHeight, subdivideLine, withoutStraightPoints } from './world/scenery/StreamedRoads';
 import { RoadEdges, RoadIndex, ROAD_TOP_M, type Band, type Cover, type LaidRoad } from './world/scenery/RoadEdges';
@@ -55,6 +56,8 @@ export class OsmSceneStreamer {
   private centerKey = '';
   private disposed = false;
   private kit?: Promise<SceneryKit>;
+  /** Shared by all tiles. Freeing one tile only makes the others upload it again. */
+  private readonly houseGeometries = new Map<string, HouseGeometry>();
   private readonly modelFiles = new Map<string, Promise<SceneryKit>>();
   private readonly streetFiles = new Map<string, Promise<StreetHouses | undefined>>();
   private daylight = 1;
@@ -212,19 +215,20 @@ export class OsmSceneStreamer {
       const mesh = new THREE.Mesh(unpack(kit[model.key]), new THREE.MeshStandardMaterial({ vertexColors: true, roughness: 0.84, side: THREE.DoubleSide }));
       mesh.name = 'Stuttgart · ' + model.key;
       mesh.userData.placedModel = true;
-      mesh.position.copy(this.projectGeo(model.lat, model.lon));
-      mesh.position.y = height;
+      const position = this.projectGeo(model.lat, model.lon).setY(height);
+      mesh.position.copy(position);
       mesh.rotation.y = model.yaw ?? 0;
       mesh.castShadow = mesh.receiveShadow = true;
-      (model.seenFromCuttings ? entry.cuttingGroup : entry.group).add(mesh);
+      // Lit panes only fit the full model.
+      (model.seenFromCuttings ? entry.cuttingGroup : entry.group).add(model.glowKey ? mesh : landmarkWithFarVersion(mesh));
       if (model.glowKey && kit[model.glowKey]) {
         const material = new THREE.MeshStandardMaterial({ vertexColors: true, roughness: 0.6, side: THREE.DoubleSide,
           emissive: 0x006dff, emissiveIntensity: (1 - this.daylight) * 1.8 });
         const glow = new THREE.Mesh(unpack(kit[model.glowKey]), material);
         glow.name = model.key + ' illuminated glazing';
         glow.userData.placedModel = true;
-        glow.position.copy(mesh.position);
-        glow.rotation.copy(mesh.rotation);
+        glow.position.copy(position);
+        glow.rotation.y = model.yaw ?? 0;
         entry.group.add(glow);
         this.glowingMaterials.add(material);
       }
@@ -853,12 +857,10 @@ export class OsmSceneStreamer {
     shopfronts.mount(target, 'POI storefronts');
     freibergDetails.mount(target, 'Freiberg high-rise façades');
     for (const [name, matrices] of instances) {
-      const mesh = new THREE.InstancedMesh(unpack(kit![name]), new THREE.MeshStandardMaterial({ vertexColors: true, roughness: 0.84, side: THREE.DoubleSide }), matrices.length);
-      mesh.name = 'Stuttgart buildings · ' + name;
-      matrices.forEach((matrix, i) => mesh.setMatrixAt(i, matrix));
-      mesh.computeBoundingSphere();
-      mesh.castShadow = mesh.receiveShadow = true;
-      target.add(mesh);
+      let geometry = this.houseGeometries.get(name);
+      if (!geometry) this.houseGeometries.set(name, geometry = houseGeometry(unpack(kit![name])));
+      const material = new THREE.MeshStandardMaterial({ vertexColors: true, roughness: 0.84, side: THREE.DoubleSide });
+      target.add(new HouseCopies('Stuttgart buildings · ' + name, geometry, material, matrices));
     }
     if (!geometries.length) return;
     const merged = mergeGeometries(geometries, false);
