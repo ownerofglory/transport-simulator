@@ -533,7 +533,7 @@ const wilhelma: MappedSceneryModel[] = [{
     [48.8069056,9.2041353],[48.806913,9.2041776],[48.8069056,9.2042199],[48.8068852,9.2042508]]
 }];
 
-const surveyedHouses = 'Houses from Vaihingen to Degerloch and Marienplatz, in Bad Cannstatt, Stuttgart-West and Stuttgart-Ost: LoD2 edited. Source: LGL, www.lgl-bw.de, dl-de/by-2-0.';
+const surveyedHouses = 'Houses from Vaihingen to Degerloch and Marienplatz, in Bad Cannstatt, Stuttgart-West, Stuttgart-Ost, Wangen, Hedelfingen, Stammheim, Zuffenhausen and on Nordbahnhofstraße: LoD2 edited. Source: LGL, www.lgl-bw.de, dl-de/by-2-0.';
 
 export const stuttgartCity: CityDefinition = {
   id: 'stuttgart',
@@ -622,7 +622,17 @@ export const stuttgartCity: CityDefinition = {
     { file: '/data/scenery/ost-hackstrasse.json.gz', south: 48.7882, west: 9.1955, north: 48.7899, east: 9.2053, attribution: surveyedHouses },
     { file: '/data/scenery/ost-ostendstrasse.json.gz', south: 48.7864, west: 9.2049, north: 48.7895, east: 9.2082, attribution: surveyedHouses },
     { file: '/data/scenery/ost-ostheim.json.gz', south: 48.7847, west: 9.2073, north: 48.7866, east: 9.2113, attribution: surveyedHouses },
-    { file: '/data/scenery/ost-gaisburg.json.gz', south: 48.7824, west: 9.2111, north: 48.7853, east: 9.2207, attribution: surveyedHouses }
+    { file: '/data/scenery/ost-gaisburg.json.gz', south: 48.7824, west: 9.2111, north: 48.7853, east: 9.2207, attribution: surveyedHouses },
+    { file: '/data/scenery/cannstatt-schmidener-strasse.json.gz', south: 48.8093, west: 9.221, north: 48.8124, east: 9.229, attribution: surveyedHouses },
+    { file: '/data/scenery/cannstatt-obere-ziegelei.json.gz', south: 48.8121, west: 9.2287, north: 48.8152, east: 9.2359, attribution: surveyedHouses },
+    { file: '/data/scenery/wangen.json.gz', south: 48.7716, west: 9.2321, north: 48.7787, east: 9.246, attribution: surveyedHouses },
+    { file: '/data/scenery/hedelfingen.json.gz', south: 48.7597, west: 9.2452, north: 48.7719, east: 9.2551, attribution: surveyedHouses },
+    { file: '/data/scenery/stammheim-sued.json.gz', south: 48.8363, west: 9.1591, north: 48.8425, east: 9.1635, attribution: surveyedHouses },
+    { file: '/data/scenery/stammheim.json.gz', south: 48.8424, west: 9.1554, north: 48.8503, east: 9.1597, attribution: surveyedHouses },
+    { file: '/data/scenery/nordbahnhof.json.gz', south: 48.7978, west: 9.1882, north: 48.8083, east: 9.1911, attribution: surveyedHouses },
+    { file: '/data/scenery/milchhof.json.gz', south: 48.7914, west: 9.1886, north: 48.7981, east: 9.1911, attribution: surveyedHouses },
+    { file: '/data/scenery/zuffenhausen.json.gz', south: 48.8235, west: 9.172, north: 48.8303, east: 9.176, attribution: surveyedHouses },
+    { file: '/data/scenery/zuffenhausen-rathaus.json.gz', south: 48.8269, west: 9.1724, north: 48.8318, east: 9.1755, attribution: surveyedHouses }
   ] : [],
   sceneryBuildingModels: (route, lat, lon, height = 0) => {
     if (route.transportMode !== 'stadtbahn' && route.transportMode !== 's-bahn'

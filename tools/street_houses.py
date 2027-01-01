@@ -18,7 +18,7 @@ STONE = {
     'cream': (.64, .59, .48), 'white': (.72, .715, .69), 'red': (.33, .125, .085), 'brick': (.42, .165, .085), 'orange': (.52, .27, .13),
     'pink': (.60, .43, .37), 'plinth': (.27, .155, .125), 'concrete': (.45, .445, .43), 'dark': (.17, .16, .155), 'mint': (.52, .57, .52),
     'lilac': (.51, .49, .52), 'blue': (.60, .645, .72), 'yellow': (.68, .57, .36), 'tile': (.27, .31, .27), 'green': (.10, .17, .13),
-    'purple': (.17, .035, .125), 'rubble': (.37, .285, .175),
+    'purple': (.17, .035, .125), 'rubble': (.37, .285, .175), 'clinker': (.215, .115, .09), 'buff': (.56, .475, .31), 'redbrick': (.47, .20, .10), 'salmon': (.58, .27, .20),
 }
 ROOFS = {'tiles': (.30, .105, .06), 'brown': (.17, .10, .075), 'slate': (.105, .11, .12), 'copper': (.13, .22, .19), 'gravel': (.33, .325, .31),
          'orange': (.40, .155, .075), 'green': (.15, .185, .075), 'metal': (.36, .39, .41), 'white': (.62, .62, .60),
@@ -562,6 +562,7 @@ def surveyed(h, everyone, track, spec):
     use: home, old, office, works, parking or church; wall, base, trim, side: stones; win: window of the upper floors; ground: window of the ground floor;
     shop; storey; pitch; balcony; band: spandrels of offices; cover: roof colour; eaves: colour under the eaves; dormers; door; blank;
     town: house in a row, whose shops, erker, gable and side (stone of the other walls) look at the tracks; courses: a cornice at every floor;
+    verge: how far the roof hangs over the gables;
     win may name one window per floor; balconies: (position, floor, type) on the front"""
     get, g = spec.get, h['address']
     ring = [V(p) for p in h['ring']]
@@ -606,7 +607,7 @@ def surveyed(h, everyone, track, spec):
                         w.box(stone(get('rim', trim)), 0, w.L, z - .25, z + .4, -.28, .05)
                         w.face(stone(get('rim', trim)), w.L, 0, z, z + .4, -.28)
             continue
-        o = inset(xy, [-.45 if f else 0 for f in free]) if min((b - a).length for a, b in zip(xy, xy[1:] + xy[:1])) > .05 else None
+        o = inset(xy, [-(.45 if abs(r[i][2] - r[(i + 1) % m][2]) < .3 else get('verge', .45)) if f else 0 for i, f in enumerate(free)]) if min((b - a).length for a, b in zip(xy, xy[1:] + xy[:1])) > .05 else None
         o = o if o and max((p - q).length for p, q in zip(o, xy)) < 1.4 else xy
         lift = lambda p, up: (p.x, p.y, (d - n.x * p.x - n.y * p.y) / n.z + up)
         flat_faces(g, cover, [lift(p, .08) for p in o])
