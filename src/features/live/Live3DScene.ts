@@ -1,3 +1,4 @@
+import { AdaptiveResolution } from '../../engine/rendering/AdaptiveResolution';
 import * as THREE from 'three';
 import { SkyEnvironment } from '../../world/SkyEnvironment';
 import { WeatherEffects } from '../../world/WeatherEffects';
@@ -197,6 +198,7 @@ export class Live3DScene {
   private pointerStart = { x: 0, y: 0 };
   private readonly touchPointers = new Map<number, { x: number; y: number }>();
   private pinchDistance = 0;
+  private readonly resolution = new AdaptiveResolution(() => this.pixelRatio());
 
   constructor(
     private readonly container: HTMLElement,
@@ -206,7 +208,7 @@ export class Live3DScene {
 
     this.renderer = new THREE.WebGLRenderer({ antialias: true });
     this.renderer.setSize(window.innerWidth, window.innerHeight);
-    this.renderer.setPixelRatio(this.pixelRatio());
+    this.resolution.attach(this.renderer);
     this.renderer.toneMapping = THREE.ACESFilmicToneMapping;
     this.renderer.outputColorSpace = THREE.SRGBColorSpace;
     this.renderer.shadowMap.enabled = true;
@@ -520,6 +522,7 @@ export class Live3DScene {
     this.streamer.update(focus);
 
     this.reportViewport(time, focus);
+    this.resolution.frame(time);
     this.renderer.render(this.scene, this.camera);
     this.raf = requestAnimationFrame(this.frame);
   };
@@ -1016,7 +1019,6 @@ export class Live3DScene {
     this.camera.aspect = window.innerWidth / window.innerHeight;
     this.camera.updateProjectionMatrix();
     this.renderer.setSize(window.innerWidth, window.innerHeight);
-    this.renderer.setPixelRatio(this.pixelRatio());
   };
 
   private pixelRatio(): number {

@@ -6,6 +6,7 @@ import type { CameraMode } from '../world/CameraController';
 import { TransitWorld } from '../world';
 import { SimulatorClient } from './SimulatorClient';
 import { SimulatorLoop } from '../app/SimulatorLoop';
+import { AdaptiveResolution } from '../engine/rendering/AdaptiveResolution';
 import type { DebugWeather, EventChoice, Mode, Season, TrafficDensity } from '../app/types';
 import type { SimulatorSnapshotStore } from '../features/simulation/SimulatorSnapshotStore';
 import { InputState } from '../engine/runtime/InputState';
@@ -92,6 +93,8 @@ export class SimulatorRuntime implements SimulatorCommands {
   private photoModeHandler: ((active: boolean) => void) | null = null;
   private activeRouteHandler: ((route: DemoRoute) => void) | null = null;
   private readonly loop: SimulatorLoop;
+  /** Outlives the world, so that a new route starts at the resolution found so far. */
+  private readonly resolution = new AdaptiveResolution(() => Math.min(window.devicePixelRatio, 2));
   private suspended = false;
   private readonly announcementPlayer = new AnnouncementPlayer();
   private readonly announcer = new StopAnnouncer(this.announcementPlayer);
@@ -113,6 +116,7 @@ export class SimulatorRuntime implements SimulatorCommands {
       onAutoTimeHour: (hour) => this.world?.setTimeOfDay(hour),
       onState: (state, dt) => {
         this.world?.updateTrain(state.distanceM, state.doorsOpen, dt, state.nextStation);
+        this.resolution.frame(performance.now());
         this.engine?.update(dt, 1);
         this.snapshots.update(state);
         this.announcer.update(state);
@@ -188,6 +192,7 @@ export class SimulatorRuntime implements SimulatorCommands {
       session.startStationIndex,
       aligned !== base ? survey : undefined
     );
+    this.resolution.attach(this.world.renderer);
     this.world.mount(this.container);
     this.engine = new TransitEngine(this.world.scene, this.world.camera, this.world.renderer);
     this.engine.register(new LegacyWorldSystem(this.world));
@@ -370,11 +375,14 @@ export class SimulatorRuntime implements SimulatorCommands {
 
   async exportScreenshot(): Promise<void> {
     if (!this.world || !this.session) return;
+    this.resolution.holdFull(true);
     this.renderNow();
     document.body.classList.add('photo-capture');
     await new Promise<void>((resolve) => requestAnimationFrame(() => resolve()));
     const blob = await new Promise<Blob | null>((resolve) => this.world!.renderer.domElement.toBlob(resolve, 'image/png'));
     document.body.classList.remove('photo-capture');
+    this.resolution.holdFull(false);
+    this.renderNow();
     if (!blob) return;
     const link = document.createElement('a');
     link.href = URL.createObjectURL(blob);
