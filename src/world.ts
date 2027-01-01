@@ -410,6 +410,7 @@ export class TransitWorld {
         routeTangentAtDistance: (d) => this.routeTangentAtDistance(d)
       });
     }
+    this.stationLayer.updateVisibility(this.camera.position);
     this.weatherEffects.update(this.camera.position, deltaSeconds, underground);
   }
 

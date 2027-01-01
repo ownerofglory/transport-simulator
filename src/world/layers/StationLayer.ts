@@ -53,6 +53,8 @@ const STATION_LOAD_LEAD_S = 90;
 const MIN_STATION_LOAD_M = 1500;
 // Unloading further out than loading keeps a stop at the limit from loading again and again.
 const STATION_UNLOAD_MARGIN_M = 500;
+// A platform is a few pixels tall here, yet every stop costs as many draw calls as one beside the train.
+const STATION_DRAW_M = 1500;
 
 interface StationModelSlot {
   readonly centerM: number;
@@ -75,6 +77,7 @@ export class StationLayer {
   private disposed = false;
   private readonly cuttings: { centerM: number; hall: StationSpan; daylight: StationSpan; light: number }[] = [];
   private readonly modelSlots: StationModelSlot[] = [];
+  private readonly bounds = new WeakMap<THREE.Object3D, THREE.Box3>();
   private waldauOpening?: { centerM: number; direction: WaldauDirection };
   // Per-guideway station builders; unmapped kinds fall back to rail stations.
   private readonly builders = new BuilderRegistry<GuidewayKind, () => void>()
@@ -116,6 +119,18 @@ export class StationLayer {
         slot.wanted = false;
         this.unloadModel(slot);
       }
+    }
+  }
+
+  /** Draws only the stops near the camera. Anything added later joins in by itself. */
+  updateVisibility(eye: THREE.Vector3): void {
+    for (const stop of this.root.children) {
+      let bounds = this.bounds.get(stop);
+      if (!bounds) {
+        bounds = new THREE.Box3().setFromObject(stop);
+        this.bounds.set(stop, bounds);
+      }
+      stop.visible = bounds.distanceToPoint(eye) <= STATION_DRAW_M && !this.isReplaced(stop);
     }
   }
 
@@ -358,7 +373,11 @@ export class StationLayer {
     if (!slot.model) return;
     disposeStationModel(slot.model);
     slot.model = undefined;
-    if (slot.fallback) slot.fallback.visible = !this.modelSlots.some(other => other.fallback === slot.fallback && other.model);
+    if (slot.fallback) slot.fallback.visible = !this.isReplaced(slot.fallback);
+  }
+
+  private isReplaced(stop: THREE.Object3D): boolean {
+    return this.modelSlots.some(slot => slot.fallback === stop && slot.model);
   }
 
   private buildSbahnStations(): void {
