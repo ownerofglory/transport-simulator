@@ -1,0 +1,90 @@
+name: Update VVS timetable
+
+on:
+  workflow_dispatch:
+    inputs:
+      force:
+        description: Update even if no ride changed or many rides disappeared
+        type: boolean
+        default: false
+  schedule:
+    - cron: '17 4 * * 1'
+
+permissions:
+  contents: write
+  pull-requests: write
+
+concurrency:
+  group: update-vvs-timetable
+
+env:
+  BRANCH: automation/vvs-timetable
+
+jobs:
+  update:
+    runs-on: ubuntu-latest
+    timeout-minutes: 60
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          ref: main
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 24
+          cache: npm
+      - run: npm ci
+
+      - name: Update the rides
+        id: update
+        run: node tools/update-vvs-gtfs.mjs --report="$RUNNER_TEMP/report.md" ${{ inputs.force && '--force' || '' }}
+
+      - name: Show the report
+        run: cat "$RUNNER_TEMP/report.md" >> "$GITHUB_STEP_SUMMARY"
+
+      # A failure is for the reviewer to judge: a new line at a station, for example, needs an entry in its settings.
+      - name: Type check, test and build
+        id: test
+        if: steps.update.outputs.changed == 'true'
+        continue-on-error: true
+        run: npx tsc --noEmit && npx vitest run && npm run build:vercel
+
+      # Pull requests opened with the workflow's own token start no other workflows, so the result goes into the text.
+      - name: Open or refresh the pull request
+        if: steps.update.outputs.changed == 'true'
+        env:
+          GH_TOKEN: ${{ github.token }}
+          VERSION: ${{ steps.update.outputs.version }}
+          TESTS: ${{ steps.test.outcome }}
+          RUN_URL: ${{ github.server_url }}/${{ github.repository }}/actions/runs/${{ github.run_id }}
+        run: |
+          set -euo pipefail
+          if [[ "$TESTS" == success ]]; then
+            echo "Type check, tests and build passed."
+          else
+            echo "**Type check, tests or build failed.** See [the run]($RUN_URL) before merging."
+          fi > "$RUNNER_TEMP/body.md"
+          echo >> "$RUNNER_TEMP/body.md"
+          # GitHub accepts at most 65,536 characters.
+          python3 -c 'import sys; print(open(sys.argv[1], encoding="utf-8").read()[:60000])' "$RUNNER_TEMP/report.md" >> "$RUNNER_TEMP/body.md"
+
+          # Commits by a reviewer on an open pull request must not be overwritten.
+          if git fetch origin "$BRANCH" 2>/dev/null && [[ "$(gh pr list --head "$BRANCH" --state open --json number --jq length)" != 0 ]] \
+            && [[ "$(git log -1 --format=%ae FETCH_HEAD)" != *github-actions* ]]; then
+            echo "::error::The open pull request has commits by others. Merge or close it, then run this again."
+            exit 1
+          fi
+
+          git config user.name 'github-actions[bot]'
+          git config user.email '41898282+github-actions[bot]@users.noreply.github.com'
+          git switch -C "$BRANCH"
+          git add public/data data/generated
+          git commit -m "chore(data): update the VVS timetable to $VERSION"
+          git push --force origin "$BRANCH"
+
+          title="Update the VVS timetable to $VERSION"
+          number="$(gh pr list --head "$BRANCH" --state open --json number --jq '.[0].number // empty')"
+          if [[ -n "$number" ]]; then
+            gh pr edit "$number" --title "$title" --body-file "$RUNNER_TEMP/body.md"
+          else
+            gh pr create --base main --head "$BRANCH" --title "$title" --body-file "$RUNNER_TEMP/body.md"
+          fi

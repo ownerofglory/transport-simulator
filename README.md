@@ -164,19 +164,21 @@ docker run -d \
   stuttgart-transit-simulator
 ```
 
-## Refresh VVS GTFS route packages
+## Update the Stuttgart timetable
 
-The app reads compact generated route packages from `public/data/vvs-stadtbahn-routes.json`.
+VVS publishes a new timetable every few weeks, each valid for about three months. The rides in `public/data/routes-*.json` are made from it.
 
 ```bash
-mkdir -p data/raw
-curl -L https://download.vvs.de/gtfs_realtime.zip -o data/raw/vvs-gtfs.zip
-node tools/import-vvs-gtfs.mjs data/raw/vvs-gtfs.zip public/data/vvs-stadtbahn-routes.json
-node tools/enrich-route-terrain.mjs
-npm run build
+npm run gtfs:check    # report what a new timetable would change
+npm run gtfs:update   # download it and update public/data
+npm test
 ```
 
-The raw ZIP is intentionally ignored because it is large. The generated JSON includes attribution metadata. Current generated feed source: VVS GTFS `20260618`, valid from `20260618` to `20260918`.
+The update needs Node.js 24. Rides whose stops and course are unchanged keep their track, with its surveyed tunnels and bridges. New rides on known tracks are joined from the existing ones, and only the rest is built anew. If VVS renamed a stop that has a station model, add the name to `tools/vvs-stop-names.json` and run the update again. `public/data/route-manifest.json` says which timetable is in use and until when it is valid.
+
+The GitHub Actions workflow `Update VVS timetable` does the same every Monday, or when started by hand on the Actions tab. It opens a pull request with the report and the test results, and never changes `main` itself. For this, "Allow GitHub Actions to create and approve pull requests" must be on under Settings → Actions → General.
+
+The heritage trams 21 and 23 come from another feed and are not updated. The backend keeps its own schedule database, which has to be imported there.
 
 ## Project structure
 

@@ -4,9 +4,14 @@ import { spawn } from 'node:child_process';
 import { createInterface } from 'node:readline';
 import { isStuttgartOldtimerRoute } from './stuttgart-oldtimer-gtfs.mjs';
 
-const zipPath = process.argv[2] ?? 'data/raw/vvs-gtfs.zip';
-const outPath = process.argv[3] ?? 'public/data/vvs-stadtbahn-routes.json';
-const requestedLimit = process.argv[4] ? Number(process.argv[4]) : Number.POSITIVE_INFINITY;
+// Usage: node tools/import-vvs-gtfs.mjs [feed.zip] [out.json] [max routes] [--shapes=shapes.json]
+// To refresh the app's data run tools/update-vvs-gtfs.mjs, which calls this and keeps the corrected rail tracks.
+const args = process.argv.slice(2).filter((arg) => !arg.startsWith('--'));
+// Undecimated shapes by shape id, for comparing a new timetable with the current tracks.
+const shapesPath = process.argv.find((arg) => arg.startsWith('--shapes='))?.slice('--shapes='.length);
+const zipPath = args[0] ?? 'data/raw/vvs-gtfs.zip';
+const outPath = args[1] ?? 'public/data/vvs-stadtbahn-routes.json';
+const requestedLimit = args[2] ? Number(args[2]) : Number.POSITIVE_INFINITY;
 const maxRoutes = Number.isFinite(requestedLimit) && requestedLimit > 0 ? requestedLimit : Number.POSITIVE_INFINITY;
 
 const routeSelections = [
@@ -16,6 +21,8 @@ const routeSelections = [
   { routeType: '1400', line: /^10$/, transportMode: 'zacke', agency: 'SSB', speedLimitMps: 8.3 },
   { routeType: '1400', line: /^20$/, transportMode: 'seilbahn', agency: 'SSB', speedLimitMps: 2.4 }
 ];
+// VVS renames stops now and then. The app finds station models, announcements and neighbours by these names.
+const stopNames = JSON.parse(readFileSync(new URL('./vvs-stop-names.json', import.meta.url), 'utf8'));
 const earthMPerDegLat = 111_320;
 const stuttgartLat = 48.7758;
 const earthMPerDegLon = Math.cos((stuttgartLat * Math.PI) / 180) * earthMPerDegLat;
@@ -147,6 +154,11 @@ function fullShape(points) {
 
 console.log(`Reading ${zipPath}`);
 
+let feedInfo = {};
+await readZipCsv('feed_info.txt', (info) => { feedInfo = info; });
+if (!feedInfo.feed_version) throw new Error(`${zipPath} has no feed version`);
+const timetable = { version: feedInfo.feed_version, validFrom: feedInfo.feed_start_date, validTo: feedInfo.feed_end_date };
+
 const routes = new Map();
 const agencies = new Map();
 await readZipCsv('agency.txt', (row) => agencies.set(row.agency_id, row.agency_name));
@@ -218,7 +230,7 @@ const stops = new Map();
 await readZipCsv('stops.txt', (s) => {
   if (!stopIds.has(s.stop_id)) return;
   stops.set(s.stop_id, {
-    name: s.stop_name,
+    name: stopNames[s.stop_name] ?? s.stop_name,
     lat: Number(s.stop_lat),
     lon: Number(s.stop_lon)
   });
@@ -269,7 +281,7 @@ for (const trip of selectedTrips) {
   const routeLengthM = cumulative[cumulative.length - 1];
   packages.push({
     id: `${trip.line.toLowerCase()}-${trip.directionId}-${trip.tripId.replace(/[^a-z0-9]+/gi, '-').slice(-16)}`,
-    source: 'VVS GTFS 20260618',
+    source: `VVS GTFS ${timetable.version}`,
     routeId: trip.routeId,
     tripId: trip.tripId,
     shapeId: trip.shapeId,
@@ -292,6 +304,7 @@ for (const trip of selectedTrips) {
 
 const output = {
   generatedAt: new Date().toISOString(),
+  timetable,
   sourceUrl: 'https://download.vvs.de/gtfs_realtime.zip',
   license: 'CC BY 4.0',
   attribution: 'Contains VVS schedule data from MobiData BW / opendata-oepnv.de, licensed CC BY 4.0.',
@@ -304,9 +317,14 @@ mkdirSync('data/generated', { recursive: true });
 writeFileSync(outPath, `${JSON.stringify(output)}\n`);
 writeFileSync('data/generated/vvs-stadtbahn-routes.json', `${JSON.stringify(output, null, 2)}\n`);
 
+if (shapesPath) {
+  writeFileSync(shapesPath, JSON.stringify(Object.fromEntries([...shapes].map(([id, points]) => [id, points.map((p) => [p.lat, p.lon])]))));
+}
+
 const modes = ['stadtbahn', 'bus', 's-bahn', 'zacke', 'seilbahn'];
 const manifest = {
   generatedAt: output.generatedAt,
+  timetable,
   sourceUrl: output.sourceUrl,
   license: output.license,
   attribution: output.attribution,
@@ -318,6 +336,7 @@ for (const mode of modes) {
   if (modeRoutes.length === 0) continue;
   const modeFeed = {
     generatedAt: output.generatedAt,
+    timetable,
     sourceUrl: output.sourceUrl,
     license: output.license,
     attribution: output.attribution,

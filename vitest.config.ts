@@ -6,6 +6,6 @@ export default defineConfig({
     // machine tests do not depend on it but tolerate the shared environment.
     environment: 'jsdom',
     setupFiles: ['src/test/setup.ts'],
-    include: ['src/**/*.test.ts', 'src/**/*.test.tsx']
+    include: ['src/**/*.test.ts', 'src/**/*.test.tsx', 'tools/**/*.test.mjs']
   }
 });
