@@ -1969,7 +1969,7 @@
       "lon": 9.12397078
     },
     "headingRad": -1.557135,
-    "lines": ["U6", "U16"],
+    "lines": ["U6", "U13", "U16"],
     "south": ["Weilimdorf Löwen-Markt"],
     "north": ["Feuerbach Pfostenwäldle"],
     "hall": {
@@ -1995,7 +1995,7 @@
       "lon": 9.11281044
     },
     "headingRad": -1.396504,
-    "lines": ["U6", "U16"],
+    "lines": ["U6", "U13", "U16"],
     "south": ["Rastatter Straße"],
     "north": ["Landauer Straße"],
     "hall": {
@@ -2020,7 +2020,7 @@
       "lon": 9.10798282
     },
     "headingRad": -0.593339,
-    "lines": ["U6", "U16"],
+    "lines": ["U6", "U13", "U16"],
     "south": ["Wolfbusch"],
     "north": ["Weilimdorf Löwen-Markt"],
     "hall": {
@@ -2056,7 +2056,7 @@
       "lon": 9.10534284
     },
     "headingRad": -0.589669,
-    "lines": ["U6", "U16"],
+    "lines": ["U6", "U13", "U16"],
     "south": ["Bergheimer Hof"],
     "north": ["Rastatter Straße"],
     "hall": {
@@ -2076,7 +2076,7 @@
       "lon": 9.10108164
     },
     "headingRad": -1.198751,
-    "lines": ["U6", "U16"],
+    "lines": ["U6", "U13", "U16"],
     "south": ["Salamanderweg"],
     "north": ["Wolfbusch"],
     "hall": {
@@ -2096,7 +2096,7 @@
       "lon": 9.09324433
     },
     "headingRad": -1.567951,
-    "lines": ["U6", "U16"],
+    "lines": ["U6", "U13", "U16"],
     "south": ["Giebel"],
     "north": ["Bergheimer Hof"],
     "hall": {
@@ -2138,7 +2138,7 @@
       "lon": 9.08819425
     },
     "headingRad": -1.562755,
-    "lines": ["U16"],
+    "lines": ["U13", "U16"],
     "south": [],
     "north": ["Salamanderweg"],
     "hall": {
@@ -4661,7 +4661,7 @@
     "headingRad": 0.943287,
     "lines": ["U11", "U19"],
     "south": [],
-    "north": ["Cannstatter Wasen", "Mercedesstraße"],
+    "north": ["Cannstatter Wasen", "Mercedesstraße", "Mineralbäder"],
     "hall": {
       "startM": -43.8,
       "endM": 42.4

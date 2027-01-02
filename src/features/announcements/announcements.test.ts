@@ -30,7 +30,7 @@ describe('transfer selection', () => {
       Olgaeck: ['U15'],
       Charlottenplatz: ['U2', 'U4', 'U14'],
       'Hauptbf (A.-Klett-Pl.)': ['U1', 'U9'],
-      Pragsattel: ['U13', 'U16']
+      Pragsattel: ['U13']
     });
   });
 
@@ -69,7 +69,7 @@ describe('stop announcements', () => {
   it('adds English only where the stop has an English name', () => {
     expect(spoken(trip('U7', 'Mönchfeld'), 'Hauptbf (A.-Klett-Pl.)')).toContain('For lines U1 and U9, please change here.');
     expect(spoken(trip('U7', 'Mönchfeld'), 'Pragsattel')).toEqual([
-      'Pragsattel', 'Zu den Linien U13 und U16 bitte umsteigen.', 'Ausstieg auf beiden Seiten möglich.'
+      'Pragsattel', 'Zur Linie U13 bitte umsteigen.', 'Ausstieg auf beiden Seiten möglich.'
     ]);
   });
 

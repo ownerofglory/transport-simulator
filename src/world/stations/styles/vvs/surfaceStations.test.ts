@@ -50,7 +50,11 @@ describe.each(surfaceStationNames)('%s surface stop', name => {
   const directions = serving(name).map(route => ({ route, direction: surfaceStationDirection(route, name)! }));
 
   it('resolves every line in both directions, also on truncated trips', () => {
-    expect(new Set(directions.map(({ route }) => route.line))).toEqual(new Set(lines));
+    // A timetable may leave out lines or whole stops, but the lines that do call have to know the model.
+    const calling = routes.filter(route => stopOf(route, name)).filter(route => surfaceStationAt(route, surfaceStopName(name)) === undefined);
+    expect(calling.map(route => route.id)).toEqual([]);
+    for (const { route } of directions) expect(lines).toContain(route.line);
+    if (!directions.length) return;
     expect(new Set(directions.map(({ direction }) => direction))).toEqual(new Set([1, -1]));
     for (const { route, direction } of directions) {
       // Lines that end here use one feed position for both directions.
@@ -75,7 +79,7 @@ describe.each(surfaceStationNames)('%s surface stop', name => {
     }
   });
 
-  it('leaves the cars room and offers a platform on the right side in both directions', async () => {
+  it.skipIf(!directions.length)('leaves the cars room and offers a platform on the right side in both directions', async () => {
     for (const wanted of [1, -1] as const) {
       const { route } = directions.find(({ direction }) => direction === wanted)!;
       const { distanceM } = stopOf(route, name);

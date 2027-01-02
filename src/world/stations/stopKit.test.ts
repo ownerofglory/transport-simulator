@@ -13,8 +13,8 @@ vi.mock('../../engine/assets/gltfModel', () => ({ loadGltfModel: vi.fn() }));
 
 const stops = JSON.parse(readFileSync('public/data/bus-stops.json', 'utf8')) as StopDesigns;
 const routes = (JSON.parse(readFileSync('public/data/routes-bus.json', 'utf8')) as { routes: DemoRoute[] }).routes;
-const trial = ['42-0-0-42-1-T2-10-j26', '42-1--42-1-T2-103-j26', '384-1--384-1-T0-20-j26']
-  .map(id => routes.find(route => route.id === id)!);
+const trial = [['42', 'Erwin-Schoettle-Platz'], ['42', 'Schlossplatz'], ['384', 'Backnang ZOB']]
+  .map(([line, end]) => routes.find(route => route.line === line && route.stations.at(-1)!.name === end)!);
 const names = (design: StopDesign) => stopParts(design).map(part => part.name);
 
 function kitPartNames(): string[] {

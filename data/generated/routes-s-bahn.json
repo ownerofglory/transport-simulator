@@ -1,15 +1,20 @@
 {
-  "generatedAt": "2026-06-21T21:37:49.444Z",
+  "generatedAt": "2027-01-01T22:01:08.380Z",
+  "timetable": {
+    "version": "20270101",
+    "validFrom": "20270101",
+    "validTo": "20270403"
+  },
   "sourceUrl": "https://download.vvs.de/gtfs_realtime.zip",
   "license": "CC BY 4.0",
   "attribution": "Contains VVS schedule data from MobiData BW / opendata-oepnv.de, licensed CC BY 4.0.",
   "routes": [
     {
       "id": "s1-0-10-1-1-T0-11-j26",
-      "source": "VVS GTFS 20260618",
+      "source": "VVS GTFS 20270101",
       "routeId": "de:vvs:10001_:",
-      "tripId": "de:vvs:10001_:.vvs-10-1.1.T0.11.j26",
-      "shapeId": "10-1-j26-1.5.H",
+      "tripId": "de:vvs:10001_:.vvs-10-1.1.T0.11.j27",
+      "shapeId": "10-1-j27-1.5.H",
       "line": "S1",
       "transportMode": "s-bahn",
       "agency": "DB Regio",
@@ -3617,10 +3622,10 @@
     },
     {
       "id": "s1-1-0-1-1-T0-103-j26",
-      "source": "VVS GTFS 20260618",
+      "source": "VVS GTFS 20270101",
       "routeId": "de:vvs:10001_:",
-      "tripId": "de:vvs:10001_:.vvs-10-1.1.T0.103.j26",
-      "shapeId": "10-1-j26-1.11.R",
+      "tripId": "de:vvs:10001_:.vvs-10-1.1.T0.103.j27",
+      "shapeId": "10-1-j27-1.10.R",
       "line": "S1",
       "transportMode": "s-bahn",
       "agency": "DB Regio",
@@ -3712,7 +3717,7 @@
         {
           "name": "Schwabstraße",
           "distanceM": 33579.006831524246,
-          "scheduledS": 2040,
+          "scheduledS": 1980,
           "lat": 48.77009439,
           "lon": 9.15653739
         },
@@ -3726,14 +3731,14 @@
         {
           "name": "Stadtmitte",
           "distanceM": 35008.215880234005,
-          "scheduledS": 2220,
+          "scheduledS": 2160,
           "lat": 48.7762753,
           "lon": 9.17314196
         },
         {
           "name": "Stuttgart Hauptbahnhof (tief)",
           "distanceM": 35958.58410499286,
-          "scheduledS": 2340,
+          "scheduledS": 2280,
           "lat": 48.7833682,
           "lon": 9.18033763
         },
@@ -7224,10 +7229,10 @@
     },
     {
       "id": "s2-0-10-2-1-T0-10-j26",
-      "source": "VVS GTFS 20260618",
+      "source": "VVS GTFS 20270101",
       "routeId": "de:vvs:10002_:",
-      "tripId": "de:vvs:10002_:.vvs-10-2.1.T0.10.j26",
-      "shapeId": "10-2-j26-1.5.H",
+      "tripId": "de:vvs:10002_:.vvs-10-2.1.T0.10.j27",
+      "shapeId": "10-2-j27-1.5.H",
       "line": "S2",
       "transportMode": "s-bahn",
       "agency": "DB Regio",
@@ -10897,10 +10902,10 @@
     },
     {
       "id": "s2-1--10-2-1-T0-1-j26",
-      "source": "VVS GTFS 20260618",
+      "source": "VVS GTFS 20270101",
       "routeId": "de:vvs:10002_:",
-      "tripId": "de:vvs:10002_:.vvs-10-2.1.T0.1.j26",
-      "shapeId": "10-2-j26-1.16.R",
+      "tripId": "de:vvs:10002_:.vvs-10-2.1.T0.1.j27",
+      "shapeId": "10-2-j27-1.16.R",
       "line": "S2",
       "transportMode": "s-bahn",
       "agency": "DB Regio",
@@ -10978,7 +10983,7 @@
         {
           "name": "Schwabstraße",
           "distanceM": 19748.066835471833,
-          "scheduledS": 1620,
+          "scheduledS": 1560,
           "lat": 48.77009439,
           "lon": 9.15653739
         },
@@ -10992,14 +10997,14 @@
         {
           "name": "Stadtmitte",
           "distanceM": 21177.275884181574,
-          "scheduledS": 1800,
+          "scheduledS": 1740,
           "lat": 48.7762753,
           "lon": 9.17314196
         },
         {
           "name": "Stuttgart Hauptbahnhof (tief)",
           "distanceM": 22127.64410894042,
-          "scheduledS": 1920,
+          "scheduledS": 1860,
           "lat": 48.7833682,
           "lon": 9.18033763
         },
@@ -11069,14 +11074,14 @@
         {
           "name": "Grunbach",
           "distanceM": 43740.83471981856,
-          "scheduledS": 3420,
+          "scheduledS": 3480,
           "lat": 48.81035097,
           "lon": 9.41956646
         },
         {
           "name": "Geradstetten",
           "distanceM": 45319.301400303855,
-          "scheduledS": 3540,
+          "scheduledS": 3600,
           "lat": 48.80526787,
           "lon": 9.43949504
         },
@@ -11090,14 +11095,14 @@
         {
           "name": "Weiler (R)",
           "distanceM": 50021.05822843432,
-          "scheduledS": 3840,
+          "scheduledS": 3900,
           "lat": 48.80032761,
           "lon": 9.50191822
         },
         {
           "name": "Schorndorf",
           "distanceM": 51944.99202922595,
-          "scheduledS": 4020,
+          "scheduledS": 4080,
           "lat": 48.80674202,
           "lon": 9.52546637
         }
@@ -14558,10 +14563,10 @@
     },
     {
       "id": "s3-0-0-3-1-T0-101-j26",
-      "source": "VVS GTFS 20260618",
+      "source": "VVS GTFS 20270101",
       "routeId": "de:vvs:10003_:",
-      "tripId": "de:vvs:10003_:.vvs-10-3.1.T0.101.j26",
-      "shapeId": "10-3-j26-1.2.H",
+      "tripId": "de:vvs:10003_:.vvs-10-3.1.T0.101.j27",
+      "shapeId": "10-3-j27-1.2.H",
       "line": "S3",
       "transportMode": "s-bahn",
       "agency": "DB Regio",
@@ -18179,10 +18184,10 @@
     },
     {
       "id": "s3-1-10-3-1-T0-52-j26",
-      "source": "VVS GTFS 20260618",
+      "source": "VVS GTFS 20270101",
       "routeId": "de:vvs:10003_:",
-      "tripId": "de:vvs:10003_:.vvs-10-3.1.T0.52.j26",
-      "shapeId": "10-3-j26-1.11.R",
+      "tripId": "de:vvs:10003_:.vvs-10-3.1.T0.52.j27",
+      "shapeId": "10-3-j27-1.11.R",
       "line": "S3",
       "transportMode": "s-bahn",
       "agency": "DB Regio",
@@ -18253,7 +18258,7 @@
         {
           "name": "Schwabstraße",
           "distanceM": 16537.792178540232,
-          "scheduledS": 1320,
+          "scheduledS": 1260,
           "lat": 48.77009439,
           "lon": 9.15653739
         },
@@ -18267,14 +18272,14 @@
         {
           "name": "Stadtmitte",
           "distanceM": 17967.001227249973,
-          "scheduledS": 1500,
+          "scheduledS": 1440,
           "lat": 48.7762753,
           "lon": 9.17314196
         },
         {
           "name": "Stuttgart Hauptbahnhof (tief)",
           "distanceM": 18917.36945200882,
-          "scheduledS": 1620,
+          "scheduledS": 1560,
           "lat": 48.7833682,
           "lon": 9.18033763
         },
@@ -21756,10 +21761,10 @@
     },
     {
       "id": "s4-0-10-4-1-T0-15-j26",
-      "source": "VVS GTFS 20260618",
+      "source": "VVS GTFS 20270101",
       "routeId": "de:vvs:10004_:",
-      "tripId": "de:vvs:10004_:.vvs-10-4.1.T0.15.j26",
-      "shapeId": "10-4-j26-1.2.H",
+      "tripId": "de:vvs:10004_:.vvs-10-4.1.T0.15.j27",
+      "shapeId": "10-4-j27-1.2.H",
       "line": "S4",
       "transportMode": "s-bahn",
       "agency": "DB Regio",
@@ -21886,7 +21891,7 @@
         {
           "name": "Schwabstraße",
           "distanceM": 40899.2397278626,
-          "scheduledS": 3300,
+          "scheduledS": 3240,
           "lat": 48.7701934,
           "lon": 9.15646968
         }
@@ -25199,10 +25204,10 @@
     },
     {
       "id": "s4-1-10-4-1-T0-10-j26",
-      "source": "VVS GTFS 20260618",
+      "source": "VVS GTFS 20270101",
       "routeId": "de:vvs:10004_:",
-      "tripId": "de:vvs:10004_:.vvs-10-4.1.T0.10.j26",
-      "shapeId": "10-4-j26-1.5.R",
+      "tripId": "de:vvs:10004_:.vvs-10-4.1.T0.10.j27",
+      "shapeId": "10-4-j27-1.5.R",
       "line": "S4",
       "transportMode": "s-bahn",
       "agency": "DB Regio",
@@ -25224,7 +25229,7 @@
         {
           "name": "Feuersee",
           "distanceM": 739.3440547070363,
-          "scheduledS": 120,
+          "scheduledS": 60,
           "lat": 48.77257215,
           "lon": 9.16589151
         },
@@ -28614,10 +28619,10 @@
     },
     {
       "id": "s5-0--10-5-1-T0-1-j26",
-      "source": "VVS GTFS 20260618",
+      "source": "VVS GTFS 20270101",
       "routeId": "de:vvs:10005_:",
-      "tripId": "de:vvs:10005_:.vvs-10-5.1.T0.1.j26",
-      "shapeId": "10-5-j26-1.1.H",
+      "tripId": "de:vvs:10005_:.vvs-10-5.1.T0.1.j27",
+      "shapeId": "10-5-j27-1.1.H",
       "line": "S5",
       "transportMode": "s-bahn",
       "agency": "DB Regio",
@@ -28709,7 +28714,7 @@
         {
           "name": "Schwabstraße",
           "distanceM": 26031.00201147481,
-          "scheduledS": 1860,
+          "scheduledS": 1800,
           "lat": 48.7701934,
           "lon": 9.15646968
         }
@@ -31378,10 +31383,10 @@
     },
     {
       "id": "s5-1-0-5-1-T0-100-j26",
-      "source": "VVS GTFS 20260618",
+      "source": "VVS GTFS 20270101",
       "routeId": "de:vvs:10005_:",
-      "tripId": "de:vvs:10005_:.vvs-10-5.1.T0.100.j26",
-      "shapeId": "10-5-j26-1.2.R",
+      "tripId": "de:vvs:10005_:.vvs-10-5.1.T0.100.j27",
+      "shapeId": "10-5-j27-1.2.R",
       "line": "S5",
       "transportMode": "s-bahn",
       "agency": "DB Regio",
@@ -31403,7 +31408,7 @@
         {
           "name": "Feuersee",
           "distanceM": 739.3440547070363,
-          "scheduledS": 120,
+          "scheduledS": 60,
           "lat": 48.77257215,
           "lon": 9.16589151
         },
@@ -34122,10 +34127,10 @@
     },
     {
       "id": "s6-0--10-6-1-T0-1-j26",
-      "source": "VVS GTFS 20260618",
+      "source": "VVS GTFS 20270101",
       "routeId": "de:vvs:10006_:",
-      "tripId": "de:vvs:10006_:.vvs-10-6.1.T0.1.j26",
-      "shapeId": "10-6-j26-1.1.H",
+      "tripId": "de:vvs:10006_:.vvs-10-6.1.T0.1.j27",
+      "shapeId": "10-6-j27-1.1.H",
       "line": "S6",
       "transportMode": "s-bahn",
       "agency": "DB Regio",
@@ -34252,7 +34257,7 @@
         {
           "name": "Schwabstraße",
           "distanceM": 34502.30017591842,
-          "scheduledS": 2700,
+          "scheduledS": 2640,
           "lat": 48.7701934,
           "lon": 9.15646968
         }
@@ -37125,10 +37130,10 @@
     },
     {
       "id": "s6-1-0-6-1-T0-100-j26",
-      "source": "VVS GTFS 20260618",
+      "source": "VVS GTFS 20270101",
       "routeId": "de:vvs:10006_:",
-      "tripId": "de:vvs:10006_:.vvs-10-6.1.T0.100.j26",
-      "shapeId": "10-6-j26-1.5.R",
+      "tripId": "de:vvs:10006_:.vvs-10-6.1.T0.100.j27",
+      "shapeId": "10-6-j27-1.5.R",
       "line": "S6",
       "transportMode": "s-bahn",
       "agency": "DB Regio",
@@ -37150,7 +37155,7 @@
         {
           "name": "Feuersee",
           "distanceM": 739.3440547070363,
-          "scheduledS": 120,
+          "scheduledS": 60,
           "lat": 48.77257215,
           "lon": 9.16589151
         },
@@ -40056,10 +40061,10 @@
     },
     {
       "id": "s60-0-0-60-1-T0-21-j26",
-      "source": "VVS GTFS 20260618",
+      "source": "VVS GTFS 20270101",
       "routeId": "de:vvs:10060_:",
-      "tripId": "de:vvs:10060_:.vvs-10-60.1.T0.21.j26",
-      "shapeId": "10-60-j26-1.1.H",
+      "tripId": "de:vvs:10060_:.vvs-10-60.1.T0.21.j27",
+      "shapeId": "10-60-j27-1.1.H",
       "line": "S60",
       "transportMode": "s-bahn",
       "agency": "DB Regio",
@@ -40109,7 +40114,7 @@
         {
           "name": "Renningen Süd",
           "distanceM": 12100.128177388859,
-          "scheduledS": 780,
+          "scheduledS": 840,
           "lat": 48.76296958,
           "lon": 8.93145572
         },
@@ -40214,7 +40219,7 @@
         {
           "name": "Schwabstraße",
           "distanceM": 43704.61341794215,
-          "scheduledS": 3540,
+          "scheduledS": 3480,
           "lat": 48.7701934,
           "lon": 9.15646968
         }
@@ -43507,10 +43512,10 @@
     },
     {
       "id": "s60-1-10-60-1-T0-1-j26",
-      "source": "VVS GTFS 20260618",
+      "source": "VVS GTFS 20270101",
       "routeId": "de:vvs:10060_:",
-      "tripId": "de:vvs:10060_:.vvs-10-60.1.T0.1.j26",
-      "shapeId": "10-60-j26-1.4.R",
+      "tripId": "de:vvs:10060_:.vvs-10-60.1.T0.1.j27",
+      "shapeId": "10-60-j27-1.4.R",
       "line": "S60",
       "transportMode": "s-bahn",
       "agency": "DB Regio",
@@ -43532,7 +43537,7 @@
         {
           "name": "Feuersee",
           "distanceM": 739.3440547070363,
-          "scheduledS": 120,
+          "scheduledS": 60,
           "lat": 48.77257215,
           "lon": 9.16589151
         },
@@ -46966,10 +46971,10 @@
     },
     {
       "id": "s62-0-10-62-1-T0-1-j26",
-      "source": "VVS GTFS 20260618",
+      "source": "VVS GTFS 20270101",
       "routeId": "de:vvs:10062_:",
-      "tripId": "de:vvs:10062_:.vvs-10-62.1.T0.1.j26",
-      "shapeId": "10-62-j26-1.4.H",
+      "tripId": "de:vvs:10062_:.vvs-10-62.1.T0.1.j27",
+      "shapeId": "10-62-j27-1.4.H",
       "line": "S62",
       "transportMode": "s-bahn",
       "agency": "DB Regio",
@@ -49074,10 +49079,10 @@
     },
     {
       "id": "s62-1-0-62-1-T0-16-j26",
-      "source": "VVS GTFS 20260618",
+      "source": "VVS GTFS 20270101",
       "routeId": "de:vvs:10062_:",
-      "tripId": "de:vvs:10062_:.vvs-10-62.1.T0.16.j26",
-      "shapeId": "10-62-j26-1.3.R",
+      "tripId": "de:vvs:10062_:.vvs-10-62.1.T0.16.j27",
+      "shapeId": "10-62-j27-1.3.R",
       "line": "S62",
       "transportMode": "s-bahn",
       "agency": "DB Regio",

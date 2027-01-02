@@ -4,6 +4,8 @@ import type { DemoRoute } from './route';
 import { createRouteCurve } from './route-curve';
 
 const routes = (JSON.parse(readFileSync('public/data/routes-bus.json', 'utf8')) as { routes: DemoRoute[] }).routes;
+const rides = [['42', 'Erwin-Schoettle-Platz'], ['42', 'Schlossplatz'], ['384', 'Backnang ZOB']]
+  .map(([line, end]) => routes.find(route => route.line === line && route.stations.at(-1)!.name === end)!);
 const EARTH_M_PER_DEG_LAT = 111_320;
 
 describe('Bus route shapes', () => {
@@ -20,8 +22,7 @@ describe('Bus route shapes', () => {
   });
 
   it('puts the stops of a city line and a village line beside their real poles, in order', () => {
-    for (const id of ['42-0-0-42-1-T2-10-j26', '42-1--42-1-T2-103-j26', '384-1--384-1-T0-20-j26']) {
-      const route = routes.find(candidate => candidate.id === id)!;
+    for (const route of rides) {
       const curve = createRouteCurve(route);
       const [lat0, lon0] = route.geoPoints![0];
       const lonScale = Math.cos(lat0 * Math.PI / 180) * EARTH_M_PER_DEG_LAT;

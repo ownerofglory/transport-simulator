@@ -54,9 +54,11 @@ describe('Car in the tunnel', () => {
   });
 });
 
-it('the horse boards the U1 in Fellbach in both directions', () => {
-  const plans = routes.filter(route => route.line === 'U1').map(horsePlan).filter(plan => plan !== undefined);
-  expect(plans.length).toBeGreaterThanOrEqual(2);
+it('the horse boards the U1 in Fellbach where the line goes on from there', () => {
+  const onward = routes.filter(route => route.line === 'U1' && route.stations.slice(0, -1).some(({ name }) => name === 'Fellbach Schwabenlandhalle'));
+  const plans = onward.map(horsePlan).filter(plan => plan !== undefined);
+  expect(plans.length).toBeGreaterThan(0);
+  expect(plans).toHaveLength(onward.length);
   for (const plan of plans) expect(plan.leavesAt).toBeGreaterThan(plan.boardsAt);
   expect(routes.filter(route => route.line !== 'U1').some(horsePlan)).toBe(false);
 });

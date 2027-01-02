@@ -1,15 +1,20 @@
 {
-  "generatedAt": "2026-06-21T21:37:49.444Z",
+  "generatedAt": "2027-01-01T22:01:08.380Z",
+  "timetable": {
+    "version": "20270101",
+    "validFrom": "20270101",
+    "validTo": "20270403"
+  },
   "sourceUrl": "https://download.vvs.de/gtfs_realtime.zip",
   "license": "CC BY 4.0",
   "attribution": "Contains VVS schedule data from MobiData BW / opendata-oepnv.de, licensed CC BY 4.0.",
   "routes": [
     {
       "id": "10-0-21-10-1-T0-1-j26",
-      "source": "VVS GTFS 20260618",
+      "source": "VVS GTFS 20270101",
       "routeId": "de:vvs:21010_:",
-      "tripId": "de:vvs:21010_:.vvs-21-10.1.T0.1.j26",
-      "shapeId": "21-10-j26-1.31.H",
+      "tripId": "de:vvs:21010_:.vvs-21-10.1.T0.1.j27",
+      "shapeId": "21-10-j27-1.31.H",
       "line": "10",
       "transportMode": "zacke",
       "agency": "SSB",
@@ -657,10 +662,10 @@
     },
     {
       "id": "10-1--10-1-T0-100-j26",
-      "source": "VVS GTFS 20260618",
+      "source": "VVS GTFS 20270101",
       "routeId": "de:vvs:21010_:",
-      "tripId": "de:vvs:21010_:.vvs-21-10.1.T0.100.j26",
-      "shapeId": "21-10-j26-1.20.R",
+      "tripId": "de:vvs:21010_:.vvs-21-10.1.T0.100.j27",
+      "shapeId": "21-10-j27-1.20.R",
       "line": "10",
       "transportMode": "zacke",
       "agency": "SSB",
